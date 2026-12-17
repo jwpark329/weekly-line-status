@@ -1369,7 +1369,9 @@ function renderDiff(){
     :`<div class="dempty">${esc(t('noDiff'))}</div>`;
 }
 /* ---- 실적(TIME LINE OUTPUT) 기준 주간 라인 변동: 그 주에 새 스타일이 투입된 라인 ---- */
-function wkBase(st){return String(st||'').toUpperCase().trim().replace(/^['"]+/,'').split(/[_(\s]/)[0].split('-')[0]}
+function wkBase(st){const u=String(st||'').toUpperCase().trim().replace(/^['"]+/,'');
+  const m=u.match(/\d{3}[A-Z]\d{3}/);if(m)return m[0];  // UNIQLO Mother style: 02347N126C · S02347N126D/H · V025347N126CD → 347N126
+  return u.split(/[_(\s]/)[0].split('-')[0]}
 function wkMon(d){const x=new Date(d+'T00:00:00');const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return ymd(x)}
 function wkAdd(d,n){const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return ymd(x)}
 function wkData(){const days=Object.keys(LC.data.days||{}).sort();const L={};
@@ -1409,7 +1411,7 @@ function renderWkChg(){const el=$('wkchg');if(!el)return;const days=Object.keys(
     <div class="wkbig">${f(R.mon)}~${f(R.sat)} 주간 변동 라인 <b>${R.lines.length}</b>개 <span class="mu">/ 가동 ${R.active}개 라인 · 신규 투입 스타일 ${R.n}건</span></div>
     <details class="wkbox" id="wkBox" ${open?'open':''}><summary>라인별 상세 (${R.lines.length}개 라인)</summary>
     ${rows?`<table><thead><tr><th>라인</th><th>변동일</th><th>이전 스타일</th><th>신규 투입 스타일</th><th style="text-align:right">주간 생산(신규)</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="emp">이 주에는 새 스타일이 투입된 라인이 없습니다.</div>'}
-    <div class="mu" style="padding:8px 14px;font-size:11.5px">스타일은 번호 기준으로 묶습니다(예: 05399-01-4, 05399-01-5 → 05399 / 7837934006_OCT → 7837934006). 그날 라인 생산의 10% 이상(최소 20pcs)이고, 직전 6일 실적에 없던 스타일을 신규 투입으로 봅니다.</div></details></div>`;
+    <div class="mu" style="padding:8px 14px;font-size:11.5px">스타일은 번호 기준으로 묶습니다(예: 05399-01-4, 05399-01-5 → 05399 / 7837934006_OCT → 7837934006 / UNIQLO는 Mother style 기준: 02347N126C · S02347N126D/H · V025347N126CD → 347N126). 그날 라인 생산의 10% 이상(최소 20pcs)이고, 직전 6일 실적에 없던 스타일을 신규 투입으로 봅니다.</div></details></div>`;
   $('wkSel').onchange=e=>{S.wkMon=e.target.value;renderWkChg()};
   $('wkBox').addEventListener('toggle',e=>{try{localStorage.setItem('wls_wkopen',e.target.open?'1':'0')}catch(_){}});
 }
