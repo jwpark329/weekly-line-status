@@ -336,11 +336,11 @@
     <select id="selSpan">
       <option value="1" data-i="span1">1개월</option>
       <option value="2" data-i="span2">2개월</option>
-      <option value="3" data-i="span3">3개월</option>
+      <option value="3" data-i="span3" selected>3개월</option>
     </select>
     <select id="selZoom">
       <option value="fit" data-i="zFit">↔ 화면 맞춤</option>
-      <option value="28" data-i="z28">↔ 보통</option>
+      <option value="28" data-i="z28" selected>↔ 보통</option>
       <option value="44" data-i="z44">↔ 넓게</option>
     </select>
     <div class="nav"><button class="btn" id="btnL" title="◀">◀</button><button class="btn" id="btnToday" data-i="today">오늘</button><button class="btn" id="btnR" title="▶">▶</button></div>
@@ -741,7 +741,7 @@ function enrich(b,palette){
 function nearestPalette(hex,palette){let best=null,bd=1e9;palette.forEach(p=>{const d=colorDist(hex,p.color);if(d<bd){bd=d;best=p}});return bd<=18?best:null}
 
 /* ============ state & render ============ */
-const S={data:null,file:'',sheet:'',month:null,span:1,zoom:'auto',fit:'all',lod:'auto',sort:'actual',thumbs:{},pinned:false,versions:[],hideIdle:(()=>{try{return localStorage.getItem('wls_hideIdle')!=='0'}catch(e){return true}})()};
+const S={data:null,file:'',sheet:'',month:null,span:3,zoom:'28',fit:'all',lod:'auto',sort:'actual',thumbs:{},pinned:false,versions:[],hideIdle:true};
 const $=id=>document.getElementById(id);
 const stage=$('stage');
 
