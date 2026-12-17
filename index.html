@@ -19,7 +19,7 @@
   .gh{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
   .gh .co{font-size:11px;font-weight:800;color:#33475b;letter-spacing:.2px}
   .gh h2{margin:0;font-size:21px;font-weight:600}
-  .gh h2 #wkLabel{font-weight:600}
+  .gwk{display:flex;align-items:center;gap:4px;margin-left:4px}.gwk .btn{height:30px;padding:0 9px}.gwk #wkLabel{font-weight:800;font-size:17px;padding:0 6px;white-space:nowrap}.gwk #wkLabel small{font-size:12px;font-weight:700;color:#c2410c;margin-left:6px}.gwk #gwNow[disabled]{opacity:.45;cursor:default}
   .side{background:#f4f6f8;border-right:1px solid var(--line);padding:10px 8px;display:flex;flex-direction:column;gap:8px}
   .side a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:12px;background:#fff;border:1px solid var(--line);
     color:#3b4754;text-decoration:none;font-size:12.5px;font-weight:600;text-align:center;line-height:1.25;word-break:keep-all}
@@ -316,7 +316,8 @@
 <div class="shell">
   <header class="gh">
     <span class="co">UNISOLL VINA ·</span><select id="facSel" class="facsel" title="공장 선택"></select>
-    <h2><span id="wkLabel"></span> <span data-i="dash">주간라인현황</span></h2>
+    <h2><span data-i="dash">주간라인현황</span></h2>
+    <div class="gwk" title="선택한 주가 모든 메뉴에 적용됩니다"><button class="btn" id="gwPrev" title="이전 주">◀</button><span id="wkLabel"></span><button class="btn" id="gwNext" title="다음 주">▶</button><button class="btn" id="gwNow">이번 주</button></div>
     <span class="spacer"></span>
     <input class="who" id="who" placeholder="작성자 이름" title="업로드·지연 사유에 기록될 이름 (선택)"><button class="btn" id="btnReload" title="서버에서 다시 불러오기">⟳ 새로고침</button>
     <button class="btn gdbtn" id="btnGuide" title="사용 가이드 열기">📖 가이드</button>
@@ -433,7 +434,8 @@
   <ol class="gnum"><li><b>공장 선택</b> — F2·F3·F4·F6·F7. 바꾸면 그 공장 데이터로 전체 화면이 바뀝니다.</li>
     <li><b>메뉴</b> — 바이어 캐파 · 출고현황 · 스케줄 변동 · 라인 스케줄 · 라인운영 캐파</li>
     <li><b>새로고침</b> — 다른 사람이 방금 올린 데이터를 다시 불러옵니다.</li>
-    <li><b>언어 · 가이드</b> — 한국어/영어/베트남어 전환, 이 가이드 열기</li></ol>
+    <li><b>언어 · 가이드</b> — 한국어/영어/베트남어 전환, 이 가이드 열기</li>
+    <li><b>주간 선택</b> — ◀ ▶로 주(월~토)를 바꾸면 <b>모든 메뉴</b>가 그 주 기준으로 바뀝니다. 출고현황은 그 주 출고, 스케줄 변동은 그 주 라인 변동, 라인운영 캐파는 그 주 마지막 실적일, 바이어 캐파는 그 주 마지막 실적일 기준, 라인 스케줄은 그 주로 이동. <kbd>이번 주</kbd>로 돌아옵니다.</li></ol>
 </section>
 
 <section id="g-files"><h3>③ 어떤 파일을 어디에 올리나요?</h3>
@@ -491,7 +493,7 @@
 
 <section id="g-diff"><h3>⑧ 스케줄 변동</h3>
   <figure><img loading="lazy" src="guide/diff_week.jpg" alt="실적 기준 주간 라인 변동"></figure>
-  <ol class="gnum"><li><b>기간 선택</b> — 기본은 <b>최신 실적일 기준 최근 7일</b>. 월~토 주간으로도 고를 수 있습니다.</li>
+  <ol class="gnum"><li><b>기간 선택</b> — 기본은 위쪽에서 고른 <b>주간(월~토)</b>. "최근 7일(최신 실적일 기준)"도 고를 수 있습니다.</li>
     <li><b>주간 변동 라인 수</b> — 생산 실적에서 <b>새 스타일이 투입된 라인</b> 수. 같은 Mother style(예: 347N126) 안에서 컬러만 바뀐 건 교체로 보지 않습니다.</li>
     <li><b>라인별 상세</b> — 클릭하면 접었다 펼 수 있습니다. 변동일·이전 스타일·신규 스타일·생산량</li></ol>
   <figure><img loading="lazy" src="guide/diff_list.jpg" alt="스케줄 버전 비교"></figure>
@@ -975,7 +977,7 @@ function render(){
   stage.querySelectorAll('.grid').forEach(g=>g.remove());
   stage.insertAdjacentHTML('beforeend',h);
   stage.scrollLeft=keep[0];stage.scrollTop=keep[1];
-  if(S._jumpToday){S._jumpToday=false;scrollToToday()}
+  if(S._jumpToday){S._jumpToday=false;scrollToToday()}else if(S._jumpTo){const d=S._jumpTo;S._jumpTo=null;scrollToToday(d)}
   // meta
   const nb=D.lines.reduce((a,l)=>a+l.blocks.length,0);
   $('meta').style.display='flex';
@@ -1257,7 +1259,7 @@ function askUpload(kind,items,extra){
   });
 }
 function setFac(code){const f=FACTORIES.find(x=>x.code===code);if(!f)return;FAC=f;try{localStorage.setItem('wls_fac',code)}catch(e){}
-  document.title='주간라인현황 · '+FAC.code;S.data=null;SH.rows=[];SH.files={};SH.reasons={};LC.data={days:{},styles:{},files:{}};S.versions=[];DB.loadAll()}
+  if(document.getElementById('wkLabel'))weekLabel();S.data=null;SH.rows=[];SH.files={};SH.reasons={};LC.data={days:{},styles:{},files:{}};S.versions=[];DB.loadAll()}
 
 /* ============ Supabase data layer ============ */
 const SB_URL='https://szykmmfztmgtvvhnispc.supabase.co';
@@ -1331,7 +1333,7 @@ async function BOOT(){
   $('who').addEventListener('change',e=>{DB.name=e.target.value.trim();try{localStorage.setItem('wls_name',DB.name)}catch(err){}});
   $('btnReload').onclick=()=>DB.loadAll();
   const fs=$('facSel');fs.innerHTML=FACTORIES.map(f=>`<option value="${f.code}" ${f.code===FAC.code?'selected':''}>${f.label}</option>`).join('');
-  fs.onchange=e=>{setFac(e.target.value);if(location.hash!=='#buyer')location.hash='#buyer'};document.title='주간라인현황 · '+FAC.code;
+  fs.onchange=e=>{setFac(e.target.value);if(location.hash!=='#buyer')location.hash='#buyer'};if(document.getElementById('wkLabel'))weekLabel();
   DB.loadAll();
 }
 
@@ -1404,7 +1406,7 @@ $('selSheet').onchange=e=>loadSheet(e.target.value);
 $('selMonth').onchange=e=>{S.month=e.target.value;render()};
 $('selSpan').onchange=e=>{S.span=+e.target.value;S.zoom='auto';$('selZoom').value=S.span===1?'fit':'28';S._jumpToday=true;render()};
 $('selZoom').onchange=e=>{S.zoom=e.target.value;S._jumpToday=true;render()};
-function scrollToToday(){if(!S._days)return;const i=S._days.findIndex(d=>ymd(d)===ymd(new Date()));
+function scrollToToday(day){if(!S._days)return;const tg=day||ymd(new Date());let i=S._days.findIndex(d=>ymd(d)===tg);if(i<0&&day)i=S._days.findIndex(d=>ymd(d)>tg);
   stage.scrollTo({left:i<0?0:Math.max(0,i*S._dayW-(stage.clientWidth-48)*0.3)})}
 $('btnL').onclick=()=>stage.scrollBy({left:-(stage.clientWidth-48)*0.8,behavior:'smooth'});
 $('btnR').onclick=()=>stage.scrollBy({left:(stage.clientWidth-48)*0.8,behavior:'smooth'});
@@ -1559,7 +1561,7 @@ function renderWkChg(){const el=$('wkchg');if(!el)return;const days=Object.keys(
   if(!days.length){el.innerHTML=`<div class="wkc"><div class="wkh"><h3>실적 기준 주간 라인 변동</h3></div><div class="mu" style="margin-top:6px">라인운영 캐파에 TIME LINE OUTPUT을 올리면 주간 스타일 교체 라인을 보여 줍니다.</div></div>`;return}
   const mons=[...new Set(days.map(wkMon))].sort().reverse();const cur=wkMon(ymd(new Date()));
   const n2=d=>days.filter(x=>x>=d&&x<=wkAdd(d,5)).length;
-  const latest=days[days.length-1];if(!S.wkMon||(S.wkMon!=='last'&&!mons.includes(S.wkMon)))S.wkMon='last';
+  const latest=days[days.length-1];if(!S.wkMon)S.wkMon=gwMon();if(S.wkMon!=='last'&&!mons.includes(S.wkMon)){mons.push(S.wkMon);mons.sort().reverse()}
   const R=S.wkMon==='last'?wkChanges(wkAdd(latest,-6),latest):wkChanges(S.wkMon);const f=d=>(+d.slice(5,7))+'/'+(+d.slice(8));
   const dd=d=>f(d)+'('+'일월화수목금토'[new Date(d+'T00:00:00').getDay()]+')';
   let open=true;try{open=localStorage.getItem('wls_wkopen')!=='0'}catch(e){}
@@ -1571,7 +1573,7 @@ function renderWkChg(){const el=$('wkchg');if(!el)return;const days=Object.keys(
     <details class="wkbox" id="wkBox" ${open?'open':''}><summary>라인별 상세 (${R.lines.length}개 라인)</summary>
     ${rows?`<table><thead><tr><th>라인</th><th>변동일</th><th>이전 스타일</th><th>신규 투입 스타일</th><th style="text-align:right">주간 생산(신규)</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="emp">이 주에는 새 스타일이 투입된 라인이 없습니다.</div>'}
     <div class="mu" style="padding:8px 14px;font-size:11.5px">그날 라인 생산의 10% 이상(최소 20pcs)이고 직전 6일 실적에 없던 스타일을 신규 투입으로 봅니다. 컬러·차수만 다른 같은 스타일은 교체로 보지 않습니다.</div></details></div>`;
-  $('wkSel').onchange=e=>{S.wkMon=e.target.value;renderWkChg()};
+  $('wkSel').onchange=e=>{S.wkMon=e.target.value;if(S.wkMon!=='last'){const o=gwOff(S.wkMon);if(o!==(S.gwk||0)){S.gwk=o;SH.wk=o;LC.date=null;weekLabel()}}renderWkChg()};
   $('wkBox').addEventListener('toggle',e=>{try{localStorage.setItem('wls_wkopen',e.target.open?'1':'0')}catch(_){}});
 }
 function diffText(){
@@ -1814,7 +1816,7 @@ function shMatch(r){const f=SH.f;if(f.brand&&r.brand!==f.brand)return false;if(f
   if(f.from||f.to){const v=r[f.df];if(!v)return false;if(f.from&&v<f.from)return false;if(f.to&&v>f.to)return false}return true}
 /* ---- render ---- */
 function renderShip(){
-  const root=$('shipRoot');if(!root)return;
+  const root=$('shipRoot');if(!root)return;if((SH.wk||0)!==(S.gwk||0)){S.gwk=SH.wk;S.wkMon=gwMon();LC.date=null;weekLabel()}
   const brands=Object.keys(SH.files).sort();
   const chips=brands.map(b=>{const f=SH.files[b];return `<span class="fchipx"><b>${esc(b==='ALL'?'통합 파일':b)}</b> ${esc(f.date?f.date.slice(5).replace('-','/'):'')} · ${fmtN(f.n)}건<button data-act="rmfile" data-b="${esc(b)}" title="삭제">✕</button></span>`}).join('');
   let h=`<div class="shTop"><h2>출고현황</h2>
@@ -2049,7 +2051,7 @@ const nice=v=>{const r=Math.round(v*100)/100;return Number.isInteger(r)?String(r
 const FAC_LINES={F1:[19,20],F2:[18,20],F3:[19,21],F4:[21,24],F6:[20,22],F7:[11,19]};
 // 현재 운용: 가장 최근 TIME LINE OUTPUT 실적일의 라인별 생산 스타일 → 바이어
 function actualAlloc(lines){
-  const today=ymd(new Date());const days=Object.keys((LC.data&&LC.data.days)||{}).filter(d=>d<=today).sort();if(!days.length)return null;
+  const t0=ymd(new Date());const today=(S.gwk||0)<0&&gwSat()<t0?gwSat():t0;const days=Object.keys((LC.data&&LC.data.days)||{}).filter(d=>d<=today).sort();if(!days.length)return null;
   const d=days[days.length-1];const D=LC.data.days[d];
   const run=(D.lines||[]).filter(l=>(l.styles&&l.styles.length)||l.out>0||l.sewer>0);if(!run.length)return null;
   // 스타일 번호 → 바이어 (라인 스케줄 + 출고 스케줄)
@@ -2077,8 +2079,8 @@ function byAlloc(){
   const today=ymd(new Date());const cols=[];
   const AC=actualAlloc(lines);const cfg=FAC_LINES[FAC.code];
   if(AC){const v={_idle:0,...AC.vals};const base=cfg?cfg[0]:AC.n;const asg=Object.values(AC.vals).reduce((a,x)=>a+x,0);if(base-asg>=0.005)v['미배정']=base-asg;
-    cols.push({title:'현재 운용',sub:AC.d.slice(5).replace('-','/')+' 생산 실적 기준',vals:v,days:1,cur:true,actual:true,fixBase:base,unk:AC.unk,run:AC.n})}
-  else cols.push({title:'현재 운용',sub:today.slice(5).replace('-','/')+' 라인 스케줄 기준',vals:onDay(today),days:1,cur:true});
+    cols.push({title:(S.gwk||0)===0?'현재 운용':'선택 주 운용',sub:AC.d.slice(5).replace('-','/')+' 생산 실적 기준',vals:v,days:1,cur:true,actual:true,fixBase:base,unk:AC.unk,run:AC.n})}
+  else{const rd=(S.gwk||0)<0?gwSat():(S.gwk||0)>0?gwMon():today;cols.push({title:'현재 운용',sub:rd.slice(5).replace('-','/')+' 라인 스케줄 기준',vals:onDay(rd),days:1,cur:true})}
   const t=new Date();for(let k=1;k<=4;k++){const m0=new Date(t.getFullYear(),t.getMonth()+k,1);const ms=ymd(m0).slice(0,7);if(ms>S.data.last.slice(0,7))break;
     const end=new Date(m0.getFullYear(),m0.getMonth()+1,0);let n=0;const acc={};
     for(let d=new Date(m0);d<=end;d.setDate(d.getDate()+1)){const ds=ymd(d);if(d.getDay()===0||hol.has(ds)||ds>S.data.last)continue;n++;const c=onDay(ds);Object.entries(c).forEach(([b,v])=>acc[b]=(acc[b]||0)+v)}
@@ -2118,7 +2120,8 @@ function renderCapa(){
   let h=`<div class="shTop"><h2>라인운영 캐파</h2><span class="spacer"></span><div class="fchips2">${files}</div><button class="btn primary" data-act="lcup">TIME LINE OUTPUT 업로드</button></div>`;
   if(!dates.length){root.innerHTML=h+`<div class="shEmpty"><b>TIME LINE OUTPUT 엑셀(월 파일)을 올려 주세요</b><p>일자 시트(01.12, 02.12 …)에서 라인별 인원·SMV·TARGET·시간대별 생산량을, SUMMARY 시트에서 일별 합계·BEP·스타일 진행을 읽습니다. 여러 달 파일을 올리면 이어서 보여 줍니다.</p></div>`;return}
   const full=dates.filter(d=>lcFullDay(LC.data.days[d]));
-  if(!LC.date||!LC.data.days[LC.date])LC.date=full.length?full[full.length-1]:dates[dates.length-1];
+  if(!LC.date||!LC.data.days[LC.date]){const sat=gwSat();const inW=d=>d>=gwMon()&&d<=sat;
+    LC.date=full.filter(inW).pop()||dates.filter(inW).pop()||full.filter(d=>d<=sat).pop()||dates.filter(d=>d<=sat).pop()||(full.length?full[full.length-1]:dates[dates.length-1])}
   const D=LC.data.days[LC.date],T=lcDayTot(D);
   const mDates=dates.filter(d=>d.slice(0,7)===LC.date.slice(0,7)&&lcFullDay(LC.data.days[d]));
   const avg=k=>{const v=mDates.map(d=>lcDayTot(LC.data.days[d])[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
@@ -2184,7 +2187,7 @@ function renderCapa(){
   inp.onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)lcUpload(fs)};
   root.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;
     if(a==='lcup')inp.click();
-    else if(a==='lcd'){LC.date=el.dataset.d;renderCapa()}
+    else if(a==='lcd'){LC.date=el.dataset.d;const o=gwOff(LC.date);if(o!==(S.gwk||0)){S.gwk=o;SH.wk=o;S.wkMon=gwMon();weekLabel()}renderCapa()}
     else if(a==='lcsort'){LC.sortL=el.dataset.k;renderCapa()}
     else if(a==='lchm'){LC.hm=el.dataset.k;renderCapa()}
     else if(a==='lcrm'){const m=el.dataset.m;if(!confirm(m+' TIME LINE OUTPUT 데이터를 서버에서 삭제할까요? (모든 사용자에게서 사라집니다)'))return;DB.deleteKind('line_output',m).then(ok=>{if(!ok)return;Object.keys(LC.data.days).forEach(d=>{if(d.startsWith(m))delete LC.data.days[d]});Object.keys(LC.data.styles).forEach(k=>{if(LC.data.styles[k]._m===m)delete LC.data.styles[k]});delete LC.data.files[m];LC.date=null;renderCapa()})}});
@@ -2194,8 +2197,20 @@ function renderCapa(){
   root.addEventListener('drop',e=>{const fs=[...e.dataTransfer.files].filter(f=>/\.xls[xm]$/i.test(f.name));if(fs.length)lcUpload(fs)});
 })();
 
-function weekLabel(){const d=new Date();const m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));
-  $('wkLabel').textContent=t('wk').replace('{d}',(m.getMonth()+1)+'/'+m.getDate())}
+/* ---- 전체 주간 선택 (월~토) — 모든 메뉴에 적용 ---- */
+function gwMon(){return ymd(shWeekStart(S.gwk||0))}
+function gwSat(){const d=new Date(gwMon()+'T00:00:00');d.setDate(d.getDate()+5);return ymd(d)}
+function gwOff(d){const m=new Date(d+'T00:00:00');m.setDate(m.getDate()-((m.getDay()+6)%7));return Math.round((m-shWeekStart(0))/(7*864e5))}
+function weekLabel(){try{weekLabel_()}catch(e){}}
+function weekLabel_(){const f=d=>(+d.slice(5,7))+'/'+(+d.slice(8));const o=S.gwk||0;
+  const tag=o===0?'':o===-1?'지난 주':o===1?'다음 주':o<0?(-o)+'주 전':o+'주 후';
+  $('wkLabel').innerHTML=`(${f(gwMon())}~${f(gwSat())})${tag?`<small>${tag}</small>`:''}`;$('gwNow').disabled=o===0;
+  document.title='주간라인현황 ('+f(gwMon())+'~'+f(gwSat())+') · '+FAC.code}
+function setGW(o){S.gwk=o;SH.wk=o;S.wkMon=gwMon();LC.date=null;
+  const m=gwMon().slice(0,7);if(o===0)S._jumpToday=true;else S._jumpTo=gwMon();
+  if([...$('selMonth').options].some(x=>x.value===m)){S.month=m;$('selMonth').value=m}
+  weekLabel();route()}
+$('gwPrev').onclick=()=>setGW((S.gwk||0)-1);$('gwNext').onclick=()=>setGW((S.gwk||0)+1);$('gwNow').onclick=()=>setGW(0);
 function route(){hideTip();const v=(location.hash||'#buyer').slice(1);const ok=['buyer','capa','ship','diff','schedule'].includes(v)?v:'buyer';
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+ok));
   document.querySelectorAll('#side a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
