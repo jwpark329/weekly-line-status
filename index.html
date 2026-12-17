@@ -305,6 +305,7 @@
   .ssub{color:var(--muted);font-size:12px;margin-top:2px}
   .sbtn{display:flex;gap:6px}
   .phup{margin-top:10px}.phup label{font-weight:600;cursor:pointer}.phrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.phrow span{display:inline-flex;flex-direction:column;align-items:center;font-size:10px;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.phrow img{width:52px;height:44px;object-fit:contain;background:#fff;border:1px solid #e5e7eb;border-radius:4px}
+  .carry>summary{list-style:none;cursor:pointer}.carry>summary::-webkit-details-marker{display:none}.carry>summary h3{display:flex;align-items:center;gap:8px;margin:0}.carry>summary h3::before{content:'▸';transition:transform .15s}.carry[open]>summary h3::before{transform:rotate(90deg)}.carry[open]>summary{margin-bottom:8px}
   .tip .tbtn{margin-top:8px;display:inline-block;background:#2563eb;color:#fff;border:0;border-radius:6px;padding:5px 10px;font:inherit;font-weight:700;cursor:pointer}
   .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:9px 14px;border-radius:8px;font-size:13px;display:none;z-index:60}
   .err{color:#b42318;font-weight:700}
@@ -483,14 +484,14 @@
 
 <section id="g-ship"><h3>⑦ 출고현황</h3>
   <figure><img loading="lazy" src="guide/ship.jpg" alt="출고현황"></figure>
-  <ol class="gnum"><li><b>주간 출고 / 선적 현황</b> — 이번 주 출고 계획·완료·지연을 보거나, 전체 선적 목록을 검색합니다. ◀ ▶로 주를 옮기고 바이어·공장으로 거를 수 있습니다.</li>
+  <ol class="gnum"><li><b>주간 출고 / 선적 현황</b> — 이번 주 출고 계획·완료·지연을 보거나, 전체 선적 목록을 검색합니다. ◀ ▶로 주를 옮기고 바이어·공장으로 거를 수 있습니다. 맨 아래 <b>이월 · 지난 출고일인데 미출고</b>는 눌러서 펼쳐 봅니다.</li>
     <li><b>출고 스케줄 업로드</b> — 공장 출고 스케줄 엑셀을 올립니다. F6은 UNIQLO·CAB·AVIREX 3개 파일을 한 번에 선택하면 됩니다.</li></ol>
   <div class="gnote">💡 지연 건의 <b>지연 사유</b> 칸에 입력하면 자동 저장되고 모두에게 공유됩니다.</div>
 </section>
 
 <section id="g-diff"><h3>⑧ 스케줄 변동</h3>
   <figure><img loading="lazy" src="guide/diff_week.jpg" alt="실적 기준 주간 라인 변동"></figure>
-  <ol class="gnum"><li><b>주간 선택</b> — 기본은 지난주(월~토)</li>
+  <ol class="gnum"><li><b>기간 선택</b> — 기본은 <b>최신 실적일 기준 최근 7일</b>. 월~토 주간으로도 고를 수 있습니다.</li>
     <li><b>주간 변동 라인 수</b> — 생산 실적에서 <b>새 스타일이 투입된 라인</b> 수. 같은 Mother style(예: 347N126) 안에서 컬러만 바뀐 건 교체로 보지 않습니다.</li>
     <li><b>라인별 상세</b> — 클릭하면 접었다 펼 수 있습니다. 변동일·이전 스타일·신규 스타일·생산량</li></ol>
   <figure><img loading="lazy" src="guide/diff_list.jpg" alt="스케줄 버전 비교"></figure>
@@ -720,10 +721,21 @@ function extractScheduleF3(sh){
   for(const c of cols){const d=dv(c);if(prev!=null&&d<prev){m++;if(m>12){m=1;y++}}
     while(li<lab.length&&lab[li].c<=c){if(lab[li].c===c){y=lab[li].y;m=lab[li].m}li++}
     prev=d;const dt=new Date(y,m-1,d);if(lastD&&dt<=lastD)continue;lastD=dt;colDate.set(c,dt)}
-  const dcols=[...colDate.keys()];
+  let dcols=[...colDate.keys()];
   const starts=[];const maxR=Math.max(...sh.rows.keys());
   for(let r=hr+1;r<=maxR;r++){const c=(sh.rows.get(r)||new Map()).get(1);if(!c||c.v==null||String(c.v).trim()==='')continue;if(/DATE/i.test(String(c.v)))break;starts.push({r,lab:String(c.v).trim()})}
   if(!starts.length)throw new Error('lines');
+  // 휴무일: 그날 절반 이상의 라인이 회색이거나, 날짜 머리글 칸이 빨간색
+  const holCols=new Set();{const isRed=h=>{if(!h)return false;const[r,g,b]=hexToRgb(h);return r>190&&g<90&&b<90};
+    dcols.forEach(c=>{let gN=0,n=0;starts.forEach((st,i)=>{const step=i<starts.length-1?starts[i+1].r-st.r:4;let f=null;
+        for(let k=0;k<step&&!f;k++){const ce=(sh.rows.get(st.r+k)||new Map()).get(c);if(ce&&ce.fill&&!/^FFFF00$|^FFFFFF$/i.test(ce.fill))f=ce.fill}
+        n++;if(f&&isGrey(f))gN++});
+      if(n&&gN/n>=0.5)holCols.add(c)});
+    // 연속 14일 넘게 회색인 구간(지난 기간 음영 등)은 휴무가 아님
+    let run=[];const flush=()=>{if(run.length>14)run.forEach(c=>holCols.delete(c));run=[]};
+    dcols.forEach(c=>{if(holCols.has(c))run.push(c);else flush()});flush();
+    dcols.forEach(c=>{if(isRed((dr.get(c)||{}).fill))holCols.add(c)})}
+  const holidays=[...holCols].map(c=>ymd(colDate.get(c)));dcols=dcols.filter(c=>!holCols.has(c));
   const txt=v=>v==null?null:(typeof v==='string'?(v.trim()||null):v);
   const md=v=>{if(typeof v==='number'&&v>40000&&v<80000){const d=shDate(v);return (+d.slice(5,7))+'/'+(+d.slice(8))}return typeof v==='number'?String(v):v};
   const lines=starts.map((st,i)=>{
@@ -731,7 +743,8 @@ function extractScheduleF3(sh){
     const R=[];for(let k=0;k<step;k++)R.push(sh.rows.get(st.r+k)||new Map());
     const blocks=[];let cur=null;
     const close=()=>{if(!cur)return;blocks.push(cur);cur=null};
-    for(const c of dcols){const cell=R[0].get(c)||{};const raw=cell.v;
+    for(const c of dcols){
+      const cell=R[0].get(c)||{};const raw=cell.v;
       if(!grid&&typeof raw==='string'&&raw.trim()===''){close();continue}
       let t=txt(raw);if(typeof t==='number')t=null;let fill=cell.fill||null;
       if(grid){const cnt={};R.forEach(rw=>{const f=(rw.get(c)||{}).fill;if(f&&!/^FFFF00$|^FFFFFF$/i.test(f))cnt[f]=(cnt[f]||0)+1});
@@ -753,7 +766,7 @@ function extractScheduleF3(sh){
       return{color:b.color,s:ymd(colDate.get(b.s)),e:ymd(colDate.get(b.e)),rows:[head,r1,r2,ttl!=null?'TTL: '+ttl:''],memo:[...(b.notes||[]),...(b.r3||[]),...(b.r4||[])].join(' / ')||null,
         hasText:!!head,buyer:buyer||(head?'ETC':null),style:label||null,label:label||head,suffix:'',po:head,kind:b.color==='000000'?'idle':null};
     });
-    out.forEach((b,k)=>{if(!b.hasText){for(let j=k-1;j>=0;j--){const p=out[j];if((new Date(b.s)-new Date(p.e))/864e5>4)break;if(p.hasText){b.cont=true;Object.assign(b,{style:p.style,buyer:p.buyer,po:p.po,label:p.label,memo:p.memo,rows:p.rows.slice()});break}}}});
+    out.forEach((b,k)=>{if(!b.hasText){for(let j=k-1;j>=0;j--){const p=out[j];if((new Date(b.s)-new Date(p.e))/864e5>4)break;if(p.hasText&&(p.color===b.color||!isGrey(b.color))){b.cont=true;Object.assign(b,{style:p.style,buyer:p.buyer,po:p.po,label:p.label,memo:p.memo,rows:p.rows.slice()});break}}}});
     return{seq:i+1,actual:st.lab,blocks:out};
   });
   if(grid){// 여러 라인에 걸친 같은 색 블록: 텍스트가 있는 블록(같은 라인 앞뒤 3일, 다른 라인 같은 기간)의 바이어/스타일을 나눠 씀
@@ -772,7 +785,7 @@ function extractScheduleF3(sh){
     lines.forEach(L=>{L.actual=String(L.actual).replace(/\s+/g,' ').trim()})}
   const first=ymd(colDate.get(dcols[0])),last=ymd(colDate.get(dcols[dcols.length-1]));
   const geoL=starts.map((st,i)=>({r0:st.r,r1:(i<starts.length-1?starts[i+1].r:st.r+(i>0?st.r-starts[i-1].r:5))-1}));
-  return{lines,holidays:[],hiddenDates:[],first,last,format:grid?'GRID':'F3',geo:{lines:geoL,cols:dcols.map(c=>[c,ymd(colDate.get(c))])}};
+  return{lines,holidays,hiddenDates:[],first,last,format:grid?'GRID':'F3',geo:{lines:geoL,cols:dcols.map(c=>[c,ymd(colDate.get(c))])}};
 }
 
 const MON={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12};
@@ -1318,7 +1331,7 @@ async function BOOT(){
   $('who').addEventListener('change',e=>{DB.name=e.target.value.trim();try{localStorage.setItem('wls_name',DB.name)}catch(err){}});
   $('btnReload').onclick=()=>DB.loadAll();
   const fs=$('facSel');fs.innerHTML=FACTORIES.map(f=>`<option value="${f.code}" ${f.code===FAC.code?'selected':''}>${f.label}</option>`).join('');
-  fs.onchange=e=>setFac(e.target.value);document.title='주간라인현황 · '+FAC.code;
+  fs.onchange=e=>{setFac(e.target.value);if(location.hash!=='#buyer')location.hash='#buyer'};document.title='주간라인현황 · '+FAC.code;
   DB.loadAll();
 }
 
@@ -1524,7 +1537,7 @@ function wkData(){const days=Object.keys(LC.data.days||{}).sort();const L={};
   days.forEach(d=>{(LC.data.days[d].lines||[]).forEach(l=>{if(!(l.out>0))return;const m={};(l.styles||[]).forEach(s=>{const b=wkBase(s.st);if(b)m[b]=(m[b]||0)+(s.out||0)});
     const tot=Object.values(m).reduce((a,x)=>a+x,0)||l.out;const sig=Object.keys(m).filter(b=>m[b]>=Math.max(20,tot*0.1));
     (L[l.ln]=L[l.ln]||{})[d]={m,sig,full:(l.styles||[]).map(s=>s.st)}})});return{days,L}}
-function wkChanges(mon){const{days,L}=wkData();const sat=wkAdd(mon,5);const out=[];let active=0;
+function wkChanges(mon,end){const{days,L}=wkData();const sat=end||wkAdd(mon,5);const out=[];let active=0;
   Object.keys(L).sort((a,b)=>(parseFloat(a)||0)-(parseFloat(b)||0)||String(a).localeCompare(b)).forEach(ln=>{const D=L[ln];const ds=Object.keys(D).sort();
     const wk=ds.filter(d=>d>=mon&&d<=sat);if(!wk.length)return;active++;const ch=[];
     wk.forEach(d=>{const prev=ds.filter(x=>x<d).slice(-6);if(!prev.length)return;const seen=new Set();prev.forEach(x=>Object.keys(D[x].m).forEach(b=>seen.add(b)));
@@ -1546,18 +1559,18 @@ function renderWkChg(){const el=$('wkchg');if(!el)return;const days=Object.keys(
   if(!days.length){el.innerHTML=`<div class="wkc"><div class="wkh"><h3>실적 기준 주간 라인 변동</h3></div><div class="mu" style="margin-top:6px">라인운영 캐파에 TIME LINE OUTPUT을 올리면 주간 스타일 교체 라인을 보여 줍니다.</div></div>`;return}
   const mons=[...new Set(days.map(wkMon))].sort().reverse();const cur=wkMon(ymd(new Date()));
   const n2=d=>days.filter(x=>x>=d&&x<=wkAdd(d,5)).length;
-  if(!S.wkMon||!mons.includes(S.wkMon))S.wkMon=mons.find(m=>m<cur&&n2(m)>=3)||mons[0];
-  const R=wkChanges(S.wkMon);const f=d=>(+d.slice(5,7))+'/'+(+d.slice(8));
+  const latest=days[days.length-1];if(!S.wkMon||(S.wkMon!=='last'&&!mons.includes(S.wkMon)))S.wkMon='last';
+  const R=S.wkMon==='last'?wkChanges(wkAdd(latest,-6),latest):wkChanges(S.wkMon);const f=d=>(+d.slice(5,7))+'/'+(+d.slice(8));
   const dd=d=>f(d)+'('+'일월화수목금토'[new Date(d+'T00:00:00').getDay()]+')';
   let open=true;try{open=localStorage.getItem('wls_wkopen')!=='0'}catch(e){}
   const rows=R.lines.flatMap(x=>x.ch.map((c,i)=>`<tr><td>${i?'':`<span class="ln">${esc(x.ln)}</span>`}${x.subs.length>1||x.subs[0]!==x.ln?`<div class="mu" style="font-size:10.5px;margin-top:2px">${c.subs.map(esc).join('·')}</div>`:''}</td><td>${dd(c.d)}</td><td>${c.from.length?c.from.map(b=>`<span class="st">${esc(b)}</span>`).join(''):'<span class="mu">-</span>'}</td>
     <td>${c.toFull.map(b=>`<span class="st new">${esc(b)}</span>`).join('')}</td><td class="n">${c.qty.map(q=>fmtN(q)).join(' / ')}</td></tr>`)).join('');
   el.innerHTML=`<div class="wkc"><div class="wkh"><h3>실적 기준 주간 라인 변동</h3><span class="mu">TIME LINE OUTPUT 기준 · 그 주에 새 스타일이 투입된 라인</span>
-    <select id="wkSel">${mons.map(m=>`<option value="${m}" ${m===S.wkMon?'selected':''}>${f(m)}~${f(wkAdd(m,5))} 주간${m===cur?' (이번 주)':''}</option>`).join('')}</select></div>
-    <div class="wkbig">${f(R.mon)}~${f(R.sat)} 주간 변동 라인 <b>${R.lines.length}</b>개 <span class="mu">/ 가동 ${R.active}개 라인 · 신규 투입 스타일 ${R.n}건</span></div>
+    <select id="wkSel"><option value="last" ${S.wkMon==='last'?'selected':''}>최근 7일 · ${f(wkAdd(latest,-6))}~${f(latest)} (최신 실적일 기준)</option>${mons.map(m=>`<option value="${m}" ${m===S.wkMon?'selected':''}>${f(m)}~${f(wkAdd(m,5))} 주간${m===cur?' (이번 주)':''}</option>`).join('')}</select></div>
+    <div class="wkbig">${f(R.mon)}~${f(R.sat)}${S.wkMon==='last'?' (최근 7일)':' 주간'} 변동 라인 <b>${R.lines.length}</b>개 <span class="mu">/ 가동 ${R.active}개 라인 · 신규 투입 스타일 ${R.n}건</span></div>
     <details class="wkbox" id="wkBox" ${open?'open':''}><summary>라인별 상세 (${R.lines.length}개 라인)</summary>
     ${rows?`<table><thead><tr><th>라인</th><th>변동일</th><th>이전 스타일</th><th>신규 투입 스타일</th><th style="text-align:right">주간 생산(신규)</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="emp">이 주에는 새 스타일이 투입된 라인이 없습니다.</div>'}
-    <div class="mu" style="padding:8px 14px;font-size:11.5px">스타일은 번호 기준으로 묶습니다(예: 05399-01-4, 05399-01-5 → 05399 / 7837934006_OCT → 7837934006 / UNIQLO는 Mother style 기준: 02347N126C · S02347N126D/H · V025347N126CD → 347N126). 그날 라인 생산의 10% 이상(최소 20pcs)이고, 직전 6일 실적에 없던 스타일을 신규 투입으로 봅니다.</div></details></div>`;
+    <div class="mu" style="padding:8px 14px;font-size:11.5px">그날 라인 생산의 10% 이상(최소 20pcs)이고 직전 6일 실적에 없던 스타일을 신규 투입으로 봅니다. 컬러·차수만 다른 같은 스타일은 교체로 보지 않습니다.</div></details></div>`;
   $('wkSel').onchange=e=>{S.wkMon=e.target.value;renderWkChg()};
   $('wkBox').addEventListener('toggle',e=>{try{localStorage.setItem('wls_wkopen',e.target.open?'1':'0')}catch(_){}});
 }
@@ -1789,7 +1802,7 @@ async function shUpload(files){
   if(msgs.length)toast(msgs.join(' · '));SH.page=1;renderShip();
 }
 /* ---- helpers ---- */
-const fmtN=n=>n==null?'-':Number(n).toLocaleString('en-US');
+const fmtN=n=>n==null?'-':Math.round(Number(n)).toLocaleString('en-US');
 const DOWK=['일','월','화','수','목','금','토'];
 const dws=s=>{if(!s)return'-';const d=new Date(s+'T00:00:00');const w=d.getDay();return `${+s.slice(0,4)!==new Date().getFullYear()?s.slice(2,4)+'/':''}${s.slice(5).replace('-','/')} <span class="${w===0?'wsun':w===6?'wsat':''}">(${DOWK[w]})</span>`};
 const shSum=a=>a.reduce((x,r)=>x+(r.disp||0),0);
@@ -1840,9 +1853,10 @@ function shWeekHtml(){
       <div class="mu">업로드된 파일에서 가장 가까운 출고일로 이동할 수 있습니다.</div><div class="shBar" style="margin:8px 0 0">
       ${prev?`<button class="btn" data-act="wk" data-abs="1" data-d="${off(prev.exf)}">◀ 직전 출고 ${dws(prev.exf)}</button>`:''}
       ${next?`<button class="btn primary" data-act="wk" data-abs="1" data-d="${off(next.exf)}">다음 출고 예정 ${dws(next.exf)} ▶</button>`:''}</div></div>`}
+  let carry='';
   if(SH.wk===0){const od=SH.rows.filter(r=>base(r)&&!r.shipped&&r.exf&&r.exf<keys[0]).sort((a,b)=>a.exf.localeCompare(b.exf));
-    if(od.length)h+=`<div class="sec carry"><h3>이월 · 지난 출고일인데 미출고 <small>${od.length}건 · ${fmtN(shSum(od))} pcs · 선적완료 표시가 없는 건 (F7 양식은 Status 칸이 비어 있는 건)</small></h3><div class="tw"><table class="st"><thead><tr><th>계획/EX-F</th><th>브랜드</th><th>공장</th><th>스타일</th><th>PO</th><th>목적지</th><th class="n">수량</th><th class="n">경과</th></tr></thead><tbody>
-      ${od.slice(0,100).map(r=>`<tr><td>${dws(r.exf)}</td><td>${esc(r.brand)}</td><td>F${esc(r.fac||'-')}</td><td>${esc(r.style||'')}</td><td>${esc(r.po||'')}</td><td>${esc(r.dest||'')}</td><td class="n">${fmtN(r.disp)}</td><td class="n lt">+${Math.round((new Date(keys[0])-new Date(r.exf))/864e5)+((new Date().getDay()+6)%7)}일</td></tr>`).join('')}</tbody></table></div></div>`}
+    if(od.length)carry=`<details class="sec carry" id="shCarry" ${SH.carryOpen?'open':''}><summary><h3>이월 · 지난 출고일인데 미출고 <small>${od.length}건 · ${fmtN(shSum(od))} pcs · 선적완료 표시가 없는 건 · 눌러서 펼치기/접기</small></h3></summary><div class="tw"><table class="st"><thead><tr><th>계획/EX-F</th><th>브랜드</th><th>공장</th><th>스타일</th><th>PO</th><th>목적지</th><th class="n">수량</th><th class="n">경과</th></tr></thead><tbody>
+      ${od.slice(0,100).map(r=>`<tr><td>${dws(r.exf)}</td><td>${esc(r.brand)}</td><td>F${esc(r.fac||'-')}</td><td>${esc(r.style||'')}</td><td>${esc(r.po||'')}</td><td>${esc(r.dest||'')}</td><td class="n">${fmtN(r.disp)}</td><td class="n lt">+${Math.round((new Date(keys[0])-new Date(r.exf))/864e5)+((new Date().getDay()+6)%7)}일</td></tr>`).join('')}</tbody></table></div>${od.length>100?`<div class="mu" style="padding:6px 10px">오래된 순 100건만 표시 · 전체는 선적 현황 탭에서 검색</div>`:''}</details>`}
   const fl=[...new Set(W.map(r=>r.fac||'-'))].sort();
   const cell=rs=>rs.length?`<b>${fmtN(shSum(rs))}</b><i>${rs.length}건</i>`:'<span class="dot">·</span>';
   h+=`<div class="sec"><h3>공장 × 요일 출고량 <small>수량(pcs) / PO 건수</small></h3>${fl.length?`<div class="tw"><table class="st mx"><thead><tr><th>공장</th>${days.map((d,i)=>`<th class="${keys[i]===today?'td':i===5?'wsat':i===6?'wsun':''}">${['월','화','수','목','금','토','일'][i]}<br><small>${d.getMonth()+1}/${d.getDate()}</small></th>`).join('')}<th>합계</th></tr></thead><tbody>
@@ -1863,6 +1877,7 @@ function shWeekHtml(){
     const bs=[...new Set(dr.map(r=>r.brand))].sort().map(b=>b+' '+fmtN(shSum(dr.filter(r=>r.brand===b)))).join(' · ');
     return `<div class="dayh ${k===today?'td':''}" data-act="day" data-d="${k}"><span>${o?'▼':'▶'}</span><b>${dws(k)}</b><span><b>${fmtN(shSum(dr))}</b> pcs</span><span class="mu">${dr.length}건</span><span class="mu">출고완료 ${dn.length}</span>${dl.length?`<span class="lt">지연 ${dl.length}</span>`:''}<span class="mu sm">${esc(bs)}</span></div>`+
     (o?`<div class="tw"><table class="st"><thead><tr><th>브랜드</th><th>공장</th><th>스타일</th><th>PO</th><th>DO</th><th>목적지</th><th>운송</th><th class="n">수량</th><th>상태</th></tr></thead><tbody>${dr.map(r=>`<tr><td>${esc(r.brand)}</td><td>F${esc(r.fac||'-')}</td><td>${esc(r.style||'')}</td><td>${esc(r.po||'')}</td><td>${esc(r.do||'')}</td><td>${esc(r.dest||'')}</td><td>${esc(r.mode||'')}</td><td class="n">${fmtN(r.disp)}</td><td>${shStatus(r)}</td></tr>`).join('')}</tbody></table></div>`:'')}).join('')+'</div>';
+  h+=carry;
   return h;
 }
 function shListHtml(){
@@ -2181,7 +2196,7 @@ function renderCapa(){
 
 function weekLabel(){const d=new Date();const m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));
   $('wkLabel').textContent=t('wk').replace('{d}',(m.getMonth()+1)+'/'+m.getDate())}
-function route(){hideTip();const v=(location.hash||'#schedule').slice(1);const ok=['buyer','capa','ship','diff','schedule'].includes(v)?v:'schedule';
+function route(){hideTip();const v=(location.hash||'#buyer').slice(1);const ok=['buyer','capa','ship','diff','schedule'].includes(v)?v:'buyer';
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+ok));
   document.querySelectorAll('#side a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
   if(ok==='schedule')requestAnimationFrame(render);if(ok==='ship')renderShip();if(ok==='capa')renderCapa();if(ok==='buyer')renderBuyer();if(ok==='diff')renderDiff()}
@@ -2202,6 +2217,7 @@ $('gd').addEventListener('click',e=>{const a=e.target.closest('a[href^="#g-"]');
 $('gdc').addEventListener('click',e=>{const im=e.target.closest('figure img');if(im)window.open(im.src,'_blank')});
 $('gdc').addEventListener('scroll',gdMark);
 try{if(!localStorage.getItem('wls_guided'))$('btnGuide').classList.add('pulse')}catch(e){}
+document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='shCarry')SH.carryOpen=e.target.open},true);
 addEventListener('hashchange',route);
 let rT;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(render,120)});
 applyLang();route();try{renderDiff()}catch(e){}
