@@ -836,7 +836,8 @@ const PH_SKIP=/^(HOLDINGS|예상오더|USA|CANADA|YA|MISSY|BOYS|GIRLS|WN|AW|OLX|
 function styleCands(b){if(!b||b.kind)return[];
   if(b.style&&/^\d{3}[A-Z]\d{3}$/.test(b.style))return[b.style.toUpperCase()];
   let t=String(b.label||b.po||b.style||'').toUpperCase().replace(F3_BUYER_RE,'').trim();
-  const tok=t.split(/[\s\/]+/).map(x=>x.replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/g,'')).find(x=>x.length>=4&&/\d/.test(x)&&!PH_SKIP.test(x));if(!tok)return[];
+  const tok=t.split(/[\s\/]+/).map(x=>x.replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/g,'')).find(x=>x.length>=4&&/\d/.test(x)&&!PH_SKIP.test(x));
+  if(!tok){const lab=t.replace(/\s+/g,' ').trim();return lab.length>=6&&/[A-Z]{3}/.test(lab)&&!/^(TRIAL|PILOT)|예상|미정|BLANK|연차|TOTAL/.test(lab)&&!F3_BUYER_RE.test(lab)?[lab]:[]}
   const out=[tok];const base=tok.split(/[_(]/)[0];if(base&&base!==tok&&base.length>=4)out.push(base);
   const b2=base.split('-')[0];if(b2.length>=4&&!out.includes(b2))out.push(b2);const nz=b2.replace(/^0+/,'');if(nz.length>=4&&!out.includes(nz))out.push(nz);
   const par=tok.match(/\((\d{5,})\)/);if(par){out.push('('+par[1]+')',par[1])}
@@ -932,7 +933,7 @@ async function loadSheet(name){
     const t1=[];[1,2].forEach(r=>{const row=sh.rows.get(r);if(row)row.forEach(c=>{if(typeof c.v==='string'&&t1.length<4)t1.push(c.v)})});
     const det=detectFac([fname,...WB.sheets.map(x=>x.name),...t1]);
     const nb=data.lines.reduce((a,l)=>a+l.blocks.length,0);
-    let pics=[];try{pics=await schedPics(WB,WB.sheets.find(s=>s.name===name),data)}catch(e){console.warn('pics',e)}
+    let pics=[];try{pics=await schedPics(WB,WB.sheets.find(s=>s.name===name),data)}catch(e){console.warn('pics',e)};S._pics=pics
     const nNew=pics.filter(p=>!S.thumbs[p.key]).length;
     const extra=pics.length?`<div class="note phup"><label><input type="checkbox" id="upPh" checked> 엑셀 안의 스타일 사진도 같이 올리기</label> — 사진 ${pics.length}개 스타일 (새 사진 ${nNew}개, 이미 있는 사진 ${pics.length-nNew}개)
       <br><label><input type="checkbox" id="upPhRep"> 이미 사진이 있는 스타일도 엑셀 사진으로 바꾸기</label>
@@ -992,9 +993,14 @@ async function schedPics(wb,sht,data){
     const rm=Math.round((r1+r2)/2);const li=G.lines.findIndex(g=>rm>=g.r0&&rm<=g.r1);const li2=li>=0?li:G.lines.findIndex(g=>r1>=g.r0&&r1<=g.r1);if(li2<0)return;
     const d=colAt(c1)||colAt(Math.round((c1+c2)/2));if(!d)return;const L=data.lines[li2];
     let b=L.blocks.find(x=>!x.kind&&x.s<=d&&x.e>=d);
-    if(!b||!photoKey(b)){const near=L.blocks.filter(x=>!x.kind&&photoKey(x)).map(x=>({x,g:Math.min(Math.abs(new Date(x.s)-new Date(d)),Math.abs(new Date(x.e)-new Date(d)))/864e5})).filter(o=>o.g<=4).sort((a,x)=>a.g-x.g)[0];b=near&&near.x}
-    if(!b)return;const key=photoKey(b);if(!key||byKey.has(key))return;
-    byKey.set(key,{key,media,line:lineNo(L),date:d});
+    if(b&&!photoKey(b))return;  // 사진 위치의 블록에 스타일이 없으면 다른 블록에 붙이지 않음
+    if(!b){const near=L.blocks.filter(x=>!x.kind&&photoKey(x)).map(x=>({x,g:Math.min(Math.abs(new Date(x.s)-new Date(d)),Math.abs(new Date(x.e)-new Date(d)))/864e5})).filter(o=>o.g<=4).sort((a,x)=>a.g-x.g)[0];b=near&&near.x}
+    if(!b)return;const key=photoKey(b);if(!key)return;
+    const xe=Array.from(pic.getElementsByTagNameNS('http://schemas.openxmlformats.org/drawingml/2006/main','ext')).find(x=>x.hasAttribute('cx'));const cx=xe?+xe.getAttribute('cx'):0,cy=xe?+xe.getAttribute('cy'):0;
+    if(cx&&cy){const ar=cx/cy;if(ar>1.9||ar<0.4)return}  // 표·화면 캡처처럼 길쭉한 그림은 제외
+    const dist=Math.abs(new Date(d)-new Date(b.s))/864e5/30+(cx&&cy?Math.abs(Math.log(cx/cy))*10:3);  // 정사각형에 가까운 상품 사진 우선, 블록 시작에 가까울수록 우선
+    const prev=byKey.get(key);if(prev&&prev.dist<=dist)return;
+    byKey.set(key,{key,media,line:lineNo(L),date:d,dist});
   });
   const out=[];
   for(const p of byKey.values()){const f=zip.file(p.media);if(!f)continue;const ext=(p.media.split('.').pop()||'').toLowerCase();if(/emf|wmf/.test(ext))continue;
@@ -1298,6 +1304,11 @@ function diffVersions(A,B,from){
       const ov=days(a.b.b.s>d.a.b.s?a.b.b.s:d.a.b.s,a.b.b.e<d.a.b.e?a.b.b.e:d.a.b.e)+1;if(ov>bo){bo=ov;best=a}});
     if(best){usedA.add(best);d.type='swap';d.b=best.b;d.ds=days(d.a.b.s,best.b.b.s);d.de=days(d.a.b.e,best.b.b.e);d.tx=[];best._drop=true}});
   for(let i=out.length-1;i>=0;i--)if(out[i]._drop)out.splice(i,1);
+  // 이전 버전과 같은 블록(같은 라인·같은 기간·같은 내용)은 신규/삭제로 보이지 않게 서로 지움
+  const sig=x=>{const o=x.b||x.a;const r=o.b;return [o.line,r.s,r.e,String((r.r||[])[0]||'').replace(/\s+/g,' ').trim().toUpperCase(),ttlOf(r.r)].join('|')};
+  const dl=new Map();out.forEach(x=>{if(x.type==='del'){const k=sig(x);(dl.get(k)||dl.set(k,[]).get(k)).push(x)}});
+  out.forEach(x=>{if(x.type!=='add')return;const q=dl.get(sig(x));if(q&&q.length){q.shift()._same=true;x._same=true}});
+  for(let i=out.length-1;i>=0;i--)if(out[i]._same)out.splice(i,1);
   const res=from?out.filter(x=>((x.b&&x.b.b.e)||'')>=from||((x.a&&x.a.b.e)||'')>=from):out;
   const pri={add:0,del:1,swap:2,move:3,date:4,text:5};
   const ln=x=>{const k=(x.b||x.a).line;return k[0]==='A'?+k.slice(1):900+ +k.slice(1)};
@@ -1374,7 +1385,15 @@ function wkChanges(mon){const{days,L}=wkData();const sat=wkAdd(mon,5);const out=
       const full=b=>(D[d].full.find(s=>wkBase(s)===b)||b);
       ch.push({d,from:last.sig.slice(),to:nw,toFull:nw.map(full),qty:nw.map(qty)})});
     if(ch.length)out.push({ln,ch})});
-  return{mon,sat,active,lines:out,n:out.reduce((a,x)=>a+x.ch.reduce((b,c)=>b+c.to.length,0),0)}}
+  // 1A·1B·1C처럼 나뉜 라인은 1개 라인(1)으로 묶음
+  const gk=ln=>{const m=String(ln).match(/^(\d+)\s*[A-Z]$/i);return m?m[1]:String(ln)};
+  const act=new Set(Object.keys(L).filter(ln=>Object.keys(L[ln]).some(d=>d>=mon&&d<=sat)).map(gk));
+  const G=new Map();out.forEach(x=>{const g=gk(x.ln);const o=G.get(g)||{ln:g,subs:[],ch:[]};if(!o.subs.includes(x.ln))o.subs.push(x.ln);
+    x.ch.forEach(c=>{const k=c.d+'|'+c.to.join(',');const e=o.ch.find(y=>y.k===k);
+      if(e){e.qty=e.qty.map((q,i)=>q+(c.qty[i]||0));c.from.forEach(f=>{if(!e.from.includes(f))e.from.push(f)});if(!e.subs.includes(x.ln))e.subs.push(x.ln)}
+      else o.ch.push({...c,k,qty:c.qty.slice(),from:c.from.slice(),subs:[x.ln]})});G.set(g,o)});
+  const lines=[...G.values()];lines.forEach(o=>o.ch.sort((a,b)=>a.d<b.d?-1:1));
+  return{mon,sat,active:act.size,lines,n:lines.reduce((a,x)=>a+x.ch.reduce((b,c)=>b+c.to.length,0),0)}}
 function renderWkChg(){const el=$('wkchg');if(!el)return;const days=Object.keys(LC.data.days||{}).sort();
   if(!days.length){el.innerHTML=`<div class="wkc"><div class="wkh"><h3>실적 기준 주간 라인 변동</h3></div><div class="mu" style="margin-top:6px">라인운영 캐파에 TIME LINE OUTPUT을 올리면 주간 스타일 교체 라인을 보여 줍니다.</div></div>`;return}
   const mons=[...new Set(days.map(wkMon))].sort().reverse();const cur=wkMon(ymd(new Date()));
@@ -1383,7 +1402,7 @@ function renderWkChg(){const el=$('wkchg');if(!el)return;const days=Object.keys(
   const R=wkChanges(S.wkMon);const f=d=>(+d.slice(5,7))+'/'+(+d.slice(8));
   const dd=d=>f(d)+'('+'일월화수목금토'[new Date(d+'T00:00:00').getDay()]+')';
   let open=true;try{open=localStorage.getItem('wls_wkopen')!=='0'}catch(e){}
-  const rows=R.lines.flatMap(x=>x.ch.map((c,i)=>`<tr><td>${i?'':`<span class="ln">${esc(x.ln)}</span>`}</td><td>${dd(c.d)}</td><td>${c.from.length?c.from.map(b=>`<span class="st">${esc(b)}</span>`).join(''):'<span class="mu">-</span>'}</td>
+  const rows=R.lines.flatMap(x=>x.ch.map((c,i)=>`<tr><td>${i?'':`<span class="ln">${esc(x.ln)}</span>`}${x.subs.length>1||x.subs[0]!==x.ln?`<div class="mu" style="font-size:10.5px;margin-top:2px">${c.subs.map(esc).join('·')}</div>`:''}</td><td>${dd(c.d)}</td><td>${c.from.length?c.from.map(b=>`<span class="st">${esc(b)}</span>`).join(''):'<span class="mu">-</span>'}</td>
     <td>${c.toFull.map(b=>`<span class="st new">${esc(b)}</span>`).join('')}</td><td class="n">${c.qty.map(q=>fmtN(q)).join(' / ')}</td></tr>`)).join('');
   el.innerHTML=`<div class="wkc"><div class="wkh"><h3>실적 기준 주간 라인 변동</h3><span class="mu">TIME LINE OUTPUT 기준 · 그 주에 새 스타일이 투입된 라인</span>
     <select id="wkSel">${mons.map(m=>`<option value="${m}" ${m===S.wkMon?'selected':''}>${f(m)}~${f(wkAdd(m,5))} 주간${m===cur?' (이번 주)':''}</option>`).join('')}</select></div>
@@ -1894,7 +1913,7 @@ function buyerHtml(){
     <div class="bygrid">${A.cols.map(c=>{const tot=order.filter(b=>b!=='미배정').reduce((a,b)=>a+(c.vals[b]||0),0);
       return `<div class="bycol ${c.cur?'cur':''}"><div class="byct">${esc(c.title)}</div><div class="bycs">${esc(c.sub)}</div>
       <div class="dnw">${donut(c.vals,order,c.base)}<div class="dnc"><b>${isPct?Math.round(tot/Math.max(c.base,1)*100)+'%':c.cur?nice(tot):tot.toFixed(2)}</b><span>${c.cur?'배정':'일평균 배정'}</span></div></div><div class="dnsub">운영 <b>${c.cur?nice(c.base):c.base.toFixed(1)}</b> 라인 기준</div>
-      <div class="bylist">${order.map(b=>`<div class="${b==='미배정'&&(c.vals[b]||0)>0?'unas':''}"><i style="background:${byColor(b)}"></i><span>${esc(b)}</span><b>${fmt(c.vals[b],c)}</b></div>`).join('')}</div>${c.vals._idle?`<div class="byidle">미가동 ${c.cur?nice(c.vals._idle):c.vals._idle.toFixed(2)} 라인 (계산 제외)</div>`:''}${c.vals._fc?`<div class="byfc">텍스트 없는 예상 블록 ${c.cur?Math.round(c.vals._fc):c.vals._fc.toFixed(2)} 포함</div>`:''}</div>`}).join('')}</div>
+      <div class="bylist">${order.filter(b=>(c.vals[b]||0)>=0.005).map(b=>`<div class="${b==='미배정'&&(c.vals[b]||0)>0?'unas':''}"><i style="background:${byColor(b)}"></i><span>${esc(b)}</span><b>${fmt(c.vals[b],c)}</b></div>`).join('')}</div>${c.vals._idle?`<div class="byidle">미가동 ${c.cur?nice(c.vals._idle):c.vals._idle.toFixed(2)} 라인 (계산 제외)</div>`:''}${c.vals._fc?`<div class="byfc">텍스트 없는 예상 블록 ${c.cur?Math.round(c.vals._fc):c.vals._fc.toFixed(2)} 포함</div>`:''}</div>`}).join('')}</div>
     <div class="mu" style="margin-top:8px;font-size:12px">바이어 구분: UNIQLO·UQ VN → UNIQLO, TOYOSHIMA → AVIREX. 텍스트 없이 색만 칠한 블록은 Palette 색으로 스타일을 추정해 포함합니다. Actual 번호가 비어 있는 행은 엑셀 순번을 라인 번호로 씁니다(예: F7 16·17번). 검정(미가동) 블록은 운영 라인에서 뺍니다.${A.sub!==A.n?` 1A·1B·1C처럼 알파벳으로 나뉜 라인은 1개 라인으로 보고, 세부 라인(${A.sub}개)은 그 안에서 나눠 계산합니다(예: 1A ANF·1B ANF·1C AEO → ANF 0.67, AEO 0.33).`:''}</div></div>`;
 }
 
