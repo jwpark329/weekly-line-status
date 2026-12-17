@@ -39,6 +39,28 @@
   .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
   .btn:hover{filter:brightness(.97)}
   .spacer{flex:1}
+  .gdbtn{font-weight:700;color:#1d4ed8;border-color:#bfdbfe;background:#eff6ff}.gdbtn.pulse{animation:gdp 1.6s ease-in-out 3}
+  @keyframes gdp{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,.5)}50%{box-shadow:0 0 0 8px rgba(37,99,235,0)}}
+  .gd{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;z-index:300;padding:24px}.gd.on{display:flex;align-items:center;justify-content:center}
+  .gdbox{background:#fff;border-radius:14px;width:min(1180px,100%);height:min(900px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .gdhd{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #e5e7eb;background:#0f2742;color:#fff}.gdhd b{font-size:17px}.gdhd .mu{color:#cbd5e1;font-size:12.5px}
+  .gdx{margin-left:auto;border:0;background:rgba(255,255,255,.12);color:#fff;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:15px}.gdx:hover{background:rgba(255,255,255,.25)}
+  .gdbody{flex:1;display:flex;min-height:0}
+  .gdnav{width:200px;flex:none;border-right:1px solid #e5e7eb;padding:12px 8px;overflow:auto;background:#f8fafc}
+  .gdnav a{display:block;padding:8px 10px;border-radius:7px;color:#334155;text-decoration:none;font-size:13.5px;font-weight:600}.gdnav a:hover{background:#e2e8f0}.gdnav a.on{background:#2563eb;color:#fff}
+  .gdc{flex:1;overflow:auto;padding:8px 28px 40px;scroll-behavior:smooth;font-size:14px;line-height:1.65;color:#1f2937}
+  .gdc section{padding:18px 0 22px;border-bottom:1px dashed #e2e8f0}.gdc h3{font-size:19px;margin:6px 0 12px;color:#0f2742}.gdc h4{margin:16px 0 8px;font-size:14.5px}
+  .gdc figure{margin:10px 0 12px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#f1f5f9}.gdc figure img{display:block;width:100%;height:auto;cursor:zoom-in}.gdc figure::after{content:'🔍 그림을 누르면 크게 볼 수 있습니다';display:block;font-size:11px;color:#64748b;padding:4px 10px;background:#fff}
+  .gtab td:first-child,.gtab th:first-child{white-space:nowrap}
+  .gnum{margin:6px 0 4px;padding:0;list-style:none;counter-reset:g}.gnum li{counter-increment:g;position:relative;padding:4px 0 4px 34px}
+  .gnum li::before{content:counter(g);position:absolute;left:0;top:5px;width:22px;height:22px;border-radius:50%;background:#e53935;color:#fff;font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center}
+  .gsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.gsteps>div{border:1px solid #dbe4ee;border-radius:12px;padding:14px;background:#f8fafc}
+  .gsteps i{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#2563eb;color:#fff;font-style:normal;font-weight:800;align-items:center;justify-content:center;margin-right:8px}.gsteps b{font-size:15px}.gsteps p{margin:8px 0 0;font-size:13px;color:#475569}
+  .gnote{margin-top:12px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 14px;font-size:13px}
+  .gtab{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.gtab th,.gtab td{border:1px solid #e2e8f0;padding:8px 10px;text-align:left;vertical-align:top}.gtab th{background:#f1f5f9}.gtab.sm td{font-size:12px;word-break:break-all}
+  .gdc kbd{display:inline-block;border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:5px;padding:0 6px;font:inherit;font-size:12px;font-weight:700;background:#fff;white-space:nowrap}
+  .gdc .bad{color:#c0262d;font-weight:700}.gfaq dt{font-weight:800;margin-top:12px}.gfaq dt::before{content:'Q. ';color:#2563eb}.gfaq dd{margin:4px 0 0 0;color:#475569}.gfaq dd::before{content:'A. ';font-weight:800;color:#64748b}
+  @media(max-width:820px){.gdnav{display:none}.gsteps{grid-template-columns:1fr}.gd{padding:0}.gdbox{border-radius:0}}
   .lang{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
   .lang button{border:0;background:#fff;padding:0 9px;height:30px;cursor:pointer;font:inherit;font-weight:700;color:var(--muted)}
   .lang button.on{background:var(--brand);color:#fff}
@@ -296,6 +318,7 @@
     <h2><span id="wkLabel"></span> <span data-i="dash">주간라인현황</span></h2>
     <span class="spacer"></span>
     <input class="who" id="who" placeholder="작성자 이름" title="업로드·지연 사유에 기록될 이름 (선택)"><button class="btn" id="btnReload" title="서버에서 다시 불러오기">⟳ 새로고침</button>
+    <button class="btn gdbtn" id="btnGuide" title="사용 가이드 열기">📖 가이드</button>
     <div class="lang"><button data-l="ko" class="on">KR</button><button data-l="en">EN</button><button data-l="vi">VN</button></div>
   </header>
   <nav class="side" id="side">
@@ -384,6 +407,129 @@
   </section>
   </main>
 </div>
+<div class="gd" id="gd" role="dialog" aria-modal="true" aria-label="사용 가이드"><div class="gdbox">
+  <div class="gdhd"><b>📖 주간라인현황 사용 가이드</b><span class="mu">처음 쓰는 분도 이 순서대로 따라 하면 됩니다</span><button class="gdx" id="gdClose" title="닫기 (Esc)">✕</button></div>
+  <div class="gdbody">
+    <nav class="gdnav" id="gdNav">
+      <a href="#g-start">① 처음 시작하기</a><a href="#g-layout">② 화면 구성</a><a href="#g-files">③ 어떤 파일을 어디에?</a>
+      <a href="#g-upload">④ 업로드 확인창</a><a href="#g-schedule">⑤ 라인 스케줄</a><a href="#g-buyer">⑥ 바이어 캐파</a>
+      <a href="#g-ship">⑦ 출고현황</a><a href="#g-diff">⑧ 스케줄 변동</a><a href="#g-capa">⑨ 라인운영 캐파</a>
+      <a href="#g-photo">⑩ 스타일 사진</a><a href="#g-faq">⑪ 자주 묻는 질문</a>
+    </nav>
+    <div class="gdc" id="gdc">
+
+<section id="g-start"><h3>① 처음 시작하기 — 3단계</h3>
+  <div class="gsteps">
+    <div><i>1</i><b>공장 고르기</b><p>왼쪽 위 <kbd>FACTORY ▾</kbd>에서 내 공장을 고릅니다. 공장마다 데이터가 따로 저장됩니다.</p></div>
+    <div><i>2</i><b>엑셀 올리기</b><p>메뉴별로 정해진 엑셀을 올립니다. <a href="#g-files">③ 어떤 파일을 어디에?</a> 표를 보세요. 파일을 화면에 끌어다 놓아도 됩니다.</p></div>
+    <div><i>3</i><b>확인하고 공유</b><p>올린 내용은 서버에 저장되어 <b>모든 사람</b> 화면에 바로 보입니다. 로그인은 필요 없습니다.</p></div>
+  </div>
+  <div class="gnote">💡 올리는 순서는 상관없지만 <b>라인 스케줄 → TIME LINE OUTPUT → 출고 스케줄</b> 순으로 올리면 모든 메뉴가 한 번에 채워집니다.</div>
+</section>
+
+<section id="g-layout"><h3>② 화면 구성</h3>
+  <figure><img loading="lazy" src="guide/overview.jpg" alt="전체 화면 구성"></figure>
+  <ol class="gnum"><li><b>공장 선택</b> — F2·F3·F4·F6·F7. 바꾸면 그 공장 데이터로 전체 화면이 바뀝니다.</li>
+    <li><b>메뉴</b> — 바이어 캐파 · 출고현황 · 스케줄 변동 · 라인 스케줄 · 라인운영 캐파</li>
+    <li><b>새로고침</b> — 다른 사람이 방금 올린 데이터를 다시 불러옵니다.</li>
+    <li><b>언어 · 가이드</b> — 한국어/영어/베트남어 전환, 이 가이드 열기</li></ol>
+</section>
+
+<section id="g-files"><h3>③ 어떤 파일을 어디에 올리나요?</h3>
+  <table class="gtab"><thead><tr><th>메뉴</th><th>누를 버튼</th><th>올릴 엑셀</th><th>보여 주는 것</th></tr></thead><tbody>
+    <tr><td><b>라인 스케줄</b></td><td><kbd>엑셀 업로드</kbd></td><td>공장 라인 스케줄 (LineSchedule)</td><td>라인별 생산 계획 간트, 바이어 캐파(월별), 스케줄 변동</td></tr>
+    <tr><td><b>라인운영 캐파</b></td><td><kbd>TIME LINE OUTPUT 업로드</kbd></td><td>TIME_LINE_OUTPUT_F#_월.년</td><td>일별 생산량·효율·BEP, 바이어 캐파(현재 운용), 주간 라인 변동</td></tr>
+    <tr><td><b>출고현황</b></td><td><kbd>출고 스케줄 업로드</kbd></td><td>공장별 출고(선적) 스케줄</td><td>주간 출고, 지연·미출고, 선적 현황</td></tr>
+    <tr><td><b>설정</b> (라인 스케줄 화면)</td><td><kbd>⚙ 설정</kbd></td><td>스타일 사진 엑셀 (선택)</td><td>스타일별 사진 일괄 등록</td></tr>
+  </tbody></table>
+  <h4>공장별 양식 예시 (파일 이름)</h4>
+  <table class="gtab sm"><thead><tr><th>공장</th><th>라인 스케줄</th><th>출고 스케줄</th><th>TIME LINE OUTPUT</th></tr></thead><tbody>
+    <tr><td><b>F2</b></td><td>Unisoll_Vina_Fac2_LineSchedule_날짜_AI 양식.xlsx</td><td>2026_F2_Weekly_Shipping_Schedule_SOT_Management.xlsx</td><td>TIME_LINE_OUTPUT_F2_12.2026.xlsx</td></tr>
+    <tr><td><b>F3</b></td><td>Unisoll_Vina_Fac3_LineSchedule_날짜_AI 양식.xlsx</td><td>2026_F3_Packing - Final Status.xlsx</td><td>TIME_LINE_OUTPUT_F3_12.2026.xlsx</td></tr>
+    <tr><td><b>F4</b></td><td>Unisoll_Vina_Fac4_LineSchedule_날짜_AI 양식.xlsx</td><td>USV4 FINAL INSPECTION SCHEDULE - WALMART.xlsx</td><td>TIME_LINE_OUTPUT_F4_12.2026.xlsx</td></tr>
+    <tr><td><b>F6</b></td><td>Unisoll_Vina_Fac6_LineSchedule_날짜.xlsm</td><td>UNIQLO · CAB · AVIREX SHIPMENT SCHEDULE (3개 파일 한 번에)</td><td>TIME_LINE_OUTPUT_F6_12.2026.xlsx</td></tr>
+    <tr><td><b>F7</b></td><td>Unisoll_Vina_Fac7_LineSchedule_날짜.xlsm</td><td>Factory_7_Weekly_Shipping_Schedule_SOT_Management.xlsx</td><td>TIME_LINE_OUTPUT_F7_12.2026.xlsx</td></tr>
+  </tbody></table>
+  <div class="gnote">💡 파일 이름은 달라도 됩니다. 시트 모양(양식)을 보고 자동으로 읽습니다. 양식이 바뀌어 못 읽으면 개발 담당자에게 파일을 보내 주세요.</div>
+</section>
+
+<section id="g-upload"><h3>④ 업로드 확인창 — 올리기 전에 꼭 확인</h3>
+  <figure><img loading="lazy" src="guide/upload.jpg" alt="업로드 확인창"></figure>
+  <ol class="gnum"><li><b>지금 선택된 공장</b> — 여기에 저장됩니다.</li>
+    <li><b>파일에서 확인한 공장</b> — 파일 이름·시트·제목에서 찾은 공장. 선택한 공장과 다르면 <span class="bad">빨간 경고</span>가 뜹니다. 이때는 <b>취소</b>하고 위에서 공장을 다시 고르세요.</li>
+    <li><b>엑셀 안의 스타일 사진</b> (라인 스케줄만) — 체크하면 엑셀에 붙은 사진을 스타일별로 같이 저장합니다. 이미 사진이 있는 스타일까지 바꾸려면 아래 칸도 체크하세요.</li>
+    <li><b>업로드</b> — 누르면 서버에 저장되고 모든 사람 화면에 반영됩니다.</li></ol>
+</section>
+
+<section id="g-schedule"><h3>⑤ 라인 스케줄</h3>
+  <figure><img loading="lazy" src="guide/schedule.jpg" alt="라인 스케줄 화면"></figure>
+  <ol class="gnum"><li><b>엑셀 업로드</b> — 라인 스케줄 엑셀을 올립니다. 올릴 때마다 버전이 저장되어 <a href="#g-diff">스케줄 변동</a>에서 비교됩니다.</li>
+    <li><b>보기 설정</b> — 기간(1·2·3개월), 폭, ◀ 오늘 ▶ 이동, 라인 맞춤, 표시 상세. 기본은 <b>3개월 · 보통</b>입니다.</li>
+    <li><b>미가동 숨김</b> — 기간 내내 검정(미가동)인 라인을 숨깁니다. 기본으로 켜져 있습니다.</li>
+    <li><b>설정</b> — 스타일별 사진 관리 (<a href="#g-photo">⑩ 스타일 사진</a>)</li></ol>
+  <figure><img loading="lazy" src="guide/sched_tip.jpg" alt="블록 상세 정보"></figure>
+  <ol class="gnum"><li><b>블록을 클릭</b>하면 스타일·PO·수량·납기 상세가 고정되어 보입니다. 바깥을 클릭하거나 <kbd>Esc</kbd>를 누르면 닫힙니다.</li>
+    <li><b>사진 바꾸기</b> — 그 스타일 사진을 파일로 넣거나, 이미지를 복사한 뒤 <kbd>Ctrl</kbd>+<kbd>V</kbd>로 붙여 넣습니다.</li></ol>
+  <div class="gnote">💡 1A·1B·1C처럼 나뉜 라인은 라인 수를 셀 때 <b>1개 라인</b>으로 봅니다. 검정 블록은 미가동, 회색 사선은 휴무일입니다.</div>
+</section>
+
+<section id="g-buyer"><h3>⑥ 바이어 캐파 — 바이어별 라인 수</h3>
+  <figure><img loading="lazy" src="guide/buyer.jpg" alt="바이어 캐파"></figure>
+  <ol class="gnum"><li><b>현재 운용</b> — 가장 최근 <b>생산 실적(TIME LINE OUTPUT)</b>에서 실제로 생산한 라인을 바이어별로 셉니다. 실적이 없으면 라인 스케줄 기준으로 계산합니다.</li>
+    <li><b>다음 달부터</b> — <b>라인 스케줄</b> 기준 월평균 (일요일·휴무일 제외). 텍스트 없이 색만 칠한 블록은 "예상 블록"으로 따로 표시합니다.</li>
+    <li><b>라인 수 / 배정 비율</b> — 숫자(라인)와 비율(%) 보기 전환</li></ol>
+  <div class="gnote">기준 라인(운영/전체): F2 18/20 · F3 19/21 · F4 21/24 · F6 20/22 · F7 11/19. 값이 0인 바이어는 목록에서 빠집니다.</div>
+</section>
+
+<section id="g-ship"><h3>⑦ 출고현황</h3>
+  <figure><img loading="lazy" src="guide/ship.jpg" alt="출고현황"></figure>
+  <ol class="gnum"><li><b>주간 출고 / 선적 현황</b> — 이번 주 출고 계획·완료·지연을 보거나, 전체 선적 목록을 검색합니다. ◀ ▶로 주를 옮기고 바이어·공장으로 거를 수 있습니다.</li>
+    <li><b>출고 스케줄 업로드</b> — 공장 출고 스케줄 엑셀을 올립니다. F6은 UNIQLO·CAB·AVIREX 3개 파일을 한 번에 선택하면 됩니다.</li></ol>
+  <div class="gnote">💡 지연 건의 <b>지연 사유</b> 칸에 입력하면 자동 저장되고 모두에게 공유됩니다.</div>
+</section>
+
+<section id="g-diff"><h3>⑧ 스케줄 변동</h3>
+  <figure><img loading="lazy" src="guide/diff_week.jpg" alt="실적 기준 주간 라인 변동"></figure>
+  <ol class="gnum"><li><b>주간 선택</b> — 기본은 지난주(월~토)</li>
+    <li><b>주간 변동 라인 수</b> — 생산 실적에서 <b>새 스타일이 투입된 라인</b> 수. 같은 Mother style(예: 347N126) 안에서 컬러만 바뀐 건 교체로 보지 않습니다.</li>
+    <li><b>라인별 상세</b> — 클릭하면 접었다 펼 수 있습니다. 변동일·이전 스타일·신규 스타일·생산량</li></ol>
+  <figure><img loading="lazy" src="guide/diff_list.jpg" alt="스케줄 버전 비교"></figure>
+  <ol class="gnum"><li><b>버전 비교</b> — 이전/현재 라인 스케줄 버전을 골라 비교합니다. 기본은 마지막 두 번의 업로드입니다.</li>
+    <li><b>전달용 복사</b> — 변경 목록을 메일·메신저에 붙여 넣을 수 있게 복사합니다.</li>
+    <li><b>체크박스</b> — 필요 없는 항목을 고릅니다.</li>
+    <li><b>선택 삭제</b> — 고른 항목을 목록에서 뺍니다(모두에게 적용, 전달용 복사에서도 빠짐). "삭제한 항목 보기"에서 복원할 수 있습니다.</li></ol>
+</section>
+
+<section id="g-capa"><h3>⑨ 라인운영 캐파</h3>
+  <figure><img loading="lazy" src="guide/capa.jpg" alt="라인운영 캐파"></figure>
+  <ol class="gnum"><li><b>TIME LINE OUTPUT 업로드</b> — 월별 생산 실적 파일을 올립니다. 같은 달을 다시 올리면 그 달만 교체됩니다.</li>
+    <li><b>날짜 선택</b> — 날짜를 누르면 그날의 라인별 캐파·실적·효율이 아래 표에 나옵니다.</li></ol>
+</section>
+
+<section id="g-photo"><h3>⑩ 스타일 사진 넣기 — 3가지 방법</h3>
+  <div class="gsteps">
+    <div><i>A</i><b>라인 스케줄 엑셀 사진</b><p>라인 스케줄을 올릴 때 확인창에서 <b>"엑셀 안의 스타일 사진도 같이 올리기"</b>를 체크하면 자동으로 저장됩니다.</p></div>
+    <div><i>B</i><b>블록에서 바로</b><p>블록 클릭 → <kbd>📷 사진 바꾸기</kbd> 또는 이미지를 복사해서 <kbd>Ctrl</kbd>+<kbd>V</kbd></p></div>
+    <div><i>C</i><b>설정에서 한꺼번에</b><p><kbd>⚙ 설정</kbd>에서 스타일별로 넣거나, 스타일 사진 엑셀을 올려 일괄 등록</p></div>
+  </div>
+  <figure><img loading="lazy" src="guide/settings.jpg" alt="설정 - 스타일 사진"></figure>
+  <div class="gnote">사진은 <b>스타일 번호</b>로 연결됩니다(예: 7837937001_OCT → 7837937001, 05399-01-4 → 05399). 같은 스타일 번호의 모든 블록에 같은 사진이 보이고, 모든 공장이 함께 씁니다.</div>
+</section>
+
+<section id="g-faq"><h3>⑪ 자주 묻는 질문</h3>
+  <dl class="gfaq">
+    <dt>수정했다는데 화면이 그대로예요</dt><dd>브라우저에 예전 화면이 남아 있을 수 있습니다. <kbd>Ctrl</kbd>+<kbd>F5</kbd>로 새로고침하세요.</dd>
+    <dt>다른 사람이 올린 게 안 보여요</dt><dd>위쪽 <kbd>⟳ 새로고침</kbd>을 누르세요. 공장 선택이 맞는지도 확인하세요.</dd>
+    <dt>공장을 잘못 골라서 올렸어요</dt><dd>올바른 공장을 고른 뒤 같은 파일을 다시 올리면 최신 데이터가 그 공장에 저장됩니다. 잘못 올린 공장은 개발 담당자에게 정리를 요청하세요.</dd>
+    <dt>엑셀을 올렸는데 "읽지 못했습니다"가 떠요</dt><dd>양식(시트 모양)이 바뀌었거나 다른 종류의 파일일 수 있습니다. 메뉴와 파일 종류가 맞는지 <a href="#g-files">③ 표</a>를 확인하고, 그래도 안 되면 파일을 개발 담당자에게 보내 주세요.</dd>
+    <dt>작성자 이름은 꼭 넣어야 하나요?</dt><dd>선택입니다. 넣으면 업로드·지연 사유에 이름이 함께 기록됩니다.</dd>
+    <dt>데이터는 어디에 저장되나요?</dt><dd>회사 서버(데이터베이스)에 공장별로 저장되어 이 주소에 들어오는 모든 사람이 같은 내용을 봅니다. 화면 설정(공장 선택, 이름)은 각자 브라우저에 저장됩니다.</dd>
+  </dl>
+</section>
+    </div>
+  </div>
+</div></div>
+
 <div class="ovl" id="ovl"><div class="modal" role="dialog" aria-modal="true">
   <header><h3 data-i="setTitle">설정 · 스타일별 사진</h3><button class="btn" id="btnClose">✕</button></header>
   <div class="hint" data-i="setHint">사진은 스타일 단위로 저장되어 같은 스타일의 모든 블록에 적용됩니다. 행을 클릭해 파일을 고르거나, 이미지를 행 위로 끌어다 놓거나, 행을 선택하고 Ctrl+V로 붙여넣으세요.</div>
@@ -2039,6 +2185,23 @@ function route(){hideTip();const v=(location.hash||'#schedule').slice(1);const o
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+ok));
   document.querySelectorAll('#side a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
   if(ok==='schedule')requestAnimationFrame(render);if(ok==='ship')renderShip();if(ok==='capa')renderCapa();if(ok==='buyer')renderBuyer();if(ok==='diff')renderDiff()}
+
+/* ============ 사용 가이드 ============ */
+const GD_SEC={buyer:'g-buyer',ship:'g-ship',diff:'g-diff',schedule:'g-schedule',capa:'g-capa'};
+function openGuide(sec){$('gd').classList.add('on');$('btnGuide').classList.remove('pulse');try{localStorage.setItem('wls_guided','1')}catch(e){}
+  const id=sec||'g-start';const c=$('gdc');c.style.scrollBehavior='auto';c.scrollTop=0;const el=document.getElementById(id);if(el)c.scrollTop=gdTop(el);c.style.scrollBehavior='';gdMark()}
+function gdTop(el){const c=$('gdc');return c.scrollTop+el.getBoundingClientRect().top-c.getBoundingClientRect().top-6}
+function closeGuide(){$('gd').classList.remove('on')}
+function gdMark(){const c=$('gdc');const top=c.getBoundingClientRect().top;let cur=null;c.querySelectorAll('section').forEach(s=>{if(s.getBoundingClientRect().top-top<=80)cur=s.id});
+  $('gdNav').querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(cur||'g-start')))}
+$('btnGuide').onclick=()=>{const v=(location.hash||'#schedule').slice(1);openGuide(GD_SEC[v]&&$('gd').dataset.seen?GD_SEC[v]:'g-start');$('gd').dataset.seen='1'};
+$('gdClose').onclick=closeGuide;
+$('gd').addEventListener('mousedown',e=>{if(e.target.id==='gd')closeGuide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('gd').classList.contains('on'))closeGuide()});
+$('gd').addEventListener('click',e=>{const a=e.target.closest('a[href^="#g-"]');if(!a)return;e.preventDefault();const el=document.getElementById(a.getAttribute('href').slice(1));if(el)$('gdc').scrollTop=gdTop(el)});
+$('gdc').addEventListener('click',e=>{const im=e.target.closest('figure img');if(im)window.open(im.src,'_blank')});
+$('gdc').addEventListener('scroll',gdMark);
+try{if(!localStorage.getItem('wls_guided'))$('btnGuide').classList.add('pulse')}catch(e){}
 addEventListener('hashchange',route);
 let rT;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(render,120)});
 applyLang();route();try{renderDiff()}catch(e){}
