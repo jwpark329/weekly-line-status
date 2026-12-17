@@ -1882,6 +1882,29 @@ function byOf(b){if(!b||b.kind==='idle')return'미배정';const x=(b.buyer||(b.s
 function lineGroups(lines){const key=L=>{const t=lineNo(L).replace('·','');const m=t.match(/^(\d+)\s*[A-Z]$/i);return m?m[1]:t};
   const cnt={};lines.forEach(L=>{const k=key(L);cnt[k]=(cnt[k]||0)+1});const w=new Map();lines.forEach(L=>w.set(L,1/cnt[key(L)]));return{n:Object.keys(cnt).length,w,key}}
 const nice=v=>{const r=Math.round(v*100)/100;return Number.isInteger(r)?String(r):r.toFixed(r*10%1?2:1)};
+// 공장별 기준 라인 (운영 / 전체) — 2026-12 라인 운영 표 기준
+const FAC_LINES={F1:[19,20],F2:[18,20],F3:[19,21],F4:[21,24],F6:[20,22],F7:[11,19]};
+// 현재 운용: 가장 최근 TIME LINE OUTPUT 실적일의 라인별 생산 스타일 → 바이어
+function actualAlloc(lines){
+  const today=ymd(new Date());const days=Object.keys((LC.data&&LC.data.days)||{}).filter(d=>d<=today).sort();if(!days.length)return null;
+  const d=days[days.length-1];const D=LC.data.days[d];
+  const run=(D.lines||[]).filter(l=>(l.styles&&l.styles.length)||l.out>0||l.sewer>0);if(!run.length)return null;
+  // 스타일 번호 → 바이어 (라인 스케줄 + 출고 스케줄)
+  const vote={};const put=(k,b)=>{if(!k||!b||b==='미배정'||b==='ETC')return;(vote[k]=vote[k]||{})[b]=(vote[k][b]||0)+1};
+  (lines||[]).forEach(L=>L.blocks.forEach(b=>{if(b.kind)return;const by=byOf(b);styleCands(b).forEach(c=>put(wkBase(c),by))}));
+  (SH.rows||[]).forEach(r=>put(wkBase(r.style),sotBrand(r.brand)));
+  const buyerOfSt=st=>{const v=vote[wkBase(st)];return v?Object.keys(v).sort((a,b)=>v[b]-v[a])[0]:null};
+  const gk=ln=>{const m=String(ln).match(/^(\d+)\s*[A-Z]$/i);return m?m[1]:String(ln)};
+  const schedSub={};(lines||[]).forEach(L=>{const k=gk(lineNo(L));schedSub[k]=(schedSub[k]||0)+1});
+  const tloSub={};run.forEach(l=>{const k=gk(l.ln);tloSub[k]=(tloSub[k]||0)+1});
+  const vals={};const groups=new Set();const unk=[];
+  run.forEach(l=>{const g=gk(l.ln);groups.add(g);const w=1/Math.max(schedSub[g]||0,tloSub[g]||1);
+    const st=(l.styles||[]).slice().sort((a,b)=>(b.out||0)-(a.out||0))[0];
+    let by=st?buyerOfSt(st.st):null;
+    if(!by){const L=(lines||[]).find(x=>lineNo(x)===String(l.ln));const b=L&&L.blocks.find(x=>x.kind!=='hol'&&x.s<=d&&x.e>=d);if(b&&!isIdleBlock(b))by=byOf(b)}
+    if(!by||by==='미배정'){by='ETC';if(st)unk.push(l.ln+' '+st.st)}
+    vals[by]=(vals[by]||0)+w});
+  return{d,vals,n:groups.size,unk}}
 function byAlloc(){
   if(!S.data)return null;const lines=S.data.lines;const hol=new Set(S.data.holidays||[]);
   const G=lineGroups(lines);
@@ -1889,13 +1912,16 @@ function byAlloc(){
     if(!b&&hb)return;if(b&&isIdleBlock(b)){c._idle+=w;return}
     const k=byOf(b||null);c[k]=(c[k]||0)+w;if(b&&!b.hasText&&!b.cont&&!b.kind)c._fc=(c._fc||0)+w});return c};
   const today=ymd(new Date());const cols=[];
-  cols.push({title:'현재 운용',sub:today.slice(5).replace('-','/')+' 기준',vals:onDay(today),days:1,cur:true});
+  const AC=actualAlloc(lines);const cfg=FAC_LINES[FAC.code];
+  if(AC){const v={_idle:0,...AC.vals};const base=cfg?cfg[0]:AC.n;const asg=Object.values(AC.vals).reduce((a,x)=>a+x,0);if(base-asg>=0.005)v['미배정']=base-asg;
+    cols.push({title:'현재 운용',sub:AC.d.slice(5).replace('-','/')+' 생산 실적 기준',vals:v,days:1,cur:true,actual:true,fixBase:base,unk:AC.unk,run:AC.n})}
+  else cols.push({title:'현재 운용',sub:today.slice(5).replace('-','/')+' 라인 스케줄 기준',vals:onDay(today),days:1,cur:true});
   const t=new Date();for(let k=1;k<=4;k++){const m0=new Date(t.getFullYear(),t.getMonth()+k,1);const ms=ymd(m0).slice(0,7);if(ms>S.data.last.slice(0,7))break;
     const end=new Date(m0.getFullYear(),m0.getMonth()+1,0);let n=0;const acc={};
     for(let d=new Date(m0);d<=end;d.setDate(d.getDate()+1)){const ds=ymd(d);if(d.getDay()===0||hol.has(ds)||ds>S.data.last)continue;n++;const c=onDay(ds);Object.entries(c).forEach(([b,v])=>acc[b]=(acc[b]||0)+v)}
     if(!n)continue;Object.keys(acc).forEach(b=>acc[b]/=n);cols.push({title:`${m0.getFullYear()}년 ${m0.getMonth()+1}월`,sub:`가동 ${n}일`,vals:acc,days:n})}
-  cols.forEach(c=>{c.base=G.n-(c.vals._idle||0)});
-  return{n:G.n,sub:lines.length,cols};
+  cols.forEach(c=>{c.base=c.fixBase!=null?c.fixBase:G.n-(c.vals._idle||0)});
+  return{n:G.n,sub:lines.length,cols,cfg:FAC_LINES[FAC.code]||null};
 }
 function donut(vals,order,total){const R=42,C=2*Math.PI*R;let off=0;const sum=order.reduce((a,b)=>a+(vals[b]||0),0)||1;
   return `<svg viewBox="0 0 100 100" class="dn"><circle cx="50" cy="50" r="${R}" fill="none" stroke="#eef1f4" stroke-width="12"/>${order.map(b=>{const v=vals[b]||0;if(!v)return'';const len=v/Math.max(sum,total)*C;
@@ -1907,7 +1933,8 @@ function buyerHtml(){
   const order=['UNIQLO','CAB','AVIREX','OLC',...[...all].filter(k=>!['UNIQLO','CAB','AVIREX','OLC','미배정'].includes(k)).sort(),'미배정'].filter(k=>k==='미배정'||all.has(k));
   const isPct=LC.byMode==='pct';
   const fmt=(v,c)=>isPct?Math.round((v||0)/Math.max(c.base,1)*100)+'%':c.cur?nice(v||0):(v||0).toFixed(2);
-  return `<div class="sec bysec"><div class="byhead"><div><h3 class="byt">바이어별 라인 수</h3><div class="mu">전체 ${A.n}개 라인${A.sub!==A.n?`(세부 ${A.sub}개)`:''} 중 미가동(검정) 라인을 뺀 운영 라인 기준 · 오늘 운영 ${A.cols[0].base}개 · 월별 수치는 가동일 평균 (일요일·휴무일 제외)</div></div>
+  return `<div class="sec bysec"><div class="byhead"><div><h3 class="byt">바이어별 라인 수</h3><div class="mu">${A.cfg?`기준 라인: 운영 <b>${A.cfg[0]}</b>개 / 전체 ${A.cfg[1]}개`:`전체 ${A.n}개 라인${A.sub!==A.n?`(세부 ${A.sub}개)`:''} 중 미가동(검정) 라인을 뺀 운영 라인 기준`}
+      · 현재 운용은 ${A.cols[0].actual?`<b>생산 실적</b>(TIME LINE OUTPUT ${A.cols[0].sub.split(' ')[0]}, 실제 가동 ${A.cols[0].run}개 라인)`:'라인 스케줄(생산 실적 없음)'} 기준 · 월별은 <b>라인 스케줄</b> 가동일 평균 (일요일·휴무일 제외)</div></div>
     <div class="byr"><div class="stabs"><button class="${isPct?'':'on'}" data-act="bym" data-m="n">라인 수</button><button class="${isPct?'on':''}" data-act="bym" data-m="pct">배정 비율</button></div>
     <div class="bylink">● 라인 스케줄 연동 · ${esc(S.file||'')}</div></div></div>
     <div class="bygrid">${A.cols.map(c=>{const tot=order.filter(b=>b!=='미배정').reduce((a,b)=>a+(c.vals[b]||0),0);
