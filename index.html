@@ -1533,10 +1533,15 @@ function renderDiff(){
 function wkBase(st){const u=String(st||'').toUpperCase().trim().replace(/^['"]+/,'');
   const m=u.match(/\d{3}[A-Z]\d{3}/);if(m)return m[0];  // UNIQLO Mother style: 02347N126C · S02347N126D/H · V025347N126CD → 347N126
   return u.split(/[_(\s]/)[0].split('-')[0]}
+// AVIREX는 ITEM이 같으면 같은 스타일 (Avirex_style_정리.xlsx · SS27)
+const AVX_ITEM={'7835934005':'V-NECK','7835934006':'C-NECK','7835934007':'HENLEY NECK','7835937001':'TANK TOP','7833930021':'V-NECK','7833930022':'C-NECK','7833930023':'HENLEY NECK',
+  '7835934014':'C-NECK','7835934015':'HENLEY NECK','7837934004':'V-NECK','7837934005':'C-NECK','7837934006':'HENLEY NECK','7837937001':'TANK TOP','7837930002':'V-NECK','7837930003':'C-NECK',
+  '7837930004':'HENLEY NECK','7836930007':'V-NECK','7836930008':'C-NECK','7836930009':'HENLEY NECK','7834930018':'V-NECK','7834930019':'C-NECK'};
+function wkGroup(st){const b=wkBase(st);return AVX_ITEM[b]?'AVIREX '+AVX_ITEM[b]:b}
 function wkMon(d){const x=new Date(d+'T00:00:00');const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return ymd(x)}
 function wkAdd(d,n){const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return ymd(x)}
 function wkData(){const days=Object.keys(LC.data.days||{}).sort();const L={};
-  days.forEach(d=>{(LC.data.days[d].lines||[]).forEach(l=>{if(!(l.out>0))return;const m={};(l.styles||[]).forEach(s=>{const b=wkBase(s.st);if(b)m[b]=(m[b]||0)+(s.out||0)});
+  days.forEach(d=>{(LC.data.days[d].lines||[]).forEach(l=>{if(!(l.out>0))return;const m={};(l.styles||[]).forEach(s=>{const b=wkGroup(s.st);if(b)m[b]=(m[b]||0)+(s.out||0)});
     const tot=Object.values(m).reduce((a,x)=>a+x,0)||l.out;const sig=Object.keys(m).filter(b=>m[b]>=Math.max(20,tot*0.1));
     (L[l.ln]=L[l.ln]||{})[d]={m,sig,full:(l.styles||[]).map(s=>s.st)}})});return{days,L}}
 function wkChanges(mon,end){const{days,L}=wkData();const sat=end||wkAdd(mon,5);const out=[];let active=0;
@@ -1545,7 +1550,7 @@ function wkChanges(mon,end){const{days,L}=wkData();const sat=end||wkAdd(mon,5);c
     wk.forEach(d=>{const prev=ds.filter(x=>x<d).slice(-6);if(!prev.length)return;const seen=new Set();prev.forEach(x=>Object.keys(D[x].m).forEach(b=>seen.add(b)));
       const nw=D[d].sig.filter(b=>!seen.has(b)&&!ch.some(c=>c.to.includes(b)));if(!nw.length)return;
       const last=D[prev[prev.length-1]];const qty=b=>wk.filter(x=>x>=d).reduce((a,x)=>a+(D[x].m[b]||0),0);
-      const full=b=>(D[d].full.find(s=>wkBase(s)===b)||b);
+      const full=b=>(D[d].full.find(s=>wkGroup(s)===b)||b);
       ch.push({d,from:last.sig.slice(),to:nw,toFull:nw.map(full),qty:nw.map(qty)})});
     if(ch.length)out.push({ln,ch})});
   // 1A·1B·1C처럼 나뉜 라인은 1개 라인(1)으로 묶음
@@ -1573,7 +1578,7 @@ function renderWkChg(){const el=$('wkchg');if(!el)return;const days=Object.keys(
     <div class="wkbig">${f(R.mon)}~${f(R.sat)} 주간 변동 라인 <b>${R.lines.length}</b>개 <span class="mu">/ 가동 ${R.active}개 라인 · 신규 투입 스타일 ${R.n}건</span></div>
     <details class="wkbox" id="wkBox" ${open?'open':''}><summary>라인별 상세 (${R.lines.length}개 라인)</summary>
     ${rows?`<table><thead><tr><th>라인</th><th>변동일</th><th>이전 스타일</th><th>신규 투입 스타일</th><th style="text-align:right">주간 생산(신규)</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="emp">이 주에는 새 스타일이 투입된 라인이 없습니다.</div>'}
-    <div class="mu" style="padding:8px 14px;font-size:11.5px">그날 라인 생산의 10% 이상(최소 20pcs)이고 직전 6일 실적에 없던 스타일을 신규 투입으로 봅니다. 컬러·차수만 다른 같은 스타일은 교체로 보지 않습니다.</div></details></div>`;
+    <div class="mu" style="padding:8px 14px;font-size:11.5px">그날 라인 생산의 10% 이상(최소 20pcs)이고 직전 6일 실적에 없던 스타일을 신규 투입으로 봅니다. 컬러·차수만 다른 같은 스타일은 교체로 보지 않습니다${FAC.code==='F6'||FAC.code==='F7'?' (UNIQLO는 Mother style, AVIREX는 ITEM이 같으면 같은 스타일)':''}.</div></details></div>`;
   $('wkSel').onchange=e=>{S.wkMon=e.target.value;const o=gwOff(S.wkMon)+1;if(o!==(S.gwk||0)){S.gwk=o;SH.wk=o;LC.date=null;weekLabel()}renderWkChg()};
   $('wkBox').addEventListener('toggle',e=>{try{localStorage.setItem('wls_wkopen',e.target.open?'1':'0')}catch(_){}});
 }
