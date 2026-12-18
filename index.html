@@ -926,7 +926,7 @@ function readPalette(sh){
 function buyerOf(s){
   if(!s)return null;const u=s.toUpperCase();
   if(u.includes('UNIQLO VIETNAM'))return'UQ VN';if(u.includes('UNIQLO'))return'UNIQLO';
-  if(u.includes('CAB'))return'CAB';if(u.includes('AVIREX'))return'AVIREX';if(u.includes('TOYOSHIMA'))return'TOYOSHIMA';
+  if(u.includes('CAB'))return'CAB';if(u.includes('AVIREX'))return'AVIREX';if(u.includes('TOYOSHIMA'))return'AVIREX';
   const w=s.split(/\s{2,}|,/)[0].trim().split(/\s+/)[0];return w?w.toUpperCase().slice(0,12):null;
 }
 let PALETTE=[];
@@ -970,6 +970,10 @@ function setupMonths(){
   if(!S.month||![...sel.options].some(o=>o.value===S.month))S.month=[...sel.options].some(o=>o.value===now)?now:sel.options[0].value;
   sel.value=S.month;
 }
+// 6공장 엑셀의 TOYOSHIMA는 AVIREX로 표시 (예전에 저장한 스케줄도 불러올 때 바꿈)
+function toyFix(v){return typeof v==='string'&&/^TOYOSHIMA$/i.test(v.trim())?'AVIREX':v}
+function normToy(d){(d&&d.lines||[]).forEach(L=>L.blocks.forEach(b=>{b.buyer=toyFix(b.buyer);b.style=toyFix(b.style);b.label=toyFix(b.label)}));return d}
+function normToyC(c){(c||[]).forEach(L=>(L.bl||[]).forEach(b=>{b.b=toyFix(b.b);b.st=toyFix(b.st);b.l=toyFix(b.l)}));return c}
 function lineNo(L){if(L.actual!=null)return String(L.actual);const lines=(S.data&&S.data.lines)||[];return lines.some(x=>x.actual===L.seq)?'·'+L.seq:String(L.seq)}
 function blackText(b){const t=(b.rows||[]).find(x=>x&&String(x).trim());return t&&!/미가동|not\s*running|idle|stop|휴무/i.test(t)?String(t).trim():null}
 function isIdleBlock(b){if(!b)return false;if(b.kind==='idle')return true;if(b.color&&/^0{6}$|^1[0-9A-F]1[0-9A-F]1[0-9A-F]$/i.test(b.color))return true;return /미가동|not\s*running|idle/i.test((b.rows&&b.rows[0])||'')}
@@ -1278,7 +1282,7 @@ async function loadSheet(name){
     if(!await askUpload('라인 스케줄',[{file:fname,det,summary:`시트 ${name} · 라인 ${data.lines.length}개 · 블록 ${nb}개 · ${data.first} ~ ${data.last}`}],stale+extra))return;
     const usePh=pics.length&&$('upPh')&&$('upPh').checked,repPh=usePh&&$('upPhRep')&&$('upPhRep').checked;
     delete data.geo;
-    S.data=data;S.sheet=name;S.file=fname;PALETTE=pal;S._pendingFile=null;S._pendingPal=null;
+    normToy(data);S.data=data;S.sheet=name;S.file=fname;PALETTE=pal;S._pendingFile=null;S._pendingPal=null;
     setupMonths();render();
     await DB.saveSchedule();renderDiff();if(location.hash==='#buyer')renderBuyer();
     if(usePh){const todo=pics.filter(p=>repPh||!S.thumbs[p.key]);if(todo.length){busy(1);let n=0;
@@ -1483,10 +1487,10 @@ const DB={
       // schedule versions (compact) + latest full
       const{data:vs,error}=await sb.from('wls_uploads').select('id,file_name,created_at,created_email,h:payload->h,sheet:payload->>sheet,compact:payload->compact').eq('factory',FAC.code).eq('kind','schedule').order('created_at',{ascending:false}).limit(KEEP.schedule);
       if(error)throw error;
-      S.versions=(vs||[]).reverse().map(v=>({id:v.id,file:v.file_name,at:fmtAt(v.created_at),ts:v.created_at,sheet:v.sheet,by:v.created_email,h:v.h,lines:v.compact}));S.vOld=null;S.vNew=null;
+      S.versions=(vs||[]).reverse().map(v=>({id:v.id,file:v.file_name,at:fmtAt(v.created_at),ts:v.created_at,sheet:v.sheet,by:v.created_email,h:v.h,lines:normToyC(v.compact)}));S.vOld=null;S.vNew=null;
       if(S.versions.length){const lid=S.versions[S.versions.length-1].id;
         const{data:L,error:e3}=await sb.from('wls_uploads').select('file_name,data:payload->data,palette:payload->palette,sheet:payload->sheet').eq('id',lid).single();if(e3)throw e3;
-        S.data=L.data;S.file=L.file_name;S.sheet=L.sheet;PALETTE=L.palette||[];}
+        normToy(L.data);S.data=L.data;S.file=L.file_name;S.sheet=L.sheet;PALETTE=L.palette||[];}
       else{S.data=null}
       // shipments
       const ships=await this.latestPerKey('shipment');SH.rows=[];SH.files={};
