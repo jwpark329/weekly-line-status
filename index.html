@@ -1705,7 +1705,7 @@ function renderWkChg(){const el=$('wkchg');if(!el)return;const days=Object.keys(
     <details class="wkbox" id="wkBox" ${open?'open':''}><summary>라인별 상세 (${R.lines.length}개 라인)</summary>
     ${rows?`<table><thead><tr><th>라인</th><th>변동일</th><th>이전 스타일</th><th>신규 투입 스타일</th><th style="text-align:right">주간 생산(신규)</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="emp">이 주에는 새 스타일이 투입된 라인이 없습니다.</div>'}
     <div class="mu" style="padding:8px 14px;font-size:11.5px">그날 라인 생산의 10% 이상(최소 20pcs)이고 직전 6일 실적에 없던 스타일을 신규 투입으로 봅니다. 컬러·차수만 다른 같은 스타일은 교체로 보지 않습니다${FAC.code==='F6'||FAC.code==='F7'?' (UNIQLO는 Mother style, AVIREX는 ITEM이 같으면 같은 스타일)':''}.</div></details></div>`;
-  $('wkSel').onchange=e=>{S.wkMon=e.target.value;const o=gwOff(S.wkMon)+1;if(o!==(S.gwk||0)){S.gwk=o;SH.wk=o;LC.date=null;weekLabel()}renderWkChg()};
+  $('wkSel').onchange=e=>{S.wkMon=e.target.value;renderWkChg()};
   $('wkBox').addEventListener('toggle',e=>{try{localStorage.setItem('wls_wkopen',e.target.open?'1':'0')}catch(_){}});
 }
 function diffText(){
@@ -1948,7 +1948,7 @@ function shMatch(r){const f=SH.f;if(f.brand&&r.brand!==f.brand)return false;if(f
   if(f.from||f.to){const v=r[f.df];if(!v)return false;if(f.from&&v<f.from)return false;if(f.to&&v>f.to)return false}return true}
 /* ---- render ---- */
 function renderShip(){
-  const root=$('shipRoot');if(!root)return;if((SH.wk||0)!==(S.gwk||0)){S.gwk=SH.wk;S.wkMon=null;LC.date=null;weekLabel()}
+  const root=$('shipRoot');if(!root)return;
   const brands=Object.keys(SH.files).sort();
   const chips=brands.map(b=>{const f=SH.files[b];return `<span class="fchipx"><b>${esc(b==='ALL'?'통합 파일':b)}</b> ${esc(f.date?f.date.slice(5).replace('-','/'):'')} · ${fmtN(f.n)}건<button data-act="rmfile" data-b="${esc(b)}" title="삭제">✕</button></span>`}).join('');
   let h=`<div class="shTop"><h2>주간 출고</h2>
@@ -2319,7 +2319,7 @@ function renderCapa(){
   inp.onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)lcUpload(fs)};
   root.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;
     if(a==='lcup')inp.click();
-    else if(a==='lcd'){LC.date=el.dataset.d;const o=gwOff(LC.date);if(o!==(S.gwk||0)){S.gwk=o;SH.wk=o;S.wkMon=null;weekLabel()}renderCapa()}
+    else if(a==='lcd'){LC.date=el.dataset.d;renderCapa()}
     else if(a==='lcsort'){LC.sortL=el.dataset.k;renderCapa()}
     else if(a==='lchm'){LC.hm=el.dataset.k;renderCapa()}
     else if(a==='lcrm'){const m=el.dataset.m;if(!confirm(m+' TIME LINE OUTPUT 데이터를 서버에서 삭제할까요? (모든 사용자에게서 사라집니다)'))return;DB.deleteKind('line_output',m).then(ok=>{if(!ok)return;Object.keys(LC.data.days).forEach(d=>{if(d.startsWith(m))delete LC.data.days[d]});Object.keys(LC.data.styles).forEach(k=>{if(LC.data.styles[k]._m===m)delete LC.data.styles[k]});delete LC.data.files[m];LC.date=null;renderCapa()})}});
