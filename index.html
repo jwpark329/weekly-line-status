@@ -1035,6 +1035,7 @@ function render(){
   // body
   const ti=dayIdx(today);
   const monIdx=[];days.forEach((d,k)=>{if(k>0&&d.getDay()===1)monIdx.push(k)});
+  const holSet=new Set();days.forEach((d,k)=>{if(holi.has(ymd(d)))holSet.add(k)});
   const holIdx=[];days.forEach((d,k)=>{if(holi.has(ymd(d))){const last=holIdx[holIdx.length-1];if(last&&last[0]+last[1]===k)last[1]++;else holIdx.push([k,1])}});
   const LEG=new Map();
   lines.forEach(L=>{
@@ -1052,7 +1053,12 @@ function render(){
       const ex={cls:''};
       if(C&&!b.kind){if(it){ex.cls='cmpx';ex.cc=CMPC[it.type];if(!b.cont||!prevIt)ex.badge=cmpBadge(it)}else ex.cls='dimcmp'}
       if(S.hl.size&&!b.kind&&!S.hl.has(lgk))ex.cls+=' dimhl';
-      h+=blockHtml(b,left,width,rowH,`${D.lines.indexOf(L)}:${bi}`,mk,fc,ex);
+      // 휴일 칸에는 글씨가 없도록: 휴일을 빼고 구간별로 그리고, 글씨는 휴일이 아닌 넓은 구간 하나에만
+      const segs=[];let sa=null;for(let k=a;k<=z;k++){if(holSet.has(k)){if(sa!=null){segs.push([sa,k-1]);sa=null}}else if(sa==null)sa=k}if(sa!=null)segs.push([sa,z]);
+      const key=`${D.lines.indexOf(L)}:${bi}`;
+      if(segs.length===1&&segs[0][0]===a&&segs[0][1]===z){h+=blockHtml(b,left,width,rowH,key,mk,fc,ex)}
+      else if(segs.length){const tx=segs.find(([p,q])=>(q-p+1)*dayW>=120)||segs.reduce((m,x)=>(x[1]-x[0])>(m[1]-m[0])?x:m);
+        segs.forEach(sg=>{const e2=sg===tx?ex:Object.assign({},ex,{notext:true,badge:''});h+=blockHtml(b,sg[0]*dayW,(sg[1]-sg[0]+1)*dayW,rowH,key,sg===tx?mk:null,fc,e2)})}
     });
     if(C)(C.ghosts.get(lk)||[]).forEach(g=>{if(g.e<s0||g.s>e0)return;if(S.hl.size&&!S.hl.has(g.k)&&!S.hl.has(g.k2))return;const a=Math.max(0,dayIdx(g.s)),z=Math.min(days.length-1,dayIdx(g.e));
       h+=`<div class="ghost ${g.del?'del':''}" style="left:${a*dayW}px;width:${(z-a+1)*dayW}px;--cc:${g.cc}"><span>${esc(g.lab)}</span></div>`});
@@ -1099,9 +1105,9 @@ function thumbForB(b){for(const k of styleCands(b))if(S.thumbs[k])return S.thumb
 function thumbFor(style){if(!style)return null;const k=style.toUpperCase();return S.thumbs[k]||null}
 function blockHtml(b,left,width,rowH,key,mk,fc,ex){ex=ex||{};
   const bg='#'+b.color,ink=inkFor(b.color);
-  const n=lodFor(width,rowH);
+  const n=ex.notext?0:lodFor(width,rowH);
   let inner='';
-  if(b.kind){const lab=b.kind==='hol'?t('hol'):t('idle');if(n>=1)inner=`<div class="txt"><div class="l main">${lab}</div></div>`}
+  if(b.kind){const lab=b.kind==='hol'?'':t('idle');if(n>=1&&lab)inner=`<div class="txt"><div class="l main">${lab}</div></div>`}
   else if(n>=1){
     const th=thumbForB(b);const tH=Math.min(rowH-8,46),tW=Math.round(tH*1.15);
     const showThumb=tH>=20&&width>=tW+90;const pk=photoKey(b);
