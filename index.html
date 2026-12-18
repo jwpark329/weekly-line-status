@@ -132,6 +132,7 @@
   .sglist{margin-top:14px;display:flex;flex-direction:column;gap:8px}
   .sgrow{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
   .sgrow .nm{font-weight:800}.sgrow .ss{color:var(--muted);font-size:12px;margin-top:2px;flex:1}
+  th.srt{cursor:pointer;user-select:none;white-space:nowrap}th.srt:hover{background:#e8eef7}th.srt i{font-style:normal;font-size:10px;margin-left:3px;color:#94a3b8}th.srt.on i{color:#2563eb}th.srt.on{color:#0f2742}
   .todayline{position:absolute;top:0;bottom:0;width:2px;background:var(--today);opacity:.55;z-index:3;pointer-events:none}
   .tip{position:fixed;z-index:50;background:#111827;color:#f3f4f6;border-radius:9px;padding:10px 12px;font-size:12.5px;
     max-width:420px;box-shadow:0 10px 30px rgba(0,0,0,.3);pointer-events:none;display:none;line-height:1.45}
@@ -424,6 +425,7 @@
     <button class="btn" id="btnClearAll" title="비교·스타일 강조·변경 라인만 보기·고정된 정보창을 모두 해제">✕ 모든 선택 해제</button>
     <select id="selSort">
       <option value="actual" data-i="sortAct">라인순 (Actual)</option>
+      <option value="actualDesc" data-i="sortActD">라인순 ↓ (Actual)</option>
       <option value="excel" data-i="sortXl">엑셀 행 순서</option>
     </select>
     <select id="selSheet" style="display:none"></select>
@@ -604,19 +606,19 @@
 /* ============ i18n ============ */
 const I18N={
   ko:{title:"라인 스케줄",span1:"1개월",span2:"2개월",span3:"3개월",span4:"4개월",span5:"5개월",fitAll:"전체 라인 맞춤",fit10:"10개 라인 맞춤",fit12:"12개 라인 맞춤",fit15:"15개 라인 맞춤",fit195:"19개 반 맞춤",
-      lodAuto:"표시: 자동",lod4:"표시: 4줄 고정",lod2:"표시: 스타일+TTL 고정",lod1:"표시: 스타일만 고정",sortAct:"라인순 (Actual)",sortXl:"엑셀 행 순서",
+      lodAuto:"표시: 자동",lod4:"표시: 4줄 고정",lod2:"표시: 스타일+TTL 고정",lod1:"표시: 스타일만 고정",sortAct:"라인순 ↑ (Actual)",sortActD:"라인순 ↓ (Actual)",sortXl:"엑셀 행 순서",
       thumbs:"썸네일 등록",upload:"엑셀 업로드",dropTitle:"라인 스케줄 엑셀(.xlsm / .xlsx)을 여기에 끌어다 놓으세요",dropSub:"파일은 브라우저 안에서만 읽습니다. 매크로는 실행하지 않습니다.",
       asof:"오늘",file:"파일",sheet:"시트",lines:"라인",blocks:"블록",range:"기간",period:"생산 기간",days:"일",po:"PO",qty:"수량 내역",due:"납기",ttl:"TTL",style:"스타일",buyer:"바이어",
       cont:"이전 블록 이어짐",hol:"휴무",idle:"미가동",leave:"연차",noLines:"라인 데이터를 찾지 못했습니다. 시트 구조를 확인해 주세요.",thumbDone:"썸네일 {n}개 등록됨 (파일명 = 스타일코드)",
       cmpPrevFile:"지난주 파일",cmpPrevWeek:"지난주 마지막 버전",cmpPrevUp:"직전 업로드",cmpLatest:"최신",hlOnly:"이 스타일만 보기",wdays:"일,월,화,수,목,금,토",hvHol:"휴무일",hvSel:"강조 스타일 합계",hvLines:"운영 라인",hvUnit:"개",memo:"메모",pasteHint:"고정된 상태에서 Ctrl+V 하면 바로 붙여넣기",sgTabPhoto:"스타일별 사진",sgTab:"바이어별 스타일 그룹",sgHint:"바이어를 고르고 묶을 스타일을 2개 이상 체크한 뒤 그룹 이름을 정해 저장하세요. 라인 스케줄 하단에 그룹 하나로 표시되고, 라인 수는 겹치지 않게 셉니다(공장별 저장).",sgName:"그룹 이름 (예: CAB 니트)",sgNew:"새 그룹",sgEditT:"그룹 수정",sgSave:"저장",sgCancel:"취소",sgEdit:"수정",sgEmpty:"이 바이어에 만든 그룹이 없습니다.",sgIn:"이미 다른 그룹에 있음",sgDelQ:"'{n}' 그룹을 삭제할까요?",sgNeedName:"그룹 이름을 입력하세요",sgNeed2:"스타일을 2개 이상 고르세요",sgSaved:"스타일 그룹을 저장했습니다",sgNoData:"라인 스케줄을 먼저 올려 주세요.",noStyle:"스타일 미표기",lnUnit:"라인",zFit:"↔ 화면 맞춤",z28:"↔ 보통",z44:"↔ 넓게",dash:"주간라인현황",navBuyer:"주간 운영 바이어",navDiff:"주간 라인교체",diffTitle:"주간 라인교체 현황",vOld:"이전",vNew:"현재",rToday:"오늘 이후 일정만",rAll:"전체 기간",copy:"전달용 복사",copied:"복사했습니다. 메일·Zalo에 붙여 넣으세요.",copyFail:"자동 복사가 막혀 아래에 내용을 띄웠습니다. 선택해서 복사하세요.",diffFoot:"파일을 올릴 때마다 버전이 저장됩니다(이 브라우저, 최근 8개). 항목을 클릭하면 라인 스케줄에서 해당 블록을 보여 줍니다.",needTwo:"비교하려면 라인 스케줄 엑셀을 두 번 이상 올려 주세요. 지금 저장된 버전: {n}개",noDiff:"선택한 두 버전 사이에 변경된 일정이 없습니다.",all:"전체",tAdd:"신규 투입",tDel:"삭제",tMove:"라인 이동",tSwap:"스타일 교체",tDate:"일정 변경",tText:"내용 변경",lineSfx:"라인",dStart:"시작",dEnd:"종료",dDays:"일",ttlCh:"TTL",dueCh:"납기",qtyCh:"수량 내역 변경",poCh:"PO",nItems:"{n}건",subLine:"{a} → {b} · 변경 {n}건",copyHead:"[라인 스케줄 변경] {a} → {b} · 총 {n}건",mkNew:"NEW",mkChg:"변경",navCapa:"라인운영현황",navShip:"주간 출고",navSched:"라인 스케줄",wk:"{d} 주간",soonCapa:"라인별 인원·목표·실적·가동률을 보여 줄 화면입니다. 사용할 데이터(엑셀 양식 또는 DB)를 알려 주시면 연결하겠습니다.",soonShip:"금주 출고 계획 대비 실적, 오더별 출고 진행을 보여 줄 화면입니다. 사용할 데이터(엑셀 양식 또는 DB)를 알려 주시면 연결하겠습니다.",today:"오늘",settings:"⚙ 설정",setTitle:"설정 · 스타일별 사진",setHint:"사진은 스타일 단위로 저장되어 같은 스타일의 모든 블록에 적용됩니다. 행을 클릭해 파일을 고르거나, 이미지를 행 위로 끌어다 놓거나, 행을 선택하고 Ctrl+V로 붙여넣으세요.",setFind:"스타일 검색",bulk:"여러 장 한번에 (파일명=스타일)",pick:"사진 선택",del:"삭제",noPhoto:"사진 없음",blocksN:"블록 {n}개",linesN:"라인 {s}",photoSet:"{s} 사진 적용 (블록 {n}개)",photoDel:"{s} 사진 삭제",changePhoto:"이 스타일 사진 변경",storeFull:"브라우저 저장 공간이 부족해 사진이 저장되지 않았습니다",localNote:"사진은 이 브라우저에만 저장됩니다.",thumbHint:"이미지 파일명을 스타일코드로 지정하세요 (예: 347N126.jpg)",line:"라인",name:"품명",clickPin:"클릭하면 고정 / 다시 클릭하면 닫기"},
   en:{title:"Line Schedule",span1:"1 month",span2:"2 months",span3:"3 months",span4:"4 months",span5:"5 months",fitAll:"Fit all lines",fit10:"Fit 10 lines",fit12:"Fit 12 lines",fit15:"Fit 15 lines",fit195:"Fit 19.5 lines",
-      lodAuto:"Detail: auto (block size)",lod4:"Detail: 4 lines",lod2:"Detail: style + TTL",lod1:"Detail: style only",sortAct:"By line no. (Actual)",sortXl:"Excel row order",
+      lodAuto:"Detail: auto (block size)",lod4:"Detail: 4 lines",lod2:"Detail: style + TTL",lod1:"Detail: style only",sortAct:"Line no. ↑ (Actual)",sortActD:"Line no. ↓ (Actual)",sortXl:"Excel row order",
       thumbs:"Add thumbnails",upload:"Upload Excel",dropTitle:"Drop the line schedule Excel (.xlsm / .xlsx) here",dropSub:"The file is read in your browser only. Macros are not run.",
       asof:"Today",file:"File",sheet:"Sheet",lines:"Lines",blocks:"Blocks",range:"Range",period:"Period",days:"days",po:"PO",qty:"Qty detail",due:"Due",ttl:"TTL",style:"Style",buyer:"Buyer",
       cont:"continued",hol:"Holiday",idle:"Idle",leave:"Leave",noLines:"No line data found. Please check the sheet layout.",thumbDone:"{n} thumbnails added (file name = style code)",
       cmpPrevFile:"Last week file",cmpPrevWeek:"Last version of last week",cmpPrevUp:"Previous upload",cmpLatest:"Latest",hlOnly:"Show only this style",wdays:"Sun,Mon,Tue,Wed,Thu,Fri,Sat",hvHol:"Holiday",hvSel:"Highlighted styles",hvLines:"Running lines",hvUnit:"",memo:"Memo",pasteHint:"While pinned, press Ctrl+V to paste a photo",sgTabPhoto:"Style photos",sgTab:"Style groups by buyer",sgHint:"Pick a buyer, tick 2+ styles, name the group and save. It shows as one item under the line schedule; lines are counted without duplicates (saved per factory).",sgName:"Group name (e.g. CAB knit)",sgNew:"New group",sgEditT:"Edit group",sgSave:"Save",sgCancel:"Cancel",sgEdit:"Edit",sgEmpty:"No groups for this buyer yet.",sgIn:"Already in another group",sgDelQ:"Delete group '{n}'?",sgNeedName:"Enter a group name",sgNeed2:"Select at least 2 styles",sgSaved:"Style group saved",sgNoData:"Upload a line schedule first.",noStyle:"No style",lnUnit:" lines",zFit:"↔ Fit",z28:"↔ Normal",z44:"↔ Wide",dash:"Weekly Line Status",navBuyer:"Weekly buyer lines",navDiff:"Weekly changeover",diffTitle:"Weekly line changeover",vOld:"Previous",vNew:"Current",rToday:"From today",rAll:"All dates",copy:"Copy summary",copied:"Copied. Paste it into email or Zalo.",copyFail:"Auto-copy was blocked; the text is shown below to copy.",diffFoot:"A version is saved on every upload (this browser, last 8). Click an item to see the block in the line schedule.",needTwo:"Upload the line schedule Excel at least twice to compare. Saved versions: {n}",noDiff:"No schedule changes between the two versions.",all:"All",tAdd:"New",tDel:"Removed",tMove:"Line moved",tSwap:"Style swapped",tDate:"Dates changed",tText:"Details changed",lineSfx:"",dStart:"start",dEnd:"end",dDays:"d",ttlCh:"TTL",dueCh:"Due",qtyCh:"qty detail changed",poCh:"PO",nItems:"{n}",subLine:"{a} → {b} · {n} changes",copyHead:"[Line schedule changes] {a} → {b} · {n} items",mkNew:"NEW",mkChg:"CHG",navCapa:"Line operation",navShip:"Weekly shipments",navSched:"Line schedule",wk:"Week of {d}",soonCapa:"This view will show headcount, target, output and utilisation by line. Tell us the data source (Excel layout or DB) to connect it.",soonShip:"This view will show this week's shipment plan vs actual and progress by order. Tell us the data source (Excel layout or DB) to connect it.",today:"Today",settings:"⚙ Settings",setTitle:"Settings · Photos by style",setHint:"Photos are saved per style and apply to every block of that style. Click a row to choose a file, drop an image on a row, or select a row and press Ctrl+V.",setFind:"Search style",bulk:"Bulk add (file name = style)",pick:"Choose photo",del:"Delete",noPhoto:"No photo",blocksN:"{n} blocks",linesN:"Lines {s}",photoSet:"Photo set for {s} ({n} blocks)",photoDel:"Photo removed for {s}",changePhoto:"Change photo for this style",storeFull:"Browser storage is full; the photo was not saved",localNote:"Photos are saved in this browser only.",thumbHint:"Name image files by style code (e.g. 347N126.jpg)",line:"Line",name:"Item",clickPin:"Click to pin / click again to close"},
   vi:{title:"Lịch chuyền",span1:"1 tháng",span2:"2 tháng",span3:"3 tháng",span4:"4 tháng",span5:"5 tháng",fitAll:"Vừa tất cả chuyền",fit10:"Vừa 10 chuyền",fit12:"Vừa 12 chuyền",fit15:"Vừa 15 chuyền",fit195:"Vừa 19,5 chuyền",
-      lodAuto:"Hiển thị: tự động",lod4:"Hiển thị: 4 dòng",lod2:"Hiển thị: mã hàng + TTL",lod1:"Hiển thị: chỉ mã hàng",sortAct:"Theo số chuyền (Actual)",sortXl:"Theo thứ tự Excel",
+      lodAuto:"Hiển thị: tự động",lod4:"Hiển thị: 4 dòng",lod2:"Hiển thị: mã hàng + TTL",lod1:"Hiển thị: chỉ mã hàng",sortAct:"Số chuyền ↑ (Actual)",sortActD:"Số chuyền ↓ (Actual)",sortXl:"Theo thứ tự Excel",
       thumbs:"Thêm ảnh",upload:"Tải Excel",dropTitle:"Kéo thả file Excel lịch chuyền (.xlsm / .xlsx) vào đây",dropSub:"File chỉ được đọc trong trình duyệt. Macro không được chạy.",
       asof:"Hôm nay",file:"File",sheet:"Sheet",lines:"Chuyền",blocks:"Khối",range:"Khoảng",period:"Thời gian",days:"ngày",po:"PO",qty:"Chi tiết SL",due:"Giao hàng",ttl:"TTL",style:"Mã hàng",buyer:"Khách hàng",
       cont:"tiếp nối",hol:"Nghỉ",idle:"Không chạy",leave:"Nghỉ phép",noLines:"Không tìm thấy dữ liệu chuyền. Vui lòng kiểm tra cấu trúc sheet.",thumbDone:"Đã thêm {n} ảnh (tên file = mã hàng)",
@@ -987,6 +989,7 @@ function render(){
   const lines=D.lines.slice();
   const lnKey=L=>{const t=lineNo(L).replace('·','');const m=t.match(/^(\d+)\s*([A-Z]?)/i);return m?(+m[1])*100+(m[2]?m[2].toUpperCase().charCodeAt(0)-64:0):99999};
   if(S.sort==='actual')lines.sort((a,b)=>lnKey(a)-lnKey(b)||(a.seq-b.seq));
+  else if(S.sort==='actualDesc')lines.sort((a,b)=>lnKey(b)-lnKey(a)||(b.seq-a.seq));
   S.hiddenIdle=0;
   {const s0x=ymd(new Date(S.month+'-01')),e0x=ymd(new Date(new Date(S.month+'-01').getFullYear(),new Date(S.month+'-01').getMonth()+S.span,0));
    if(S.hideIdle){const keep=lines.filter(L=>!lineIdleIn(L,s0x,e0x));S.hiddenIdle=lines.length-keep.length;lines.length=0;keep.forEach(x=>lines.push(x))}}
@@ -1747,7 +1750,7 @@ const TR_SUB=[ // 긴 문구부터 부분 치환
  ['바이어별 라인 수','Lines by buyer','Số chuyền theo khách'],['배정 비율','Share','Tỷ lệ'],['현재 운용','Current','Hiện tại'],['생산 실적 기준','by production actuals','theo thực tế sản xuất'],['라인 스케줄 기준','by line schedule','theo lịch chuyền'],['일평균 배정','avg daily assigned','phân bổ TB ngày'],['가동','Working','Làm việc'],
  ['생산 실적','production actuals','thực tế sản xuất'],['운영','running','vận hành'],
  ['라인별 캐파 vs 실적','Capa vs actual by line','Năng lực vs thực tế theo chuyền'],['라인 × 일자 히트맵','Line × day heatmap','Bản đồ nhiệt chuyền × ngày'],['시간대별 생산','Hourly output','Sản lượng theo giờ'],['일별 생산 추이','Daily output trend','Xu hướng sản lượng ngày'],
- ['라인별 상세','Detail by line','Chi tiết theo chuyền'],['가동 라인 · 인원','Running lines · workers','Chuyền chạy · công nhân'],['라인 · 재봉 인원','Line · sewers','Chuyền · thợ may'],['캐파 (TARGET × 근무시간)','Capa (TARGET × hours)','Năng lực (TARGET × giờ)'],['캐파 = 시간당 TARGET × 근무시간','Capa = hourly TARGET × hours','Năng lực = TARGET giờ × giờ làm'],
+ ['라인별 상세','Detail by line','Chi tiết theo chuyền'],['가동 라인 · 인원','Running lines · workers','Chuyền chạy · công nhân'],['라인 · 재봉 인원','Line · sewers','Chuyền · thợ may'],['캐파 (TARGET × 근무시간)','Capa (TARGET × hours)','Năng lực (TARGET × giờ)'],['캐파 = 시간당 TARGET × 근무시간','Capa = hourly TARGET × hours','Năng lực = TARGET giờ × giờ làm'],['머리글을 누르면 오름/내림차순','click a header to sort ▲/▼','bấm tiêu đề để sắp xếp ▲/▼'],['클릭: 오름/내림차순','Click: sort ascending/descending','Bấm: sắp xếp tăng/giảm'],
  ['캐파 달성률','Capa achievement','Tỷ lệ đạt năng lực'],['캐파 대비','vs capa','so năng lực'],['CAPA 부족','Capa short','Thiếu năng lực'],['달성률 낮은 순','Lowest achievement first','Tỷ lệ đạt thấp trước'],['효율 낮은 순','Lowest efficiency first','Hiệu suất thấp trước'],['효율 (EFFI)','Efficiency (EFFI)','Hiệu suất (EFFI)'],
  ['칸을 누르면 그날로 이동','click a cell to go to that day','bấm ô để đến ngày đó'],['평균 근무','Avg hours','Giờ làm TB'],['일 평균','Daily avg','TB ngày'],['주간 생산(신규)','Weekly output (new)','Sản lượng tuần (mới)'],['주 스타일','Main style','Mã chính'],['이전 스타일','Prev style','Mã trước'],
  ['업로드 데이터 기준','based on uploaded data','theo dữ liệu đã tải'],['월평균','monthly avg','TB tháng'],['금액 (US$)','Amount (US$)','Số tiền (US$)'],['사업부 내선 번호','Division ext.','Số nội bộ bộ phận'],['표시 상세','Detail','Chi tiết'],
@@ -2344,7 +2347,7 @@ function shTsv(){const F=SH.rows.filter(shMatch).sort((a,b)=>(a.exf||'9').locale
 })();
 
 /* ============ 라인운영 캐파 (TIME LINE OUTPUT) ============ */
-const LC={data:{days:{},styles:{},files:{}},date:null,hm:'effi',sortL:'line'};
+const LC={data:{days:{},styles:{},files:{}},date:null,hm:'effi',sortL:'line',sortD:1};
 const lcH=s=>String(s==null?'':s).replace(/\s+/g,' ').trim().toLowerCase();
 function lcNum(v){if(v==null||v==='')return null;const n=Number(v);return isNaN(n)?null:n}
 async function lcParseFile(file){
@@ -2529,10 +2532,16 @@ function renderCapa(){
     return `<div class="tc ${d===LC.date?'on':''}" data-act="lcd" data-d="${d}"><div class="tv">${fmtN(t.out)}</div><div class="tb"><span style="height:${Math.round((t.out||0)/mx*100)}%;${lcFullDay(LC.data.days[d])?'':'opacity:.35'}"></span><i style="bottom:${Math.round((t.cap||0)/mx*100)}%" title="캐파"></i></div><div class="te">${pct(t.effi)}</div><div class="te ${t.bep!=null&&t.bep<1?'lt':''}">${pct(t.bep)}</div><div class="td2 ${w===0?'wsun':w===6?'wsat':''}">${+d.slice(8)}<br>${DOWK[w]}</div></div>`}).join('')}</div><div class="legend2"><span><i class="lb"></i>생산량</span><span><i class="lc"></i>캐파 (TARGET × 근무시간)</span></div></div>`;
   // line table
   const lines=(D.lines||[]).slice();const mxL=Math.max(1,...lines.map(L=>Math.max(L.cap,L.out)));
-  const sorters={line:(a,b)=>(+a.ln||99)-(+b.ln||99),ach:(a,b)=>((a.cap?a.out/a.cap:9)-(b.cap?b.out/b.cap:9)),effi:(a,b)=>((a.effi??9)-(b.effi??9))};lines.sort(sorters[LC.sortL]);
-  h+=`<div class="sec"><h3>라인별 캐파 vs 실적 · ${LC.date.slice(5).replace('-','/')} <small>캐파 = 시간당 TARGET × 근무시간</small>
-    <span class="sortb">${[['line','라인순'],['ach','달성률 낮은 순'],['effi','효율 낮은 순']].map(([k,l])=>`<button class="fchip ${LC.sortL===k?'on':''}" data-act="lcsort" data-k="${k}">${l}</button>`).join('')}</span></h3>
-    <div class="tw"><table class="st"><thead><tr><th>라인</th><th>주 스타일</th><th class="n">인원</th><th class="n">SMV</th><th class="n">TARGET/h</th><th class="n">근무</th><th class="n">캐파</th><th class="n">실적</th><th style="width:22%">캐파 대비</th><th class="n">달성률</th><th class="n">효율</th><th class="n">금액</th></tr></thead><tbody>
+  const lnK=L=>{const m=String(L.ln).match(/^(\d+)\s*([A-Z]?)/i);return m?(+m[1])*100+(m[2]?m[2].toUpperCase().charCodeAt(0)-64:0):99999};
+  const NUL=v=>v==null||v===''||(typeof v==='number'&&isNaN(v));
+  const keyf={line:lnK,style:L=>(L.styles[0]||{}).st||'',sewer:L=>L.sewer,smv:L=>L.smv,target:L=>L.target,hours:L=>L.hours,cap:L=>L.cap,out:L=>L.out,ach:L=>L.cap?L.out/L.cap:null,effi:L=>L.effi,amt:L=>L.amt};
+  const sorters={line:(a,b)=>lnK(a)-lnK(b)};
+  {const kf=keyf[LC.sortL]||keyf.line,dr=LC.sortD||1;lines.sort((a,b)=>{const x=kf(a),y=kf(b);if(NUL(x)&&NUL(y))return lnK(a)-lnK(b);if(NUL(x))return 1;if(NUL(y))return -1;
+    const c=typeof x==='string'?x.localeCompare(y):x-y;return c*dr||lnK(a)-lnK(b)})}
+  const th=(k,l,cls,st)=>`<th class="${cls||''} srt ${LC.sortL===k?'on':''}" data-act="lcsort" data-k="${k}" ${st?`style="${st}"`:''} title="클릭: 오름/내림차순">${l}<i>${LC.sortL===k?(LC.sortD===1?'▲':'▼'):'↕'}</i></th>`;
+  h+=`<div class="sec"><h3>라인별 캐파 vs 실적 · ${LC.date.slice(5).replace('-','/')} <small>캐파 = 시간당 TARGET × 근무시간 · 머리글을 누르면 오름/내림차순</small>
+    <span class="sortb">${[['line',1,'라인순'],['ach',1,'달성률 낮은 순'],['effi',1,'효율 낮은 순']].map(([k,d,l])=>`<button class="fchip ${LC.sortL===k&&LC.sortD===d?'on':''}" data-act="lcsort" data-k="${k}" data-d="${d}">${l}</button>`).join('')}</span></h3>
+    <div class="tw"><table class="st"><thead><tr>${th('line','라인')}${th('style','주 스타일')}${th('sewer','인원','n')}${th('smv','SMV','n')}${th('target','TARGET/h','n')}${th('hours','근무','n')}${th('cap','캐파','n')}${th('out','실적','n')}${th('ach','캐파 대비','','width:22%')}${th('ach','달성률','n')}${th('effi','효율','n')}${th('amt','금액','n')}</tr></thead><tbody>
     ${lines.map(L=>{const a=L.cap?L.out/L.cap:null;return `<tr><td><b class="lnb">${esc(L.ln)}</b></td><td>${esc(L.styles.map(s=>s.st).slice(0,2).join(', '))}${L.styles.length>2?` <small class="mu">+${L.styles.length-2}</small>`:''}</td><td class="n">${L.sewer||'-'}</td><td class="n">${L.smv!=null?L.smv.toFixed(2):'-'}</td><td class="n">${L.target||'-'}</td><td class="n">${L.hours?L.hours.toFixed(1)+'h':'-'}</td><td class="n">${fmtN(Math.round(L.cap))}</td><td class="n"><b>${fmtN(L.out)}</b></td>
       <td><div class="cbar"><span class="c" style="width:${L.cap/mxL*100}%"></span><span class="o ${a!=null&&a<0.85?'low':''}" style="width:${L.out/mxL*100}%"></span></div></td><td class="n ${a!=null&&a<0.85?'lt':''}">${pct(a)}</td><td class="n" style="background:${lcColor(L.effi,'effi')}">${pct(L.effi)}</td><td class="n">${usd(L.amt)}</td></tr>`}).join('')}</tbody></table></div></div>`;
   // heatmap
@@ -2577,7 +2586,7 @@ function renderCapa(){
   root.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;
     if(a==='lcup')inp.click();
     else if(a==='lcd'){LC.date=el.dataset.d;renderCapa()}
-    else if(a==='lcsort'){LC.sortL=el.dataset.k;renderCapa()}
+    else if(a==='lcsort'){const k=el.dataset.k;if(el.dataset.d){LC.sortL=k;LC.sortD=+el.dataset.d}else if(LC.sortL===k)LC.sortD=-(LC.sortD||1);else{LC.sortL=k;LC.sortD=1}renderCapa()}
     else if(a==='lchm'){LC.hm=el.dataset.k;renderCapa()}
     else if(a==='lcrm'){const m=el.dataset.m;if(!confirm(m+' TIME LINE OUTPUT 데이터를 서버에서 삭제할까요? (모든 사용자에게서 사라집니다)'))return;DB.deleteKind('line_output',m).then(ok=>{if(!ok)return;Object.keys(LC.data.days).forEach(d=>{if(d.startsWith(m))delete LC.data.days[d]});Object.keys(LC.data.styles).forEach(k=>{if(LC.data.styles[k]._m===m)delete LC.data.styles[k]});delete LC.data.files[m];LC.date=null;renderCapa()})}});
   root.addEventListener('change',e=>{if(e.target.dataset.act2==='lcmon'){const m=e.target.value;const ds=lcDates().filter(d=>d.startsWith(m));LC.date=ds[ds.length-1];renderCapa()}});
