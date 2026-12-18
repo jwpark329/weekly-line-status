@@ -798,7 +798,7 @@ function extractScheduleF3(sh){
   const holCols=new Set();{const isRed=h=>{if(!h)return false;const[r,g,b]=hexToRgb(h);return r>190&&g<90&&b<90};
     dcols.forEach(c=>{let gN=0,n=0;starts.forEach((st,i)=>{const step=i<starts.length-1?starts[i+1].r-st.r:4;let f=null;
         for(let k=0;k<step&&!f;k++){const ce=(sh.rows.get(st.r+k)||new Map()).get(c);if(ce&&ce.fill&&!/^FFFF00$|^FFFFFF$/i.test(ce.fill))f=ce.fill}
-        n++;if(f&&isGrey(f))gN++});
+        n++;if(f&&isHolGrey(f))gN++});
       if(n&&gN/n>=0.5)holCols.add(c)});
     // 연속 14일 넘게 회색인 구간(지난 기간 음영 등)은 휴무가 아님
     let run=[];const flush=()=>{if(run.length>14)run.forEach(c=>holCols.delete(c));run=[]};
@@ -854,7 +854,7 @@ function extractScheduleF3(sh){
     lines.forEach(L=>{L.actual=String(L.actual).replace(/\s+/g,' ').trim()})}
   const first=ymd(colDate.get(dcols[0])),last=ymd(colDate.get(dcols[dcols.length-1]));
   const geoL=starts.map((st,i)=>({r0:st.r,r1:(i<starts.length-1?starts[i+1].r:st.r+(i>0?st.r-starts[i-1].r:5))-1}));
-  return{lines,holidays,hiddenDates:[],first,last,format:grid?'GRID':'F3',geo:{lines:geoL,cols:dcols.map(c=>[c,ymd(colDate.get(c))])}};
+  return{pv:2,lines,holidays,hiddenDates:[],first,last,format:grid?'GRID':'F3',geo:{lines:geoL,cols:dcols.map(c=>[c,ymd(colDate.get(c))])}};
 }
 
 const MON={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12};
@@ -925,8 +925,10 @@ function extractSchedule(sh,palette){
   dataCols.forEach(c=>{let g=0,n=0;starts.forEach(r0=>{const ce=(sh.rows.get(r0)||new Map()).get(c)||{};n++;if((ce.fill&&isGrey(ce.fill))||ce.pat)g++});if(n&&g/n>=.5)holi.add(ymd(colDate.get(c)))});
   const hiddenDates=[...sh.hidden].filter(c=>colDate.has(c)).map(c=>ymd(colDate.get(c)));
   const first=ymd(colDate.get(dataCols[0])),last=ymd(colDate.get(dataCols[dataCols.length-1]));
-  return{lines,holidays:[...holi],hiddenDates,first,last,geo:{lines:geoL,cols:dataCols.map(c=>[c,ymd(colDate.get(c))])}};
+  return{pv:2,lines,holidays:[...holi],hiddenDates,first,last,geo:{lines:geoL,cols:dataCols.map(c=>[c,ymd(colDate.get(c))])}};
 }
+// 휴무 판정용 회색: 연한 회색(D9D9D9 등)까지 포함
+const isHolGrey=h=>{const[r,g,b]=hexToRgb(h);return Math.abs(r-g)<8&&Math.abs(g-b)<8&&r>90&&r<=232};
 const isGrey=h=>{const[r,g,b]=hexToRgb(h);return Math.abs(r-g)<8&&Math.abs(g-b)<8&&r>90&&r<200};
 
 function readPalette(sh){
@@ -1068,7 +1070,8 @@ function render(){
   // meta
   const nb=D.lines.reduce((a,l)=>a+l.blocks.length,0);
   $('meta').style.display='flex';
-  $('meta').innerHTML=`<span>${t('file')}: <b>${esc(S.file)}</b></span><span>${t('sheet')}: <b>${esc(S.sheet)}</b></span><span>${t('lines')}: <b>${lineGroups(D.lines).n}</b>${lineGroups(D.lines).n!==D.lines.length?` (세부 ${D.lines.length})`:''}</span><span>${t('blocks')}: <b>${nb}</b></span><span>${t('range')}: <b>${D.first} ~ ${D.last}</b></span>${S.hiddenIdle?`<span style="color:#b26a00">미가동 라인 ${S.hiddenIdle}개 숨김</span>`:''}<span style="color:#98a2b3">${t('clickPin')}</span>`;
+  const oldParse=D.format&&!D.pv&&!(D.holidays||[]).length;
+  $('meta').innerHTML=(oldParse?`<span class="stalew" style="display:inline-flex">⚠ 휴일 처리 이전 방식으로 읽은 스케줄입니다. 같은 엑셀을 다시 올리면 휴일(연휴) 구간이 정상 표시됩니다.</span>`:'')+`<span>${t('file')}: <b>${esc(S.file)}</b></span><span>${t('sheet')}: <b>${esc(S.sheet)}</b></span><span>${t('lines')}: <b>${lineGroups(D.lines).n}</b>${lineGroups(D.lines).n!==D.lines.length?` (세부 ${D.lines.length})`:''}</span><span>${t('blocks')}: <b>${nb}</b></span><span>${t('range')}: <b>${D.first} ~ ${D.last}</b></span>${S.hiddenIdle?`<span style="color:#b26a00">미가동 라인 ${S.hiddenIdle}개 숨김</span>`:''}<span style="color:#98a2b3">${t('clickPin')}</span>`;
   $('btnIdle').classList.toggle('primary',!!S.hideIdle);
   $('asof').textContent=`${t('asof')} ${today.slice(5).replace('-','/')}`;
   S._leg=LEG;renderLegend();
@@ -1765,7 +1768,7 @@ const TR_SUB=[ // 긴 문구부터 부분 치환
  ['TIME LINE OUTPUT 업로드 확인','Confirm TIME LINE OUTPUT upload','Xác nhận tải TIME LINE OUTPUT'],['TIME LINE OUTPUT 업로드','Upload TIME LINE OUTPUT','Tải TIME LINE OUTPUT'],
  ['엑셀 사진표에서 가져오기','Import from Excel photo sheet','Nhập từ bảng ảnh Excel'],['여러 장 한번에 (파일명=스타일)','Many at once (file name = style)','Nhiều ảnh (tên file = mã hàng)'],['엑셀 업로드','Upload Excel','Tải Excel'],
  ['서버에서 다시 불러오기','Reload from server','Tải lại từ máy chủ'],['사용 가이드 열기','Open user guide','Mở hướng dẫn'],['⟳ 새로고침','⟳ Refresh','⟳ Làm mới'],['📖 가이드','📖 Guide','📖 Hướng dẫn'],['⚙ 설정','⚙ Settings','⚙ Cài đặt'],
- ['설정 · 스타일별 사진','Settings · Style photos','Cài đặt · Ảnh mã hàng'],['스타일별 사진','Style photos','Ảnh mã hàng'],['바이어별 스타일 그룹','Style groups by buyer','Nhóm mã theo khách'],['사용자 지정 순서 삭제','Delete custom order','Xóa thứ tự tùy chỉnh'],['사용자 지정 순서','Custom order','Thứ tự tùy chỉnh'],['번호순으로 정렬','Sort by number','Sắp theo số'],['번호 역순','Reverse number','Số giảm dần'],['라인 순서','Line order','Thứ tự chuyền'],['줄을 끌어서 옮기거나 ▲▼로 순서를 바꾼 뒤 저장하세요. 저장하면 라인 스케줄 정렬이','Drag rows or use ▲▼ to reorder, then save. After saving, the line schedule sort switches to','Kéo dòng hoặc dùng ▲▼ để đổi thứ tự rồi lưu. Sau khi lưu, lịch chuyền sẽ sắp theo'],['로 바뀝니다(공장별 저장, 모든 사용자 공유). 순서에 없는 새 라인은 맨 아래에 번호순으로 붙습니다.',' (saved per factory, shared). New lines not in the order are added at the bottom by number.',' (lưu theo xưởng, chia sẻ). Chuyền mới chưa có trong danh sách được thêm cuối theo số.'],['라인 순서를 저장했습니다','Line order saved','Đã lưu thứ tự chuyền'],['삭제했습니다','Deleted','Đã xóa'],
+ ['설정 · 스타일별 사진','Settings · Style photos','Cài đặt · Ảnh mã hàng'],['스타일별 사진','Style photos','Ảnh mã hàng'],['바이어별 스타일 그룹','Style groups by buyer','Nhóm mã theo khách'],['사용자 지정 순서 삭제','Delete custom order','Xóa thứ tự tùy chỉnh'],['사용자 지정 순서','Custom order','Thứ tự tùy chỉnh'],['번호순으로 정렬','Sort by number','Sắp theo số'],['번호 역순','Reverse number','Số giảm dần'],['라인 순서','Line order','Thứ tự chuyền'],['줄을 끌어서 옮기거나 ▲▼로 순서를 바꾼 뒤 저장하세요. 저장하면 라인 스케줄 정렬이','Drag rows or use ▲▼ to reorder, then save. After saving, the line schedule sort switches to','Kéo dòng hoặc dùng ▲▼ để đổi thứ tự rồi lưu. Sau khi lưu, lịch chuyền sẽ sắp theo'],['로 바뀝니다(공장별 저장, 모든 사용자 공유). 순서에 없는 새 라인은 맨 아래에 번호순으로 붙습니다.',' (saved per factory, shared). New lines not in the order are added at the bottom by number.',' (lưu theo xưởng, chia sẻ). Chuyền mới chưa có trong danh sách được thêm cuối theo số.'],['휴일 처리 이전 방식으로 읽은 스케줄입니다. 같은 엑셀을 다시 올리면 휴일(연휴) 구간이 정상 표시됩니다.','This schedule was read before the holiday fix. Upload the same Excel again to show holidays correctly.','Lịch này được đọc trước khi sửa ngày nghỉ. Hãy tải lại cùng file Excel để hiển thị đúng ngày nghỉ.'],['라인 순서를 저장했습니다','Line order saved','Đã lưu thứ tự chuyền'],['삭제했습니다','Deleted','Đã xóa'],
  ['이 바이어에 만든 그룹이 없습니다.','No groups for this buyer yet.','Khách hàng này chưa có nhóm.'],['그룹 이름 (예: CAB 니트)','Group name (e.g. CAB knit)','Tên nhóm (vd: CAB dệt kim)'],['새 그룹','New group','Nhóm mới'],
  ['사진 선택','Pick photo','Chọn ảnh'],['사진 없음','No photo','Chưa có ảnh'],['스타일 검색','Search style','Tìm mã hàng'],['스타일 미표기','No style','Không có mã'],
  ['불러오는 중…','Loading…','Đang tải…'],['작성자 이름','Your name','Tên người nhập'],['공장 선택','Factory','Chọn xưởng'],
