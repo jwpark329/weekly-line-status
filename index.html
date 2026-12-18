@@ -1594,7 +1594,186 @@ $('selFit').onchange=e=>{S.fit=e.target.value;render()};
 $('selLod').onchange=e=>{S.lod=e.target.value;render()};
 $('btnIdle').onclick=()=>{S.hideIdle=!S.hideIdle;try{localStorage.setItem('wls_hideIdle',S.hideIdle?'1':'0')}catch(e){}render()};
 $('selSort').onchange=e=>{S.sort=e.target.value;render()};
-document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;applyLang();if(S.data){setupMonths();render()}});
+/* ===== 화면 전체 번역 (EN/VN) — 그려진 화면의 한국어 문구를 사전으로 바꿉니다 ===== */
+const TR_EXACT={ // 문자열 전체가 이 값일 때만
+ '월':['Mon','T2'],'화':['Tue','T3'],'수':['Wed','T4'],'목':['Thu','T5'],'금':['Fri','T6'],'토':['Sat','T7'],'일':['Sun','CN'],
+ '개':['',''],'건수':['POs','Số PO'],'수량':['Qty','SL'],'라인':['Line','Chuyền'],'오더':['Order','Đơn'],
+ '이전':['Prev','Trước'],'운영':['Running','Vận hành'],'현재':['Now','Hiện tại'],'평균':['Avg','TB'],'누계':['Cum.','Lũy kế'],'잔량':['Balance','Còn lại'],
+ '정상':['OK','Bình thường'],'완료':['Done','Xong'],'경과':['Elapsed','Đã qua'],'계획':['Plan','KH'],'실적':['Actual','Thực tế'],'상태':['Status','Trạng thái'],
+ '판정':['Result','Đánh giá'],'캐파':['Capa','Năng lực'],'효율':['Eff.','Hiệu suất'],'근무':['Hours','Giờ làm'],'인원':['Workers','Công nhân'],'배정':['Assigned','Phân bổ'],
+ '합계':['Total','Tổng'],'공장':['Factory','Xưởng'],'브랜드':['Brand','Thương hiệu'],'시즌':['Season','Mùa'],'납기':['Due','Hạn giao'],'운송':['Ship via','Vận chuyển'],
+ '목적지':['Destination','Nơi đến'],'메모':['Memo','Ghi chú'],'비고':['Remark','Ghi chú'],'내용':['Content','Nội dung'],'스타일':['Style','Mã hàng'],'파일':['File','File'],
+ '금액':['Amount','Số tiền'],'총량':['Total qty','Tổng SL'],'생산량':['Output','Sản lượng'],'달성률':['Achv.','Tỷ lệ đạt'],'진행률':['Progress','Tiến độ'],'변동일':['Changed','Ngày đổi'],
+ '삭제':['Delete','Xóa'],'취소':['Cancel','Hủy'],'초기화':['Reset','Đặt lại'],'최신':['Latest','Mới nhất'],'오늘':['Today','Hôm nay'],'미배정':['Unassigned','Chưa phân'],
+ '이번 주':['This week','Tuần này'],'다음 주':['Next week','Tuần sau'],'지난 주':['Last week','Tuần trước'],'이전 주':['Prev week','Tuần trước'],'라인 수':['Lines','Số chuyền'],
+};
+const TR_RX=[ // 숫자가 들어간 표현
+ [/그날 라인 생산의 (\d+)% 이상\(최소 (\d+)pcs\)이고 직전 (\d+)일 실적에 없던 스타일을 신규 투입으로 봅니다\. 컬러·차수만 다른 같은 스타일은 교체로 보지 않습니다\./g,'A style counts as newly started when it is ≥$1% of the line\'s output that day (min $2 pcs) and absent from the previous $3 days. Same style with only a different color or lot is not a changeover.','Mã hàng được tính là mới vào chuyền khi chiếm ≥$1% sản lượng chuyền trong ngày (tối thiểu $2 pcs) và không có trong $3 ngày trước. Cùng mã chỉ khác màu/lô không tính là đổi mã.'],
+ [/1A·1B·1C처럼 알파벳으로 나뉜 라인은 1개 라인으로 보고, 세부 라인\((\d+)개\)은 그 안에서 나눠 계산합니다\(예:/g,'Lines split by letter like 1A·1B·1C count as 1 line; the $1 sub-lines are shared within it (e.g.','Chuyền chia theo chữ như 1A·1B·1C tính là 1 chuyền; $1 chuyền con được chia trong đó (vd:'],
+ [/\((\d+)개 라인\)/g,'($1 lines)','($1 chuyền)'],[/스타일 (\d+)건/g,'styles $1','mã $1'],
+ [/실제 가동 (\d+)개 라인/g,'actually running $1 lines','thực tế chạy $1 chuyền'],
+ [/가동 (\d+)개 라인/g,'running $1 lines','chạy $1 chuyền'],
+ [/블록 (\d+)개 · 라인 /g,'Blocks $1 · Lines ','Khối $1 · Chuyền '],
+ [/라인 (\d+)개/g,'$1 lines','$1 chuyền'],[/블록 (\d+)개/g,'$1 blocks','$1 khối'],[/스타일 (\d+)개/g,'$1 styles','$1 mã'],[/버전: (\d+)개/g,'versions: $1','phiên bản: $1'],
+ [/전체 (\d+)개/g,'total $1','tổng $1'],[/세부 (\d+)/g,'sub $1','con $1'],[/(\d+)개 이상/g,'$1+','$1+'],
+ [/저장 \((\d+)\)/g,'Save ($1)','Lưu ($1)'],[/계획대비 \+(\d+)일/g,'+$1 days vs plan','+$1 ngày so KH'],[/지연 \+(\d+)/g,'Late +$1','Trễ +$1'],[/지연 (\d+)/g,'Late $1','Trễ $1'],[/출고완료 (\d+)/g,'Shipped $1','Đã xuất $1'],
+ [/캐파 ([\d,]+) pcs/g,'Capa $1 pcs','Năng lực $1 pcs'],[/오늘 (\d+\/\d+)/g,'Today $1','Hôm nay $1'],[/가동 (\d+)일/g,'$1 working days','$1 ngày làm việc'],
+
+ [/(\d{4})년 (\d{1,2})월/g,(m,y,mm)=>['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mm-1]+' '+y,(m,y,mm)=>'Tháng '+mm+'/'+y],
+ [/\((월|화|수|목|금|토|일)\)/g,(m,d)=>'('+{월:'Mon',화:'Tue',수:'Wed',목:'Thu',금:'Fri',토:'Sat',일:'Sun'}[d]+')',(m,d)=>'('+{월:'T2',화:'T3',수:'T4',목:'T5',금:'T6',토:'T7',일:'CN'}[d]+')'],
+ [/변경 (\d[\d,]*)건/g,'$1 changes','$1 thay đổi'],
+ [/(\d[\d,]*)건 중 (\d+)-(\d+)/g,'$2-$3 of $1','$2-$3 / $1'],
+ [/외 (\d+)개/g,'+$1 more','+$1 nữa'],
+ [/(\d+)개 (?:라인|반) 맞춤/g,'Fit $1 lines','Vừa $1 chuyền'],
+ [/(\d+)개월/g,'$1 months','$1 tháng'],
+ [/(\d+)주 전/g,'$1 wks ago','$1 tuần trước'],[/(\d+)주 후/g,'in $1 wks','$1 tuần sau'],[/\((\d+)주\)/g,'($1 wks)','($1 tuần)'],
+ [/(\d+)줄 고정/g,'$1 rows fixed','cố định $1 dòng'],
+ [/(\d[\d,]*)건/g,'$1 POs','$1 PO'],
+ [/(\d+)라인/g,'$1 lines','$1 chuyền'],
+ [/(\d+)일 이내/g,'within $1 days','trong $1 ngày'],[/지난 (\d+)일/g,'last $1 days','$1 ngày qua'],[/앞으로 (\d+)일/g,'next $1 days','$1 ngày tới'],[/최근 (\d+)일/g,'last $1 days','$1 ngày gần nhất'],
+ [/(\d+)일/g,'$1 days','$1 ngày'],
+ [/(\d[\d,]*)개/g,'$1','$1'],
+ [/(\d+)장/g,'$1 pcs','$1 cái'],
+];
+const TR_SUB=[ // 긴 문구부터 부분 치환
+ ['PO 건수','PO count','Số PO'],['EX-F 순','by EX-F','theo EX-F'],['목적지 미정','destination TBD','chưa có nơi đến'],['이미 있는 사진','existing photos','ảnh đã có'],['새 사진','new photos','ảnh mới'],['사진','photos','ảnh'],
+ ['개 /',' /',' /'],['확인 불가','Unknown','Không xác định'],['필터','Filter','Lọc'],['납기','Due','Hạn'],['스타일 미정','style TBD','chưa có mã'],
+ ['여러 달 파일을 올리면 이어서 보여 줍니다.','Upload several monthly files to see them continuously.','Tải nhiều file tháng để xem liên tục.'],
+ ['검정(미가동) 블록은 운영 라인에서 뺍니다.','Black (idle) blocks are excluded from running lines.','Khối đen (không chạy) bị loại khỏi chuyền vận hành.'],
+ ['번).',').',').'],['양식','format','mẫu'],['바이어','buyer','khách'],['제외','excluded','loại'],['선적완료','shipped','đã giao'],['예상','forecast','dự kiến'],
+
+ ['라인 스케줄 엑셀을 먼저 올려 주세요. 라인 스케줄의 블록으로 날짜별·바이어별 배정 라인 수를 계산합니다.','Upload the line schedule Excel first. Assigned lines per date and buyer are calculated from its blocks.','Hãy tải file Excel lịch chuyền trước. Số chuyền phân bổ theo ngày và khách hàng được tính từ các khối lịch.'],
+  ['바이어 구분: UNIQLO·UQ VN → UNIQLO, TOYOSHIMA → AVIREX. 텍스트 없이 색만 칠한 블록은 Palette 색으로 스타일을 추정해 포함합니다.','Buyer mapping: UNIQLO·UQ VN → UNIQLO, TOYOSHIMA → AVIREX. Color-only blocks are matched to styles via the Palette colors.','Quy đổi khách: UNIQLO·UQ VN → UNIQLO, TOYOSHIMA → AVIREX. Khối chỉ có màu được suy ra mã hàng theo màu Palette.'],
+ ['Actual 번호가 비어 있는 행은 엑셀 순번을 라인 번호로 씁니다(예:','Rows without an Actual number use the Excel row order as line number (e.g.','Dòng không có số Actual dùng thứ tự Excel làm số chuyền (vd:'],
+ ['검정(미가동) 블록은 운영 라인에서 뺍니다','Black (idle) blocks are excluded from running lines','Khối đen (không chạy) bị loại khỏi chuyền vận hành'],
+ ['사진은 스타일 단위로 저장되어 같은 스타일의 모든 블록에 적용됩니다. 행을 클릭해 파일을 고르거나, 이미지를 행 위로 끌어다 놓거나, 행을 선택하고 Ctrl+V로 붙여넣으세요.','Photos are saved per style and applied to every block of that style. Click a row to pick a file, drag an image onto a row, or select a row and press Ctrl+V.','Ảnh được lưu theo mã hàng và áp dụng cho mọi khối cùng mã. Bấm vào dòng để chọn file, kéo ảnh vào dòng, hoặc chọn dòng rồi nhấn Ctrl+V.'],
+ ['여러 파일을 한 번에 선택하거나 이 화면에 끌어다 놓으면 됩니다. 브랜드는 파일 제목에서 자동으로 구분하고, 같은 브랜드를 다시 올리면 그 브랜드만 교체됩니다. EX-F 칸이 회색인 행은 선적완료로 처리합니다.','Select several files at once or drop them here. Brand is detected from the file title; uploading the same brand again replaces only that brand. Rows with a grey EX-F cell are treated as shipped.','Có thể chọn nhiều file một lúc hoặc kéo thả vào đây. Thương hiệu được nhận từ tên file; tải lại cùng thương hiệu chỉ thay thương hiệu đó. Dòng có ô EX-F màu xám được xem là đã giao.'],
+ ['일자 시트(','Reads line workers, SMV, TARGET and hourly output from the day sheets (','Đọc công nhân, SMV, TARGET và sản lượng theo giờ từ các sheet ngày ('],
+ [')에서 라인별 인원·SMV·TARGET·시간대별 생산량을, SUMMARY 시트에서 일별 합계·BEP·스타일 진행을 읽습니다','), and daily totals, BEP and style progress from SUMMARY',') và tổng ngày, BEP, tiến độ mã hàng từ sheet SUMMARY'],
+ ['라인운영현황에 TIME LINE OUTPUT을 올리면 주간 스타일 교체 라인을 보여 줍니다.','Upload TIME LINE OUTPUT in Line operation to see weekly style changeover lines.','Tải TIME LINE OUTPUT ở mục Tình hình vận hành chuyền để xem các chuyền đổi mã trong tuần.'],
+ ['바이어를 고르고 묶을 스타일을','Pick a buyer, tick','Chọn khách hàng, tick'],
+ ['개 이상 체크한 뒤 그룹 이름을 정해 저장하세요. 라인 스케줄 하단에 그룹 하나로 표시되고, 라인 수는 겹치지 않게 셉니다(공장별 저장).','+ styles, name the group and save. It shows as one item under the line schedule; lines are counted without duplicates (saved per factory).','+ mã hàng, đặt tên nhóm rồi lưu. Nhóm hiển thị thành một mục dưới lịch chuyền; số chuyền không đếm trùng (lưu theo xưởng).'],
+ ['파일은 브라우저 안에서만 읽습니다. 매크로는 실행하지 않습니다.','Files are read only inside your browser. Macros are never run.','File chỉ được đọc trong trình duyệt. Không chạy macro.'],
+ ['에 아래 파일을 올립니다. 다른 사용자 화면에도 바로 반영됩니다.',': the file below will be uploaded. Other users will see it right away.',': sẽ tải file bên dưới lên. Người dùng khác sẽ thấy ngay.'],
+ ['평균 생산으로 잔량 소진일 계산','avg output → balance finish date','SL TB → ngày hết tồn'],
+ ['일요일 제외','Sundays excluded','không tính Chủ nhật'],
+ ['출고현황의 미출고 EX-F와 비교','compared with the first unshipped EX-F','so với EX-F chưa xuất'],
+ ['일 평균 = 최근','Daily avg = average of producing days in the last','TB ngày = trung bình các ngày có sản xuất trong'],
+ ['일 중 생산한 날의 평균',' days',' ngày gần nhất'],
+ ['잔량 소량 =','Small balance =','Còn ít ='],
+ ['또는 오더의','or','hoặc'],['이하',' of the order or less',' của đơn trở xuống'],
+ ['오래된 순','Oldest','Cũ nhất'],['만 표시',' shown',' hiển thị'],['전체는 선적 현황 탭에서 검색','search all in the Shipment status tab','tìm toàn bộ ở tab Tình hình giao hàng'],
+ ['선적완료 표시가 없는 건','no shipped mark','chưa đánh dấu đã giao'],['눌러서 펼치기/접기','click to expand/collapse','bấm để mở/đóng'],
+ ['날짜를 누르면 펼침','click a date to expand','bấm ngày để mở'],['선적완료 제외','excluding shipped','không gồm đã giao'],
+ ['이월 · 지난 출고일인데 미출고','Carry-over · past EX-F, not shipped','Tồn · quá ngày xuất, chưa giao'],
+ ['계획 EX-FTY 대비 EX-F가 늦은 오더, 선적완료 제외','Orders whose EX-F is later than planned EX-FTY, excluding shipped','Đơn có EX-F trễ hơn EX-FTY kế hoạch, không gồm đã giao'],
+ ['선적완료 표시 전','not yet shipped','chưa giao'],
+ ['완료 예상일이 마지막 미출고 EX-F보다 늦음','expected finish is later than the last unshipped EX-F','ngày dự kiến xong trễ hơn EX-F chưa xuất cuối'],
+ ['첫 미출고 EX-F보다 늦음','later than the first unshipped EX-F','trễ hơn EX-F chưa xuất đầu tiên'],
+ ['주 계획 발표용 · 직전 주(',' plan meeting · lines where a new style started in the previous week (',' họp kế hoạch tuần · chuyền có mã mới trong tuần trước ('],
+ [') 실적에서 새 스타일이 투입된 라인',') actuals',')'],
+ ['비교하려면 라인 스케줄 엑셀을 두 번 이상 올려 주세요. 지금 저장된 버전:','Upload the line schedule at least twice to compare. Saved versions:','Hãy tải lịch chuyền ít nhất 2 lần để so sánh. Số phiên bản đã lưu:'],
+ ['비교하려면 라인 스케줄을 한 번 더 올려 주세요. 지금 저장된 버전:','Upload the line schedule once more to compare. Saved versions:','Hãy tải lịch chuyền thêm một lần để so sánh. Số phiên bản đã lưu:'],
+ ['선택한 두 버전 사이에 변경된 일정이 없습니다.','No schedule changes between the two versions.','Không có thay đổi lịch giữa hai phiên bản.'],
+ 
+ ['오늘 이후 일정','From today','Từ hôm nay'],['이상 이동만','or more moves only','trở lên'],['바뀌지 않은 블록은 흐리게','unchanged blocks dimmed','khối không đổi bị làm mờ'],
+ ['비교·스타일 강조·변경 라인만 보기·고정된 정보창을 모두 해제','Clear compare, style highlight, changed-lines filter and pinned tooltip','Bỏ so sánh, tô sáng mã hàng, lọc chuyền đổi và khung thông tin đang ghim'],
+ ['최신 라인 스케줄을 지난 버전과 겹쳐서 비교','Overlay the latest line schedule with a previous version','Chồng lịch chuyền mới nhất lên phiên bản trước để so sánh'],
+ ['클릭: 이 스타일만 강조 · Ctrl+클릭: 여러 개 강조','Click: highlight this style · Ctrl+click: highlight several','Bấm: tô sáng mã này · Ctrl+bấm: tô sáng nhiều mã'],
+ ['Ctrl+클릭으로 여러 개 강조 · Esc로 해제','Ctrl+click for several · Esc to clear','Ctrl+bấm để chọn nhiều · Esc để bỏ'],
+ ['클릭하면 고정 / 다시 클릭하면 닫기','Click to pin / click again to close','Bấm để ghim / bấm lần nữa để đóng'],
+ ['고정된 상태에서 Ctrl+V 하면 바로 붙여넣기','While pinned, press Ctrl+V to paste a photo','Khi đang ghim, nhấn Ctrl+V để dán ảnh'],
+ ['라인 스케줄 엑셀(.xlsm / .xlsx)을 여기에 끌어다 놓으세요','Drop the line schedule Excel (.xlsm / .xlsx) here','Kéo thả file Excel lịch chuyền (.xlsm / .xlsx) vào đây'],
+ ['라인 스케줄을 서버에 저장했습니다 (모든 사용자 공유)','Line schedule saved to the server (shared with everyone)','Đã lưu lịch chuyền lên máy chủ (chia sẻ cho mọi người)'],
+ ['TIME LINE OUTPUT 엑셀(월 파일)을 올려 주세요','Upload the TIME LINE OUTPUT Excel (monthly file)','Hãy tải file Excel TIME LINE OUTPUT (file tháng)'],
+ ['시간당 TARGET 대비 · 빨강 = TARGET의','vs hourly TARGET · red = below','so với TARGET giờ · đỏ = dưới'],['미만',' of TARGET',' TARGET'],
+ ['막대 = 생산량 · 숫자 = 효율 / BEP · 막대를 누르면 그날로 이동','Bar = output · number = efficiency / BEP · click a bar to go to that day','Cột = sản lượng · số = hiệu suất / BEP · bấm cột để đến ngày đó'],
+ ['기간 내내 미가동(검정)인 라인 숨기기','Hide lines idle (black) for the whole period','Ẩn chuyền không chạy (đen) cả giai đoạn'],
+ ['업로드·지연 사유에 기록될 이름 (선택)','Name saved with uploads and delay reasons (optional)','Tên ghi cùng lần tải và lý do trễ (tùy chọn)'],
+ ['이미 사진이 있는 스타일도 엑셀 사진으로 바꾸기','Replace existing photos with Excel photos','Thay cả ảnh đã có bằng ảnh trong Excel'],
+ ['엑셀 안의 스타일 사진도 같이 올리기','Also upload style photos inside the Excel','Tải luôn ảnh mã hàng trong Excel'],
+ ['이 양식에는 창고입고 지연 정보가 없음','This format has no warehouse delay info','Mẫu này không có thông tin trễ nhập kho'],
+ ['선택한 주가 모든 메뉴에 적용됩니다','The selected week applies to every menu','Tuần đã chọn áp dụng cho mọi mục'],
+ ['사진은 이 브라우저에만 저장됩니다.','Photos are stored in this browser only.','Ảnh chỉ lưu trong trình duyệt này.'],
+ ['가동일 평균 (일요일·휴무일 제외)','average of working days (Sundays and holidays excluded)','TB ngày làm việc (không tính CN, ngày nghỉ)'],
+ ['라인 스케줄(생산 실적 없음) 기준','based on the line schedule (no production actuals)','theo lịch chuyền (chưa có thực tế sản xuất)'],
+  ['텍스트 없는 예상 블록','incl. text-less forecast blocks','gồm khối dự kiến không chữ'],['포함','',''],
+ ['스케줄 버전 비교(신규·일정 이동·교체·삭제)는','Schedule version compare (new · moved · swapped · deleted) is in','So sánh phiên bản lịch (mới · dời · đổi · xóa) ở'],
+ ['에서 라인 그림으로 확인합니다.',', shown on the line chart.',', xem trên sơ đồ chuyền.'],
+ ['신규 투입 스타일','New styles started','Mã hàng mới vào'],['실적 기준 라인 교체','Changeovers from actuals','Đổi mã theo thực tế'],
+ ['주간 변동 라인','changeover lines','chuyền đổi mã'],
+ ['현재 운용은','Current is','Hiện tại theo'],['월별은','monthly is','theo tháng là'],['기준 라인: 운영','Base lines: running','Chuyền chuẩn: vận hành'],
+ ['/ 전체','/ total','/ tổng'],['기준','basis','cơ sở'],
+ ['라인 스케줄 연동','Linked to line schedule','Liên kết lịch chuyền'],['근거:','Source:','Nguồn:'],
+ ['라인 스케줄 → ⇄ 지난 버전과 비교','Line schedule → ⇄ Compare with previous','Lịch chuyền → ⇄ So với phiên bản trước'],
+ ['⇄ 지난 버전과 비교','⇄ Compare with previous','⇄ So với phiên bản trước'],['⇄ 비교','⇄ Compare','⇄ So sánh'],['↔ 비교 대상:','↔ Compare with:','↔ So với:'],
+ ['지난주 파일','Last week file','File tuần trước'],['지난주 마지막 버전','Last version of last week','Bản cuối tuần trước'],['직전 업로드','Previous upload','Lần tải trước'],
+ ['✕ 모든 선택 해제','✕ Clear all','✕ Bỏ chọn tất cả'],['✕ 해제','✕ Clear','✕ Bỏ'],['🔍 강조 중:','🔍 Highlighted:','🔍 Đang tô sáng:'],['다른 스타일은 흐리게','other styles dimmed','mã khác bị làm mờ'],
+ ['🔍 이 스타일만 보기','🔍 Show only this style','🔍 Chỉ xem mã này'],['📷 이 스타일 사진 변경','📷 Change style photo','📷 Đổi ảnh mã hàng'],
+ ['변경 있는 라인만','Changed lines only','Chỉ chuyền có thay đổi'],['변경 없음','No changes','Không thay đổi'],
+ ['신규','New','Mới'],['일정 이동','Date moved','Dời lịch'],['스타일 교체','Style swap','Đổi mã'],['라인 이동','Line moved','Đổi chuyền'],['수량·납기','Qty·due','SL·hạn'],['이전 위치','Old position','Vị trí cũ'],
+ ['업로드','upload','tải lên'],
+ ['출고 스케줄 업로드 확인','Confirm shipment schedule upload','Xác nhận tải lịch xuất hàng'],['출고 스케줄 업로드','Upload shipment schedule','Tải lịch xuất hàng'],['출고 스케줄 엑셀을 올려 주세요','Upload the shipment schedule Excel','Hãy tải file Excel lịch xuất hàng'],
+ ['라인 스케줄 업로드 확인','Confirm line schedule upload','Xác nhận tải lịch chuyền'],['라인 스케줄 업로드하러 가기','Go to line schedule upload','Đến mục tải lịch chuyền'],
+ ['TIME LINE OUTPUT 업로드 확인','Confirm TIME LINE OUTPUT upload','Xác nhận tải TIME LINE OUTPUT'],['TIME LINE OUTPUT 업로드','Upload TIME LINE OUTPUT','Tải TIME LINE OUTPUT'],
+ ['엑셀 사진표에서 가져오기','Import from Excel photo sheet','Nhập từ bảng ảnh Excel'],['여러 장 한번에 (파일명=스타일)','Many at once (file name = style)','Nhiều ảnh (tên file = mã hàng)'],['엑셀 업로드','Upload Excel','Tải Excel'],
+ ['서버에서 다시 불러오기','Reload from server','Tải lại từ máy chủ'],['사용 가이드 열기','Open user guide','Mở hướng dẫn'],['⟳ 새로고침','⟳ Refresh','⟳ Làm mới'],['📖 가이드','📖 Guide','📖 Hướng dẫn'],['⚙ 설정','⚙ Settings','⚙ Cài đặt'],
+ ['설정 · 스타일별 사진','Settings · Style photos','Cài đặt · Ảnh mã hàng'],['스타일별 사진','Style photos','Ảnh mã hàng'],['바이어별 스타일 그룹','Style groups by buyer','Nhóm mã theo khách'],
+ ['이 바이어에 만든 그룹이 없습니다.','No groups for this buyer yet.','Khách hàng này chưa có nhóm.'],['그룹 이름 (예: CAB 니트)','Group name (e.g. CAB knit)','Tên nhóm (vd: CAB dệt kim)'],['새 그룹','New group','Nhóm mới'],
+ ['사진 선택','Pick photo','Chọn ảnh'],['사진 없음','No photo','Chưa có ảnh'],['스타일 검색','Search style','Tìm mã hàng'],['스타일 미표기','No style','Không có mã'],
+ ['불러오는 중…','Loading…','Đang tải…'],['작성자 이름','Your name','Tên người nhập'],['공장 선택','Factory','Chọn xưởng'],
+ ['미가동 숨김','Hide idle','Ẩn chuyền nghỉ'],['전체 라인 맞춤','Fit all lines','Vừa tất cả chuyền'],['라인순 (Actual)','Line order (Actual)','Thứ tự chuyền (Actual)'],['엑셀 행 순서','Excel row order','Thứ tự dòng Excel'],['라인순','Line order','Thứ tự chuyền'],
+ ['표시: 스타일+TTL 고정','Show: style+TTL','Hiển thị: mã+TTL'],['표시: 스타일만 고정','Show: style only','Hiển thị: chỉ mã'],['표시: 자동','Show: auto','Hiển thị: tự động'],['표시:','Show:','Hiển thị:'],
+ ['↔ 화면 맞춤','↔ Fit','↔ Vừa'],['↔ 보통','↔ Normal','↔ Thường'],['↔ 넓게','↔ Wide','↔ Rộng'],
+ ['파일에서 확인한 공장','Factory found in file','Xưởng đọc từ file'],['선택된 공장','Selected factory','Xưởng đã chọn'],['통합 파일','Combined file','File tổng hợp'],
+ ['주간라인현황','Weekly Line Status','Tình hình chuyền tuần'],['주간 라인교체 현황','Weekly line changeover','Tình hình đổi mã tuần'],['주간 라인교체','Weekly changeover','Đổi mã tuần'],
+ ['주간 운영 바이어','Weekly buyer lines','Khách hàng theo tuần'],['주간 출고','Weekly shipments','Xuất hàng tuần'],['라인운영현황','Line operation','Vận hành chuyền'],['라인 스케줄','Line schedule','Lịch chuyền'],
+ ['선적 현황','Shipment status','Tình hình giao hàng'],['공장 × 요일 출고량','Shipments by factory × weekday','Xuất hàng theo xưởng × thứ'],['수량(pcs) / PO 건수','Qty (pcs) / PO count','SL (pcs) / số PO'],
+ ['출고 예정 총량','Planned ship qty','Tổng SL dự kiến xuất'],['출고 PO','Shipping POs','PO xuất'],['출고완료','Shipped','Đã xuất'],['지연 (미출고)','Delayed (unshipped)','Trễ (chưa xuất)'],
+ ['지연 알람 · 미출고','Delay alert · unshipped','Cảnh báo trễ · chưa xuất'],['미선적 · 계획대비 지연','Not shipped · late vs plan','Chưa giao · trễ so với KH'],['즉시 확인 필요','Check now','Cần kiểm tra ngay'],
+ ['출고 임박','Shipping soon','Sắp xuất'],['EX-F 기준 임박','due soon by EX-F','sắp đến hạn theo EX-F'],['첫 출고 지연 우려','First shipment at risk','Nguy cơ trễ lô đầu'],['일자별 출고 상세','Shipments by day','Chi tiết xuất theo ngày'],
+ ['브랜드별','By brand','Theo thương hiệu'],['주간 추이','Weekly trend','Xu hướng tuần'],['행 클릭 → 해당 주','click a row → that week','bấm dòng → tuần đó'],['주 시작','Week of','Tuần từ'],
+ ['전체 바이어','All buyers','Tất cả khách'],['전체 공장','All factories','Tất cả xưởng'],['공장 전체','All factories','Tất cả xưởng'],['브랜드 전체','All brands','Tất cả thương hiệu'],['시즌 전체','All seasons','Tất cả mùa'],['목적지 전체','All destinations','Tất cả nơi đến'],['전체 기간','All dates','Toàn bộ thời gian'],
+ ['PO / 스타일 / ERP 검색','Search PO / style / ERP','Tìm PO / mã / ERP'],['스타일 / ERP / PO / DO','Style / ERP / PO / DO','Mã / ERP / PO / DO'],['스타일 (ERP)','Style (ERP)','Mã (ERP)'],['전체 PO 목록','All POs','Tất cả PO'],
+ ['표 복사 (엑셀 붙여넣기)','Copy table (paste to Excel)','Sao chép bảng (dán vào Excel)'],['전달용 복사','Copy for sharing','Sao chép để gửi'],['지연 사유 입력 (자동 저장)','Delay reason (auto-saved)','Lý do trễ (tự lưu)'],['시트 REMARK:','Sheet REMARK:','REMARK trong sheet:'],
+ ['계획 EX-FTY → EX-F','Plan EX-FTY → EX-F','KH EX-FTY → EX-F'],['계획 EX-FTY','Plan EX-FTY','KH EX-FTY'],['계획 ETD','Plan ETD','KH ETD'],['실제 ETD','Actual ETD','ETD thực tế'],['계획/EX-F','Plan/EX-F','KH/EX-F'],
+ ['계획대비','vs plan','so KH'],['계획일 경과','past plan date','quá ngày KH'],['미출고 EX-F','Unshipped EX-F','EX-F chưa xuất'],['미출고 수량','Unshipped qty','SL chưa xuất'],['출고 예정','ship plan','dự kiến xuất'],
+ ['창고 입고','WH receipt','Nhập kho'],['평균 창고입고 지연','Avg WH delay','Trễ nhập kho TB'],['WH 입고','WH in','Nhập WH'],['WH 지연','WH late','Trễ WH'],['EXF 지연','EXF late','Trễ EXF'],['출고완료','Shipped','Đã xuất'],['지연','Late','Trễ'],
+ ['스타일 진행 · 완료 예상','Style progress · expected finish','Tiến độ mã · dự kiến xong'],['완료 예상','Expected finish','Dự kiến xong'],['최근 생산 없음','No recent output','Không sản xuất gần đây'],['생산 없음','No output','Không sản xuất'],['잔량 소량','Small balance','Còn ít'],['납기 불가','Cannot meet due','Không kịp hạn'],
+ ['바이어별 라인 수','Lines by buyer','Số chuyền theo khách'],['배정 비율','Share','Tỷ lệ'],['현재 운용','Current','Hiện tại'],['생산 실적 기준','by production actuals','theo thực tế sản xuất'],['라인 스케줄 기준','by line schedule','theo lịch chuyền'],['일평균 배정','avg daily assigned','phân bổ TB ngày'],['가동','Working','Làm việc'],
+ ['생산 실적','production actuals','thực tế sản xuất'],['운영','running','vận hành'],
+ ['라인별 캐파 vs 실적','Capa vs actual by line','Năng lực vs thực tế theo chuyền'],['라인 × 일자 히트맵','Line × day heatmap','Bản đồ nhiệt chuyền × ngày'],['시간대별 생산','Hourly output','Sản lượng theo giờ'],['일별 생산 추이','Daily output trend','Xu hướng sản lượng ngày'],
+ ['라인별 상세','Detail by line','Chi tiết theo chuyền'],['가동 라인 · 인원','Running lines · workers','Chuyền chạy · công nhân'],['라인 · 재봉 인원','Line · sewers','Chuyền · thợ may'],['캐파 (TARGET × 근무시간)','Capa (TARGET × hours)','Năng lực (TARGET × giờ)'],['캐파 = 시간당 TARGET × 근무시간','Capa = hourly TARGET × hours','Năng lực = TARGET giờ × giờ làm'],
+ ['캐파 달성률','Capa achievement','Tỷ lệ đạt năng lực'],['캐파 대비','vs capa','so năng lực'],['CAPA 부족','Capa short','Thiếu năng lực'],['달성률 낮은 순','Lowest achievement first','Tỷ lệ đạt thấp trước'],['효율 낮은 순','Lowest efficiency first','Hiệu suất thấp trước'],['효율 (EFFI)','Efficiency (EFFI)','Hiệu suất (EFFI)'],
+ ['칸을 누르면 그날로 이동','click a cell to go to that day','bấm ô để đến ngày đó'],['평균 근무','Avg hours','Giờ làm TB'],['일 평균','Daily avg','TB ngày'],['주간 생산(신규)','Weekly output (new)','Sản lượng tuần (mới)'],['주 스타일','Main style','Mã chính'],['이전 스타일','Prev style','Mã trước'],
+ ['업로드 데이터 기준','based on uploaded data','theo dữ liệu đã tải'],['월평균','monthly avg','TB tháng'],['금액 (US$)','Amount (US$)','Số tiền (US$)'],['사업부 내선 번호','Division ext.','Số nội bộ bộ phận'],['표시 상세','Detail','Chi tiết'],
+ ['생산 기간','Production period','Thời gian SX'],['수량 내역','Qty detail','Chi tiết SL'],['오늘 이후 일정만','From today only','Chỉ từ hôm nay'],['생산량','Output','Sản lượng'],
+ ['파일:','File:','File:'],['시트:','Sheet:','Sheet:'],['시트','Sheet','Sheet'],['라인:','Lines:','Chuyền:'],['블록:','Blocks:','Khối:'],['기간:','Period:','Thời gian:'],['기준:','Base:','Cơ sở:'],['블록','blocks','khối'],
+ ['저장','Save','Lưu'],['수정','Edit','Sửa'],['주간','week','tuần'],
+ ['이번 주','This week','Tuần này'],['다음 주','Next week','Tuần sau'],['지난 주','Last week','Tuần trước'],['이전 주','Prev week','Tuần trước'],
+ ['운영 라인','running lines','chuyền chạy'],['라인 기준','lines','chuyền'],['라인','Line','Chuyền'],['오늘','Today','Hôm nay'],['스타일','style','mã'],['저장했습니다','saved','đã lưu'],['에 업로드',' upload',' tải lên'],
+];
+TR_SUB.sort((a,b)=>b[0].length-a[0].length);
+function trStr(s){if(LANG==='ko'||!s||!/[가-힣]/.test(s))return s;const L=LANG==='en'?1:2;
+  const tr=s.trim();if(TR_EXACT[tr]!=null)return s.replace(tr,TR_EXACT[tr][L-1]);
+  for(const p of TR_SUB)if(p[0].length>=5&&s.includes(p[0]))s=s.split(p[0]).join(p[L]);
+  for(const r of TR_RX)s=s.replace(r[0],r[L]);
+  for(const p of TR_SUB)if(p[0].length<5&&s.includes(p[0]))s=s.split(p[0]).join(p[L]);
+  return s}
+const TR_SKIP='#gd,script,style,textarea,.blk,.lno';
+function trNode(n){if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest(TR_SKIP))return;
+    if(n.__tr!==undefined&&n.nodeValue===n.__tr){if(LANG==='ko'){n.nodeValue=n.__ko;n.__tr=undefined}else{const v=trStr(n.__ko);if(v!==n.nodeValue){n.__tr=v;n.nodeValue=v}}return}
+    const ko=n.nodeValue;if(!/[가-힣]/.test(ko))return;const v=trStr(ko);if(v!==ko){n.__ko=ko;n.__tr=v;n.nodeValue=v}return}
+  if(n.nodeType!==1||n.closest(TR_SKIP))return;
+  for(const a of ['placeholder','title']){const v0=n.getAttribute(a);if(!v0)continue;n.__a=n.__a||{};
+    let ko=v0;if(n.__a[a]&&n.__a[a].tr===v0)ko=n.__a[a].ko;const v=LANG==='ko'?ko:trStr(ko);if(v!==v0||n.__a[a]){n.__a[a]={ko,tr:v};if(v!==v0)n.setAttribute(a,v)}}
+  n.childNodes.forEach(trNode)}
+function trAll(){trNode(document.body);document.body.querySelectorAll('[placeholder],[title]').forEach(trNode)}
+let trBusy=false;
+const trObs=new MutationObserver(ms=>{if(trBusy||LANG==='ko')return;trBusy=true;try{ms.forEach(m=>{if(m.type==='characterData')trNode(m.target);else if(m.type==='attributes')trNode(m.target);else m.addedNodes.forEach(trNode)})}finally{trBusy=false}});
+trObs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title']});
+
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;applyLang();if(S.data){setupMonths();render()}try{route()}catch(e){}weekLabel();trAll()});
 ['dragenter','dragover'].forEach(ev=>stage.addEventListener(ev,e=>{e.preventDefault();$('drop').classList.add('hover')}));
 ['dragleave','drop'].forEach(ev=>stage.addEventListener(ev,e=>{e.preventDefault();$('drop').classList.remove('hover')}));
 stage.addEventListener('drop',e=>{const f=[...e.dataTransfer.files];const x=f.find(f=>/\.xls[xm]$/i.test(f.name));const imgs=f.filter(f=>/^image\//.test(f.type));
