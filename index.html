@@ -1034,7 +1034,7 @@ function render(){
       if(S.hl.size&&!b.kind&&!S.hl.has(lgk))ex.cls+=' dimhl';
       h+=blockHtml(b,left,width,rowH,`${D.lines.indexOf(L)}:${bi}`,mk,fc,ex);
     });
-    if(C)(C.ghosts.get(lk)||[]).forEach(g=>{if(g.e<s0||g.s>e0)return;const a=Math.max(0,dayIdx(g.s)),z=Math.min(days.length-1,dayIdx(g.e));
+    if(C)(C.ghosts.get(lk)||[]).forEach(g=>{if(g.e<s0||g.s>e0)return;if(S.hl.size&&!S.hl.has(g.k)&&!S.hl.has(g.k2))return;const a=Math.max(0,dayIdx(g.s)),z=Math.min(days.length-1,dayIdx(g.e));
       h+=`<div class="ghost ${g.del?'del':''}" style="left:${a*dayW}px;width:${(z-a+1)*dayW}px;--cc:${g.cc}"><span>${esc(g.lab)}</span></div>`});
     holIdx.forEach(([a,n])=>{h+=`<div class="holcol" style="left:${a*dayW}px;width:${n*dayW}px"></div>`});
     monIdx.forEach(k=>{h+=`<div class="wkln" style="left:${k*dayW}px"></div>`});
@@ -1178,16 +1178,17 @@ function cmpBadge(x){if(x.type==='add')return'신규';if(x.type==='swap')return'
   if(x.type==='date'){const d=Math.abs(x.ds)>=3?x.ds:x.de;return (d>0?'+':'')+d+'일'}return'수량·납기 변경'}
 function cmpData(){const vs=getVersions();if(vs.length<2)return{none:true,items:[],bMark:new Map(),ghosts:new Map(),lines:new Set(),cnt:{}};
   const last=vs.length-1;if(S.vOld==null||S.vOld>=last)S.vOld=cmpDefault();const today=ymd(new Date());
-  const ck=vs[S.vOld].id+'|'+vs[last].id+'|'+today+'|'+Object.keys(SH.reasons||{}).length;if(S._cmpCache&&S._cmpCache.k===ck)return S._cmpCache;
+  const ck=vs[S.vOld].id+'|'+vs[last].id+'|'+today+'|'+Object.keys(SH.reasons||{}).length+'|'+((SH.reasons||{})['sg|groups']||'');if(S._cmpCache&&S._cmpCache.k===ck)return S._cmpCache;
   const items=diffVersions(vs[S.vOld],vs[last],today).filter(x=>!(SH.reasons||{})['dx|'+diffKey(x)]);
   const bMark=new Map(),ghosts=new Map(),lines=new Set(),cnt={};
-  const gh=(line,g)=>{const arr=ghosts.get(line)||ghosts.set(line,[]).get(line);if(arr.some(x=>x.s===g.s&&x.e===g.e&&x.del===g.del))return;arr.push(g)};
+  const ckey=cb=>{try{return dispKey({style:cb.st,color:cb.c,buyer:cb.b,label:cb.l,suffix:cb.x,kind:cb.k,rows:cb.r||[]})}catch(e){return null}};
+  const gh=(line,g)=>{const arr=ghosts.get(line)||ghosts.set(line,[]).get(line);if(arr.some(x=>x.s===g.s&&x.e===g.e&&x.del===g.del&&x.k===g.k))return;arr.push(g)};
   items.forEach(x=>{cnt[x.type]=(cnt[x.type]||0)+1;
     if(x.b){bMark.set(x.b.line+'|'+x.b.b.s+'|'+(x.b.b.r[0]||''),x);lines.add(x.b.line)}
     if(x.a){lines.add(x.a.line);
-      if(x.type==='del')gh(x.a.line,{s:x.a.b.s,e:x.a.b.e,cc:CMPC.del,del:1,lab:'삭제 · '+(x.a.b.l||'')});
-      else if(x.type==='date')gh(x.a.line,{s:x.a.b.s,e:x.a.b.e,cc:CMPC.date,lab:'이전 위치'});
-      else if(x.type==='move')gh(x.a.line,{s:x.a.b.s,e:x.a.b.e,cc:CMPC.move,lab:'이전 위치 → '+lname(x.b.line)+'라인'})}});
+      if(x.type==='del')gh(x.a.line,{k:ckey(x.a.b),k2:x.b?ckey(x.b.b):null,s:x.a.b.s,e:x.a.b.e,cc:CMPC.del,del:1,lab:'삭제 · '+(x.a.b.l||'')});
+      else if(x.type==='date')gh(x.a.line,{k:ckey(x.a.b),k2:x.b?ckey(x.b.b):null,s:x.a.b.s,e:x.a.b.e,cc:CMPC.date,lab:'이전 위치'});
+      else if(x.type==='move')gh(x.a.line,{k:ckey(x.a.b),k2:x.b?ckey(x.b.b):null,s:x.a.b.s,e:x.a.b.e,cc:CMPC.move,lab:'이전 위치 → '+lname(x.b.line)+'라인'})}});
   S._cmpCache={k:ck,items,bMark,ghosts,lines,cnt};return S._cmpCache}
 function renderCmpBar(C){const bar=$('cmpbar');$('btnCmp').classList.toggle('primary',!!S.cmpOn);if(!C){bar.style.display='none';return}
   bar.style.display='flex';const vs=getVersions();
