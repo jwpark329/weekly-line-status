@@ -124,7 +124,7 @@
   .lg{cursor:pointer;user-select:none}.lg:hover{border-color:#94a3b8}.lg.on{border-color:#2563eb;background:#eff6ff;box-shadow:0 0 0 1px #2563eb inset}.lg em{font-style:normal;color:#64748b;font-size:10.5px}
   .lggrp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lggrp>.badge{margin-right:2px}
   .hlbar{display:flex;align-items:center;gap:8px;padding:5px 14px;background:#eff6ff;border-top:1px solid #bfdbfe;font-size:12.5px;color:#1e3a8a}.hlbar button{border:0;background:#dbeafe;color:#1e3a8a;border-radius:5px;padding:2px 8px;cursor:pointer;font-weight:700}
-  .blk.dimhl{opacity:.28}.blk.dimcmp{opacity:.3}
+  .blk.dimhl{opacity:.12;filter:grayscale(.7)}.blk.dimcmp{opacity:.14;filter:grayscale(.7)}.blk.dimhl.dimcmp{opacity:.08}
   .blk.cmpx{outline:3px solid var(--cc);outline-offset:-3px;z-index:2}
   .cmpb{position:absolute;right:3px;top:2px;background:var(--cc);color:#fff;font-size:10.5px;font-weight:800;border-radius:4px;padding:0 5px;line-height:16px;white-space:nowrap;z-index:3}
   .ghost{position:absolute;top:3px;bottom:3px;border:2px dashed var(--cc);border-radius:4px;pointer-events:none;z-index:4}
@@ -398,6 +398,7 @@
     </select>
     <button class="btn" id="btnIdle" title="기간 내내 미가동(검정)인 라인 숨기기">미가동 숨김</button>
     <button class="btn" id="btnCmp" title="최신 라인 스케줄을 지난 버전과 겹쳐서 비교">⇄ 지난 버전과 비교</button>
+    <button class="btn" id="btnClearAll" title="비교·스타일 강조·변경 라인만 보기·고정된 정보창을 모두 해제">✕ 모든 선택 해제</button>
     <select id="selSort">
       <option value="actual" data-i="sortAct">라인순 (Actual)</option>
       <option value="excel" data-i="sortXl">엑셀 행 순서</option>
@@ -1108,7 +1109,7 @@ function cmpData(){const vs=getVersions();if(vs.length<2)return{none:true,items:
   const ck=vs[S.vOld].id+'|'+vs[last].id+'|'+today+'|'+Object.keys(SH.reasons||{}).length;if(S._cmpCache&&S._cmpCache.k===ck)return S._cmpCache;
   const items=diffVersions(vs[S.vOld],vs[last],today).filter(x=>!(SH.reasons||{})['dx|'+diffKey(x)]);
   const bMark=new Map(),ghosts=new Map(),lines=new Set(),cnt={};
-  const gh=(line,g)=>{(ghosts.get(line)||ghosts.set(line,[]).get(line)).push(g)};
+  const gh=(line,g)=>{const arr=ghosts.get(line)||ghosts.set(line,[]).get(line);if(arr.some(x=>x.s===g.s&&x.e===g.e&&x.del===g.del))return;arr.push(g)};
   items.forEach(x=>{cnt[x.type]=(cnt[x.type]||0)+1;
     if(x.b){bMark.set(x.b.line+'|'+x.b.b.s+'|'+(x.b.b.r[0]||''),x);lines.add(x.b.line)}
     if(x.a){lines.add(x.a.line);
@@ -1129,6 +1130,7 @@ function renderCmpBar(C){const bar=$('cmpbar');$('btnCmp').classList.toggle('pri
   $('cmpOnly').onchange=e=>{S.cmpOnly=e.target.checked;render()};
 }
 $('btnCmp').onclick=()=>{S.cmpOn=!S.cmpOn;if(S.cmpOn){S.vOld=null;S._cmpCache=null}render()};
+$('btnClearAll').onclick=()=>{S.cmpOn=false;S.cmpOnly=false;S.hl&&S.hl.clear();S.focus=null;hideTip();render()};
 
 /* ============ tooltip ============ */
 const tip=$('tip');
