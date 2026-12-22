@@ -187,6 +187,12 @@
   .wkbox>summary::before{content:'▸';transition:transform .15s}.wkbox[open]>summary::before{transform:rotate(90deg)}.wkbox>summary::-webkit-details-marker{display:none}
   .wkbox table{width:100%;border-collapse:collapse;font-size:12.5px}.wkbox th,.wkbox td{padding:7px 10px;border-top:1px solid #edf1f5;text-align:left;vertical-align:top}.wkbox th{background:#f1f5f9;font-weight:700;color:#475569}
   .wkbox td.n{text-align:right;font-variant-numeric:tabular-nums}.wkbox .ln{display:inline-block;min-width:26px;text-align:center;background:#1d9bd7;color:#fff;border-radius:5px;font-weight:800;padding:1px 6px}
+  .wkbox .ck{width:34px;padding-right:0}.wkbox .ck label{display:block;cursor:pointer;padding:1px 2px}.wkbox .ck input{width:17px;height:17px;margin:0;cursor:pointer;accent-color:var(--brand)}.wkbox tr.pick td{background:#eff6ff}
+  .wktool{display:flex;align-items:center;gap:10px;min-height:42px;padding:6px 14px;border-top:1px solid #edf1f5;font-size:12.5px;font-weight:600}.wktool .mu{font-weight:400}.wktool .danger{background:#c0262d;border-color:#c0262d;color:#fff;font-weight:700}
+  .wkfoot{display:flex;gap:16px;padding:0 14px 10px}.wkfoot .lnk{background:none;border:0;color:#2563eb;cursor:pointer;font:inherit;font-size:12.5px;padding:0}
+  .wklist{border-top:1px solid #edf1f5;padding:10px 14px;font-size:12.5px}.wklist>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0}.wklist .btn{margin-left:auto}
+  .wkask{width:min(560px,100%)}.wkask #wkAskB{margin:0;border:0;border-radius:0;padding:6px 16px;overflow:auto;font-size:13.5px}.wkq{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid #edf1f5}.wkq>div>div{padding:1px 0}.wkq select{max-width:100%;height:28px}
+  .wkbtns{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:12px 16px 16px}
   .wkbox .st{display:inline-block;background:#eef2f7;border-radius:4px;padding:1px 6px;margin:1px 3px 1px 0}.wkbox .st.new{background:#ffedd5;color:#9a3412;font-weight:700}.wkbox .emp{padding:12px 14px;color:#64748b}
   .ditem{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:14px 14px 14px 12px;border-bottom:1px solid #e3e8ee;cursor:pointer;border-left:3px solid transparent}
   .ditem:hover{background:#f5f8fc}
@@ -561,7 +567,8 @@
   <figure><img loading="lazy" src="guide/diff_week.jpg" alt="실적 기준 주간 라인 변동"></figure>
   <ol class="gnum"><li><b>기간 선택</b> — 기본은 위쪽에서 고른 주의 <b>바로 전 주</b>입니다. 예: 12/21~12/26 주 계획을 발표할 때 → 12/14~12/19 변동이 나옵니다.</li>
     <li><b>주간 변동 라인 수</b> — 생산 실적에서 <b>새 스타일이 투입된 라인</b> 수. 같은 Mother style(예: 347N126) 안에서 컬러만 바뀐 건 교체로 보지 않습니다.</li>
-    <li><b>라인별 상세</b> — 클릭하면 접었다 펼 수 있습니다. 변동일·이전 스타일·신규 스타일·생산량</li></ol>
+    <li><b>라인별 상세</b> — 클릭하면 접었다 펼 수 있습니다. 변동일·이전 스타일·신규 스타일·생산량</li>
+    <li><b>삭제 / 동일스타일</b> — 번호는 달라도 실물이 같으면 앞의 체크박스로 고르고 <b>선택 삭제</b>를 누릅니다. <b>동일스타일로 묶고 삭제</b>하면 이전·신규 스타일을 한 쌍으로 기억해 <b>전 공장</b>에서 교체로 잡지 않습니다. <b>묶지 않고 삭제</b>하면 이번 건만 빠집니다. 표 아래에서 복원·해제할 수 있습니다.</li></ol>
   <div class="gnote">스케줄 버전끼리 무엇이 바뀌었는지(신규·일정 이동·교체·삭제)는 <a href="#g-schedule">⑤ 라인 스케줄</a>의 <b>⇄ 지난 버전과 비교</b>에서 라인 그림으로 봅니다.</div>
 </section>
 
@@ -595,6 +602,10 @@
   </div>
 </div></div>
 
+<div class="ovl" id="wkOvl"><div class="modal wkask" role="dialog" aria-modal="true" aria-labelledby="wkAskT">
+  <header><h3 id="wkAskT"></h3></header><div id="wkAskB" class="wkbox"></div>
+  <div class="wkbtns"><button class="btn" id="wkCancel">취소</button><button class="btn" id="wkNo">묶지 않고 삭제</button><button class="btn primary" id="wkYes">동일스타일로 묶고 삭제</button></div>
+</div></div>
 <div class="ovl" id="ovl"><div class="modal" role="dialog" aria-modal="true">
   <header><h3 data-i="setTitle">설정 · 스타일별 사진</h3><button class="btn" id="btnClose">✕</button></header>
   <div class="stabs sg"><button class="on" data-st="photo" data-i="sgTabPhoto">스타일별 사진</button><button data-st="group" data-i="sgTab">바이어별 스타일 그룹</button><button data-st="order" data-i="loTab">라인 순서</button></div>
@@ -1232,7 +1243,7 @@ function cmpBadge(x){if(x.type==='add')return'신규';if(x.type==='swap')return'
   if(x.type==='date'){const d=Math.abs(x.ds)>=3?x.ds:x.de;return (d>0?'+':'')+d+'일'}return'수량·납기 변경'}
 function cmpData(){const vs=getVersions();if(vs.length<2)return{none:true,items:[],bMark:new Map(),ghosts:new Map(),lines:new Set(),cnt:{}};
   const last=vs.length-1;if(S.vOld==null||S.vOld>=last)S.vOld=cmpDefault();const today=ymd(new Date());
-  const ck=vs[S.vOld].id+'|'+vs[last].id+'|'+today+'|'+Object.keys(SH.reasons||{}).length+'|'+((SH.reasons||{})['sg|groups']||'');if(S._cmpCache&&S._cmpCache.k===ck)return S._cmpCache;
+  const ck=vs[S.vOld].id+'|'+vs[last].id+'|'+today+'|'+Object.keys(SH.reasons||{}).length+'|'+((SH.reasons||{})['sg|groups']||'')+'|'+Object.keys(SAME).sort().join();if(S._cmpCache&&S._cmpCache.k===ck)return S._cmpCache;
   const items=diffVersions(vs[S.vOld],vs[last],today).filter(x=>!(SH.reasons||{})['dx|'+diffKey(x)]);
   const bMark=new Map(),ghosts=new Map(),lines=new Set(),cnt={};
   const ckey=cb=>{try{return dispKey({style:cb.st,color:cb.c,buyer:cb.b,label:cb.l,suffix:cb.x,kind:cb.k,rows:cb.r||[]})}catch(e){return null}};
@@ -1524,7 +1535,7 @@ const DB={
   async saveShipment(brand,rows,meta){busy(1);const r=await this.insert('shipment',brand,{file_name:meta.name,file_date:meta.date,row_count:rows.length,payload:{rows,meta}});busy(0);return !!r},
   async saveLineOutput(month,obj){busy(1);const r=await this.insert('line_output',month,{file_name:obj.file.name,row_count:obj.file.n,payload:obj});busy(0);return !!r},
   async deleteKind(kind,key){const{error}=await sb.from('wls_uploads').delete().eq('factory',FAC.code).eq('kind',kind).eq('key',key);return error?this.fail('삭제',error):true},
-  async saveReason(k,v){const{error}=v?await sb.from('wls_delay_reasons').upsert({factory:FAC.code,key:k,reason:v,updated_email:this.email(),updated_at:new Date().toISOString()}):await sb.from('wls_delay_reasons').delete().eq('factory',FAC.code).eq('key',k);
+  async saveReason(k,v,fac=FAC.code){const{error}=v?await sb.from('wls_delay_reasons').upsert({factory:fac,key:k,reason:v,updated_email:this.email(),updated_at:new Date().toISOString()}):await sb.from('wls_delay_reasons').delete().eq('factory',fac).eq('key',k);
     return error?this.fail('지연 사유',error):true},
   async savePhoto(style,url){const{error}=await sb.from('wls_style_photos').upsert({style,image:url,updated_email:this.email(),updated_at:new Date().toISOString()});return error?this.fail('사진',error):true},
   async delPhoto(style){const{error}=await sb.from('wls_style_photos').delete().eq('style',style);return error?this.fail('사진 삭제',error):true},
@@ -1552,6 +1563,8 @@ const DB={
       lcs.forEach(r=>{Object.assign(LC.data.days,r.payload.days||{});Object.values(r.payload.styles||{}).forEach(st=>{st._m=r.key;LC.data.styles[st.st]=st});LC.data.files[r.key]={...(r.payload.file||{}),by:r.created_email}});LC.date=null;
       // reasons + photos
       const{data:rs,error:e4}=await sb.from('wls_delay_reasons').select('key,reason').eq('factory',FAC.code);if(e4)throw e4;SH.reasons={};(rs||[]).forEach(r=>SH.reasons[r.key]=r.reason);
+      // 동일스타일 쌍 (전 공장 공통)
+      const{data:sm,error:e6}=await sb.from('wls_delay_reasons').select('key,reason').eq('factory',SAME_FAC).like('key','same|%');if(e6)throw e6;SAME={};(sm||[]).forEach(r=>{try{const v=JSON.parse(r.reason);if(v&&v.a&&v.b)SAME[r.key]=v}catch(e){}});
       const{data:ph,error:e5}=await sb.from('wls_style_photos').select('style,image');if(e5)throw e5;S.thumbs={};(ph||[]).forEach(r=>S.thumbs[r.style]=r.image);
     }catch(e){this.fail('불러오기',e)}
     busy(0);
@@ -1660,10 +1673,17 @@ const TR_EXACT={ // 문자열 전체가 이 값일 때만
  '합계':['Total','Tổng'],'공장':['Factory','Xưởng'],'브랜드':['Brand','Thương hiệu'],'시즌':['Season','Mùa'],'납기':['Due','Hạn giao'],'운송':['Ship via','Vận chuyển'],
  '목적지':['Destination','Nơi đến'],'메모':['Memo','Ghi chú'],'비고':['Remark','Ghi chú'],'내용':['Content','Nội dung'],'스타일':['Style','Mã hàng'],'파일':['File','File'],
  '금액':['Amount','Số tiền'],'총량':['Total qty','Tổng SL'],'생산량':['Output','Sản lượng'],'달성률':['Achv.','Tỷ lệ đạt'],'진행률':['Progress','Tiến độ'],'변동일':['Changed','Ngày đổi'],
- '삭제':['Delete','Xóa'],'취소':['Cancel','Hủy'],'초기화':['Reset','Đặt lại'],'최신':['Latest','Mới nhất'],'오늘':['Today','Hôm nay'],'미배정':['Unassigned','Chưa phân'],
+ '복원':['Restore','Khôi phục'],'해제':['Unlink','Bỏ ghép'],'삭제':['Delete','Xóa'],'취소':['Cancel','Hủy'],'초기화':['Reset','Đặt lại'],'최신':['Latest','Mới nhất'],'오늘':['Today','Hôm nay'],'미배정':['Unassigned','Chưa phân'],
  '이번 주':['This week','Tuần này'],'다음 주':['Next week','Tuần sau'],'지난 주':['Last week','Tuần trước'],'이전 주':['Prev week','Tuần trước'],'라인 수':['Lines','Số chuyền'],
 };
 const TR_RX=[ // 숫자가 들어간 표현
+ [/선택 (\d+)개 삭제/g,'Delete $1 selected','Xóa $1 mục đã chọn'],[/^선택 (\d+)개$/g,'$1 selected','Đã chọn $1'],
+ [/삭제한 항목 (\d+)개 보기/g,'Show $1 deleted','Xem $1 mục đã xóa'],
+ [/선택한 (\d+)건을 (?:동일스타일로 묶고 삭제|Link as same style & delete|Ghép cùng mã và xóa)할까요\?/g,'Link the $1 selected as same style and delete?','Ghép $1 mục đã chọn thành cùng mã và xóa?'],
+ [/선택한 (\d+)건을 삭제할까요\?/g,'Delete the $1 selected?','Xóa $1 mục đã chọn?'],
+ [/동일스타일 목록 (\d+)건 보기/g,'Show $1 same-style pairs','Xem $1 cặp cùng mã'],
+ [/(\d+)건 삭제 · 동일스타일로 기억했습니다 \(전 공장 공통\)/g,'$1 deleted · remembered as same style (all factories)','Đã xóa $1 · đã nhớ là cùng mã (tất cả xưởng)'],
+ [/(\d+)건을 삭제했습니다/g,'$1 deleted','Đã xóa $1'],
  [/그날 라인 생산의 (\d+)% 이상\(최소 (\d+)pcs\)이고 직전 (\d+)일 실적에 없던 스타일을 신규 투입으로 봅니다\. 컬러·차수만 다른 같은 스타일은 교체로 보지 않습니다\./g,'A style counts as newly started when it is ≥$1% of the line\'s output that day (min $2 pcs) and absent from the previous $3 days. Same style with only a different color or lot is not a changeover.','Mã hàng được tính là mới vào chuyền khi chiếm ≥$1% sản lượng chuyền trong ngày (tối thiểu $2 pcs) và không có trong $3 ngày trước. Cùng mã chỉ khác màu/lô không tính là đổi mã.'],
  [/1A·1B·1C처럼 알파벳으로 나뉜 라인은 1개 라인으로 보고, 세부 라인\((\d+)개\)은 그 안에서 나눠 계산합니다\(예:/g,'Lines split by letter like 1A·1B·1C count as 1 line; the $1 sub-lines are shared within it (e.g.','Chuyền chia theo chữ như 1A·1B·1C tính là 1 chuyền; $1 chuyền con được chia trong đó (vd:'],
  [/\((\d+)개 라인\)/g,'($1 lines)','($1 chuyền)'],[/스타일 (\d+)건/g,'styles $1','mã $1'],
@@ -1756,6 +1776,14 @@ const TR_SUB=[ // 긴 문구부터 부분 치환
   ['텍스트 없는 예상 블록','incl. text-less forecast blocks','gồm khối dự kiến không chữ'],['포함','',''],
  ['스케줄 버전 비교(신규·일정 이동·교체·삭제)는','Schedule version compare (new · moved · swapped · deleted) is in','So sánh phiên bản lịch (mới · dời · đổi · xóa) ở'],
  ['에서 라인 그림으로 확인합니다.',', shown on the line chart.',', xem trên sơ đồ chuyền.'],
+ ['실물이 같은 스타일이면 앞의 체크박스로 골라 삭제하세요 (모든 사용자 공유)','If the garments are actually the same style, tick them and delete (shared with all users)','Nếu thực tế là cùng một mã, hãy tick chọn rồi xóa (dùng chung cho mọi người)'],
+ ['묶으면 앞으로 전 공장에서 라인교체로 잡지 않습니다. 묶지 않으면 이번 건만 삭제합니다.','If linked, all factories stop counting it as a changeover. If not, only this item is deleted.','Nếu ghép, tất cả xưởng sẽ không tính là đổi mã nữa. Nếu không, chỉ xóa mục này.'],
+ ['이전 스타일이 없어 묶지 않고 삭제합니다','No previous style, so it is deleted without linking','Không có mã trước nên chỉ xóa, không ghép'],
+ ['동일스타일을 해제할까요? 전 공장에서 다시 라인교체로 잡힙니다.','Unlink these styles? All factories will count it as a changeover again.','Bỏ ghép hai mã này? Tất cả xưởng sẽ tính lại là đổi mã.'],
+ ['동일스타일 목록 (전 공장 공통)','Same-style list (all factories)','Danh sách cùng mã (tất cả xưởng)'],['동일스타일 목록 숨기기','Hide same-style list','Ẩn danh sách cùng mã'],
+ ['동일스타일로 묶고 삭제','Link as same style & delete','Ghép cùng mã và xóa'],['묶지 않고 삭제','Delete without linking','Xóa, không ghép'],
+ ['같은 스타일을 먼저 골라 주세요','Choose the matching style first','Hãy chọn mã giống trước'],['같은 스타일을 고르세요','Choose the matching style','Chọn mã giống'],['묶지 않음','Do not link','Không ghép'],
+ ['동일스타일을 해제했습니다','Styles unlinked','Đã bỏ ghép'],['삭제한 항목 숨기기','Hide deleted','Ẩn mục đã xóa'],['삭제한 항목','Deleted items','Mục đã xóa'],['항목을 복원했습니다','Item restored','Đã khôi phục'],
  ['신규 투입 스타일','New styles started','Mã hàng mới vào'],['실적 기준 라인 교체','Changeovers from actuals','Đổi mã theo thực tế'],
  ['주간 변동 라인','changeover lines','chuyền đổi mã'],
  ['현재 운용은','Current is','Hiện tại theo'],['월별은','monthly is','theo tháng là'],['기준 라인: 운영','Base lines: running','Chuyền chuẩn: vận hành'],
@@ -1895,12 +1923,13 @@ function diffVersions(A,B,from){
   out.forEach(x=>{if(x.type!=='add')return;const q=dl.get(sig(x));if(q&&q.length){q.shift()._same=true;x._same=true}});
   for(let i=out.length-1;i>=0;i--)if(out[i]._same)out.splice(i,1);
   // 같은 스타일 묶음(UNIQLO Mother style · AVIREX ITEM)은 교체로 보지 않음 / 다른 라인으로 옮긴 건 '라인 이동' / 3일 미만 이동은 제외
-  const grp=b=>{const t=String(b.l||'').toUpperCase().split(/\s+/).find(x=>/\d/.test(x)&&x.length>=4);return wkGroup(t||b.st||b.l||'')};
+  const grp=b=>{const t=String(b.l||'').toUpperCase().split(/\s+/).find(x=>/\d/.test(x)&&x.length>=4);return t||b.st||b.l||''};
+  const same=(a,b)=>wkGroup(a)===wkGroup(b)||samePair(wkTok(a),wkTok(b));
   const ov=(a,b,pad)=>a.s<=wkAdd(b.e,pad)&&a.e>=wkAdd(b.s,-pad);
-  for(let i=out.length-1;i>=0;i--){const x=out[i];if(x.type==='swap'&&grp(x.a.b)===grp(x.b.b)){x.type=(Math.abs(x.ds)>=3||Math.abs(x.de)>=3)?'date':'_rm'}}
+  for(let i=out.length-1;i>=0;i--){const x=out[i];if(x.type==='swap'&&same(grp(x.a.b),grp(x.b.b))){x.type=(Math.abs(x.ds)>=3||Math.abs(x.de)>=3)?'date':'_rm'}}
   {const dels=out.filter(x=>x.type==='del'),adds=out.filter(x=>x.type==='add');const used=new Set();
     dels.forEach(d=>{const g=grp(d.a.b);let best=null;
-      adds.forEach(a=>{if(used.has(a)||grp(a.b.b)!==g)return;if(a.b.line===d.a.line?ov(a.b.b,d.a.b,3):Math.abs(days(d.a.b.s,a.b.b.s))<=14){if(!best||(best.b.line!==d.a.line&&a.b.line===d.a.line))best=a}});
+      adds.forEach(a=>{if(used.has(a)||!same(grp(a.b.b),g))return;if(a.b.line===d.a.line?ov(a.b.b,d.a.b,3):Math.abs(days(d.a.b.s,a.b.b.s))<=14){if(!best||(best.b.line!==d.a.line&&a.b.line===d.a.line))best=a}});
       if(!best)return;used.add(best);best.type='_rm';d.b=best.b;d.ds=days(d.a.b.s,best.b.b.s);d.de=days(d.a.b.e,best.b.b.e);d.tx=[];
       d.type=d.a.line!==best.b.line?'move':(Math.abs(d.ds)>=3||Math.abs(d.de)>=3)?'date':'_rm'})}
   out.forEach(x=>{if(x.type==='date'&&Math.abs(x.ds)<3&&Math.abs(x.de)<3)x.type=x.tx&&x.tx.length?'text':'_rm'});
@@ -1973,28 +2002,38 @@ const AVX_ITEM={'7835934005':'V-NECK','7835934006':'C-NECK','7835934007':'HENLEY
   '7835934014':'C-NECK','7835934015':'HENLEY NECK','7837934004':'V-NECK','7837934005':'C-NECK','7837934006':'HENLEY NECK','7837937001':'TANK TOP','7837930002':'V-NECK','7837930003':'C-NECK',
   '7837930004':'HENLEY NECK','7836930007':'V-NECK','7836930008':'C-NECK','7836930009':'HENLEY NECK','7834930018':'V-NECK','7834930019':'C-NECK'};
 function wkGroup(st){const b=wkBase(st);return AVX_ITEM[b]?'AVIREX '+AVX_ITEM[b]:b}
+// 동일스타일 쌍: 스타일번호는 달라도 실물이 같은 스타일 (전 공장 공통, 쌍으로만 적용하고 다른 스타일로 번지지 않음)
+const SAME_FAC='ALL';let SAME={};
+const sameKey=(a,b)=>'same|'+[a,b].sort().join('=');
+const wkTok=st=>new Set([wkBase(st),wkGroup(st)]);
+function samePair(A,B){return Object.values(SAME).some(p=>(A.has(p.a)&&B.has(p.b))||(A.has(p.b)&&B.has(p.a)))}
+const wkDelKey=(ln,d,b)=>'wk|'+ln+'|'+d+'|'+b;
 function wkMon(d){const x=new Date(d+'T00:00:00');const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return ymd(x)}
 function wkAdd(d,n){const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return ymd(x)}
 function wkData(){const days=Object.keys(LC.data.days||{}).sort();const L={};
-  days.forEach(d=>{(LC.data.days[d].lines||[]).forEach(l=>{if(!(l.out>0))return;const m={};(l.styles||[]).forEach(s=>{const b=wkGroup(s.st);if(b)m[b]=(m[b]||0)+(s.out||0)});
+  days.forEach(d=>{(LC.data.days[d].lines||[]).forEach(l=>{if(!(l.out>0))return;const m={},bq={};(l.styles||[]).forEach(s=>{const b=wkGroup(s.st);if(!b)return;m[b]=(m[b]||0)+(s.out||0);const o=bq[b]=bq[b]||{},k=wkBase(s.st);o[k]=(o[k]||0)+(s.out||0)});
     const tot=Object.values(m).reduce((a,x)=>a+x,0)||l.out;const sig=Object.keys(m).filter(b=>m[b]>=Math.max(20,tot*0.1));
-    (L[l.ln]=L[l.ln]||{})[d]={m,sig,full:(l.styles||[]).map(s=>s.st)}})});return{days,L}}
-function wkChanges(mon,end){const{days,L}=wkData();const sat=end||wkAdd(mon,5);const out=[];let active=0;
+    (L[l.ln]=L[l.ln]||{})[d]={m,bq,min:Math.max(20,tot*0.1),sig,full:(l.styles||[]).map(s=>s.st)}})});return{days,L}}
+// gone=true: '묶지 않고 삭제'한 항목만
+function wkChanges(mon,end,gone){const{days,L}=wkData();const sat=end||wkAdd(mon,5);const out=[];let active=0;
   Object.keys(L).sort((a,b)=>(parseFloat(a)||0)-(parseFloat(b)||0)||String(a).localeCompare(b)).forEach(ln=>{const D=L[ln];const ds=Object.keys(D).sort();
     const wk=ds.filter(d=>d>=mon&&d<=sat);if(!wk.length)return;active++;const ch=[];
-    wk.forEach(d=>{const prev=ds.filter(x=>x<d).slice(-6);if(!prev.length)return;const seen=new Set();prev.forEach(x=>Object.keys(D[x].m).forEach(b=>seen.add(b)));
-      const nw=D[d].sig.filter(b=>!seen.has(b)&&!ch.some(c=>c.to.includes(b)));if(!nw.length)return;
+    wk.forEach(d=>{const prev=ds.filter(x=>x<d).slice(-6);if(!prev.length)return;const seen=new Set();prev.forEach(x=>Object.keys(D[x].m).forEach(b=>{seen.add(b);Object.keys(D[x].bq[b]).forEach(k=>seen.add(k))}));
+      const isNew=b=>!prev.some(x=>D[x].m[b]!=null)&&!ch.some(c=>c.to.includes(b));
+      // 동일스타일로 묶인 번호를 뺀 나머지가 기준 수량 미만이면 교체로 보지 않음
+      const rest=b=>Object.entries(D[d].bq[b]).filter(([k])=>!samePair(new Set([k,b]),seen));
+      const nw=D[d].sig.filter(b=>isNew(b)&&rest(b).reduce((a,[,q])=>a+q,0)>=Math.min(D[d].min,D[d].m[b])&&!!(SH.reasons||{})[wkDelKey(ln,d,b)]===!!gone);if(!nw.length)return;
       const last=D[prev[prev.length-1]];const qty=b=>wk.filter(x=>x>=d).reduce((a,x)=>a+(D[x].m[b]||0),0);
-      const full=b=>(D[d].full.find(s=>wkGroup(s)===b)||b);
-      ch.push({d,from:last.sig.slice(),to:nw,toFull:nw.map(full),qty:nw.map(qty)})});
+      const full=b=>{const ks=rest(b).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);return D[d].full.find(s=>wkBase(s)===ks[0])||b};
+      ch.push({d,from:last.sig.slice(),to:nw,toFull:nw.map(full),toB:nw.map(b=>rest(b).map(x=>x[0])),dk:nw.map(b=>wkDelKey(ln,d,b)),qty:nw.map(qty)})});
     if(ch.length)out.push({ln,ch})});
   // 1A·1B·1C처럼 나뉜 라인은 1개 라인(1)으로 묶음
   const gk=ln=>{const m=String(ln).match(/^(\d+)\s*[A-Z]$/i);return m?m[1]:String(ln)};
   const act=new Set(Object.keys(L).filter(ln=>Object.keys(L[ln]).some(d=>d>=mon&&d<=sat)).map(gk));
   const G=new Map();out.forEach(x=>{const g=gk(x.ln);const o=G.get(g)||{ln:g,subs:[],ch:[]};if(!o.subs.includes(x.ln))o.subs.push(x.ln);
     x.ch.forEach(c=>{const k=c.d+'|'+c.to.join(',');const e=o.ch.find(y=>y.k===k);
-      if(e){e.qty=e.qty.map((q,i)=>q+(c.qty[i]||0));c.from.forEach(f=>{if(!e.from.includes(f))e.from.push(f)});if(!e.subs.includes(x.ln))e.subs.push(x.ln)}
-      else o.ch.push({...c,k,qty:c.qty.slice(),from:c.from.slice(),subs:[x.ln]})});G.set(g,o)});
+      if(e){e.qty=e.qty.map((q,i)=>q+(c.qty[i]||0));e.dk=e.dk.concat(c.dk);e.toB=e.toB.map((a,i)=>[...new Set(a.concat(c.toB[i]||[]))]);c.from.forEach(f=>{if(!e.from.includes(f))e.from.push(f)});if(!e.subs.includes(x.ln))e.subs.push(x.ln)}
+      else o.ch.push({...c,k,id:g+'|'+k,qty:c.qty.slice(),from:c.from.slice(),subs:[x.ln]})});G.set(g,o)});
   const lines=[...G.values()];lines.forEach(o=>o.ch.sort((a,b)=>a.d<b.d?-1:1));
   return{mon,sat,active:act.size,lines,n:lines.reduce((a,x)=>a+x.ch.reduce((b,c)=>b+c.to.length,0),0)}}
 function renderWkChg(){const el=$('wkchg');if(!el)return;const days=Object.keys(LC.data.days||{}).sort();
@@ -2003,19 +2042,59 @@ function renderWkChg(){const el=$('wkchg');if(!el)return;const days=Object.keys(
   const n2=d=>days.filter(x=>x>=d&&x<=wkAdd(d,5)).length;
   // 선택한 주의 계획을 발표할 때 보는 건 바로 전 주(완료된 주)의 변동
   const prevMon=wkAdd(gwMon(),-7);if(!S.wkMon||S.wkMon==='last')S.wkMon=prevMon;if(!mons.includes(S.wkMon)){mons.push(S.wkMon);mons.sort().reverse()}
-  const R=wkChanges(S.wkMon);const f=d=>(+d.slice(5,7))+'/'+(+d.slice(8));
+  const R=wkChanges(S.wkMon),GN=wkChanges(S.wkMon,null,true);const all=R.lines.flatMap(x=>x.ch.map(c=>({...c,ln:x.ln}))),gn=GN.lines.flatMap(x=>x.ch.map(c=>({...c,ln:x.ln})));
+  S.wkPick=S.wkPick||new Set();[...S.wkPick].forEach(k=>{if(!all.some(c=>c.id===k))S.wkPick.delete(k)});const pn=S.wkPick.size,pairs=Object.entries(SAME).sort((a,b)=>String(b[1].at||'').localeCompare(String(a[1].at||'')));
+  const f=d=>(+d.slice(5,7))+'/'+(+d.slice(8));
   const dd=d=>f(d)+'('+'일월화수목금토'[new Date(d+'T00:00:00').getDay()]+')';
   let open=true;try{open=localStorage.getItem('wls_wkopen')!=='0'}catch(e){}
-  const rows=R.lines.flatMap(x=>x.ch.map((c,i)=>`<tr><td>${i?'':`<span class="ln">${esc(x.ln)}</span>`}${x.subs.length>1||x.subs[0]!==x.ln?`<div class="mu" style="font-size:10.5px;margin-top:2px">${c.subs.map(esc).join('·')}</div>`:''}</td><td>${dd(c.d)}</td><td>${c.from.length?c.from.map(b=>`<span class="st">${esc(b)}</span>`).join(''):'<span class="mu">-</span>'}</td>
+  const rows=R.lines.flatMap(x=>x.ch.map((c,i)=>`<tr class="${S.wkPick.has(c.id)?'pick':''}"><td class="ck"><label><input type="checkbox" data-wk="${esc(c.id)}" aria-label="${esc(x.ln)}" ${S.wkPick.has(c.id)?'checked':''}></label></td><td>${i?'':`<span class="ln">${esc(x.ln)}</span>`}${x.subs.length>1||x.subs[0]!==x.ln?`<div class="mu" style="font-size:10.5px;margin-top:2px">${c.subs.map(esc).join('·')}</div>`:''}</td><td>${dd(c.d)}</td><td>${c.from.length?c.from.map(b=>`<span class="st">${esc(b)}</span>`).join(''):'<span class="mu">-</span>'}</td>
     <td>${c.toFull.map(b=>`<span class="st new">${esc(b)}</span>`).join('')}</td><td class="n">${c.qty.map(q=>fmtN(q)).join(' / ')}</td></tr>`)).join('');
   el.innerHTML=`<div class="wkc"><div class="wkh"><h3>실적 기준 라인 교체</h3><span class="mu">${f(gwMon())}~${f(gwSat())} 주 계획 발표용 · 직전 주(${f(prevMon)}~${f(wkAdd(prevMon,5))}) 실적에서 새 스타일이 투입된 라인</span>
     <select id="wkSel">${mons.map(m=>`<option value="${m}" ${m===S.wkMon?'selected':''}>${f(m)}~${f(wkAdd(m,5))} 주간${m===cur?' (이번 주)':m===wkAdd(cur,-7)?' (지난 주)':''}</option>`).join('')}</select></div>
     <div class="wkbig">${f(R.mon)}~${f(R.sat)} 주간 변동 라인 <b>${R.lines.length}</b>개 <span class="mu">/ 가동 ${R.active}개 라인 · 신규 투입 스타일 ${R.n}건</span></div>
     <details class="wkbox" id="wkBox" ${open?'open':''}><summary>라인별 상세 (${R.lines.length}개 라인)</summary>
-    ${rows?`<table><thead><tr><th>라인</th><th>변동일</th><th>이전 스타일</th><th>신규 투입 스타일</th><th style="text-align:right">주간 생산(신규)</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="emp">이 주에는 새 스타일이 투입된 라인이 없습니다.</div>'}
-    <div class="mu" style="padding:8px 14px;font-size:11.5px">그날 라인 생산의 10% 이상(최소 20pcs)이고 직전 6일 실적에 없던 스타일을 신규 투입으로 봅니다. 컬러·차수만 다른 같은 스타일은 교체로 보지 않습니다${FAC.code==='F6'||FAC.code==='F7'?' (UNIQLO는 Mother style, AVIREX는 ITEM이 같으면 같은 스타일)':''}.</div></details></div>`;
-  $('wkSel').onchange=e=>{S.wkMon=e.target.value;renderWkChg()};
+    ${rows?`<div class="wktool">${pn?`<span>선택 ${pn}개</span><button class="btn sm danger" id="wkDel">선택 ${pn}개 삭제</button>`:'<span class="mu">실물이 같은 스타일이면 앞의 체크박스로 골라 삭제하세요 (모든 사용자 공유)</span>'}</div><table><thead><tr><th class="ck"><label><input type="checkbox" id="wkAll" title="전체 선택" ${pn&&pn===all.length?'checked':''}></label></th><th>라인</th><th>변동일</th><th>이전 스타일</th><th>신규 투입 스타일</th><th style="text-align:right">주간 생산(신규)</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="emp">이 주에는 새 스타일이 투입된 라인이 없습니다.</div>'}
+    <div class="mu" style="padding:8px 14px;font-size:11.5px">그날 라인 생산의 10% 이상(최소 20pcs)이고 직전 6일 실적에 없던 스타일을 신규 투입으로 봅니다. 컬러·차수만 다른 같은 스타일은 교체로 보지 않습니다${FAC.code==='F6'||FAC.code==='F7'?' (UNIQLO는 Mother style, AVIREX는 ITEM이 같으면 같은 스타일)':''}.</div>
+    ${gn.length||pairs.length?`<div class="wkfoot">${gn.length?`<button class="lnk" id="wkGone">${S.wkShowGone?'삭제한 항목 숨기기':`삭제한 항목 ${gn.length}개 보기`}</button>`:''}${pairs.length?`<button class="lnk" id="wkSame">${S.wkShowSame?'동일스타일 목록 숨기기':`동일스타일 목록 ${pairs.length}건 보기`}</button>`:''}</div>`:''}
+    ${gn.length&&S.wkShowGone?`<div class="wklist"><b>삭제한 항목</b>${gn.map((c,i)=>`<div><span class="ln">${esc(c.ln)}</span> ${dd(c.d)} ${c.from.map(b=>`<span class="st">${esc(b)}</span>`).join('')} → ${c.toFull.map(b=>`<span class="st new">${esc(b)}</span>`).join('')}<span class="mu">${esc(wkWho(c.dk.map(k=>SH.reasons[k])[0]))}</span><button class="btn sm" data-wkres="${i}">복원</button></div>`).join('')}</div>`:''}
+    ${pairs.length&&S.wkShowSame?`<div class="wklist"><b>동일스타일 목록 (전 공장 공통)</b>${pairs.map(([k,p])=>`<div><span class="st">${esc(p.a)}</span> = <span class="st">${esc(p.b)}</span><span class="mu">${esc(wkWho(p))}</span><button class="btn sm" data-wkun="${esc(k)}">해제</button></div>`).join('')}</div>`:''}
+    </details></div>`;
+  el.onchange=e=>{const c=e.target;if(c.id==='wkAll'){S.wkPick=new Set(c.checked?all.map(x=>x.id):[]);renderWkChg()}else if(c.dataset.wk){if(c.checked)S.wkPick.add(c.dataset.wk);else S.wkPick.delete(c.dataset.wk);renderWkChg()}};
+  el.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.id==='wkDel')return wkAsk(all.filter(c=>S.wkPick.has(c.id)),dd);
+    if(b.id==='wkGone'){S.wkShowGone=!S.wkShowGone;return renderWkChg()}
+    if(b.id==='wkSame'){S.wkShowSame=!S.wkShowSame;return renderWkChg()}
+    if(b.dataset.wkres!=null){const c=gn[+b.dataset.wkres];busy(1);let ok=true;for(const k of c.dk){if(await DB.saveReason(k,''))delete SH.reasons[k];else ok=false}busy(0);renderDiff();if(ok)toast('항목을 복원했습니다');return}
+    if(b.dataset.wkun){const k=b.dataset.wkun,p=SAME[k];if(!p||!confirm(`${p.a} = ${p.b}\n${trStr('동일스타일을 해제할까요? 전 공장에서 다시 라인교체로 잡힙니다.')}`))return;
+      busy(1);const ok=await DB.saveReason(k,'',SAME_FAC);busy(0);if(ok){delete SAME[k];renderDiff();toast('동일스타일을 해제했습니다')}}};
+  $('wkSel').onchange=e=>{e.stopPropagation();S.wkMon=e.target.value;S.wkPick=new Set();renderWkChg()};
   $('wkBox').addEventListener('toggle',e=>{try{localStorage.setItem('wls_wkopen',e.target.open?'1':'0')}catch(_){}});
+}
+function wkWho(v){try{if(typeof v==='string')v=JSON.parse(v);return [v.by,v.at?fmtAt(v.at):''].filter(Boolean).join(' · ')}catch(e){return''}}
+/* 라인교체 삭제: 동일스타일로 묶을지 물어봄 */
+function wkAsk(sel,dd){if(!sel.length)return;const box=$('wkOvl');
+  // 이전 스타일 하나 = 신규 번호 하나면 자동, 여러 개면 고르게 함
+  const rows=sel.map(c=>({c,its:c.to.flatMap((b,i)=>c.toB[i].map(k=>({k,multi:c.from.length>1||c.to.length>1})))}));
+  const canPair=rows.some(r=>r.c.from.length);
+  $('wkAskT').textContent=canPair?`선택한 ${sel.length}건을 동일스타일로 묶고 삭제할까요?`:`선택한 ${sel.length}건을 삭제할까요?`;
+  $('wkAskB').innerHTML=rows.map((r,i)=>`<div class="wkq"><span><span class="ln">${esc(r.c.ln)}</span> ${dd(r.c.d)}</span><div>${r.its.map((t,j)=>!r.c.from.length?`<div><span class="st new">${esc(t.k)}</span> <span class="mu">이전 스타일이 없어 묶지 않고 삭제합니다</span></div>`:
+    `<div>${t.multi?`<select data-q="${i}|${j}"><option value="">같은 스타일을 고르세요</option>${r.c.from.map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join('')}<option value="-">묶지 않음</option></select>`:`<span class="st">${esc(r.c.from[0])}</span>`} = <span class="st new">${esc(t.k)}</span></div>`).join('')}</div></div>`).join('')+
+    (canPair?'<p class="mu">묶으면 앞으로 전 공장에서 라인교체로 잡지 않습니다. 묶지 않으면 이번 건만 삭제합니다.</p>':'');
+  $('wkYes').style.display=canPair?'':'none';
+  const close=()=>{box.classList.remove('on');document.removeEventListener('keydown',onKey)};
+  const onKey=e=>{if(e.key==='Escape')close()};
+  const run=async pair=>{const ps=[];
+    if(pair)for(let i=0;i<rows.length;i++){const r=rows[i];if(!r.c.from.length)continue;for(let j=0;j<r.its.length;j++){const t=r.its[j];let a=r.c.from[0];
+      if(t.multi){const q=$('wkAskB').querySelector(`select[data-q="${i}|${j}"]`);a=q.value;if(!a){toast('같은 스타일을 먼저 골라 주세요');q.focus();return}if(a==='-')continue}
+      if(a!==t.k)ps.push([a,t.k])}}
+    close();busy(1);const meta={by:DB.email(),at:new Date().toISOString()};let ok=true,np=0;
+    for(const[a,b]of ps){const k=sameKey(a,b);if(SAME[k])continue;const v={a,b,...meta};if(await DB.saveReason(k,JSON.stringify(v),SAME_FAC)){SAME[k]=v;np++}else ok=false}
+    // 묶어도 남는 항목(묶지 않음 선택, 세부 라인의 이전 스타일이 다른 경우)은 이번 건만 삭제. 저장에 실패했으면 그대로 둠
+    if(ok){const left=new Set(wkChanges(S.wkMon).lines.flatMap(x=>x.ch.flatMap(c=>c.dk)));
+      for(const k of new Set(sel.flatMap(c=>c.dk))){if(!left.has(k))continue;const v=JSON.stringify(meta);if(await DB.saveReason(k,v))SH.reasons[k]=v;else ok=false}}
+    busy(0);if(ok)S.wkPick=new Set();renderDiff();if(ok)toast(np?`${sel.length}건 삭제 · 동일스타일로 기억했습니다 (전 공장 공통)`:`${sel.length}건을 삭제했습니다`)};
+  $('wkYes').onclick=()=>run(true);$('wkNo').onclick=()=>run(false);$('wkCancel').onclick=close;box.onclick=e=>{if(e.target===box)close()};
+  document.addEventListener('keydown',onKey);box.classList.add('on');$('wkCancel').focus();
 }
 function diffText(){
   const vs=getVersions();if(!S.diff||vs.length<2)return'';
