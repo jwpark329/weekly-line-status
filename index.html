@@ -2193,7 +2193,7 @@ function shDerive(r){
   else if(!r.exf){r.st='unknown';r.dday=null}
   else{r.dday=dd(r.exf);r.st=r.dday<=7?'soon':'normal'}
   r.disp=r.shipQty!=null?r.shipQty:r.qty;return r}
-function shSlim(rows){return rows.map(r=>{const o={};['brand','season','style','erp','po','do','poWh','ctEtd','orig','exf','etd','eta','etaWh','qty','shipQty','ctn','cbm','mode','ph','fac','dest','remark','exLate','etdLate','whLate','shipped','exfPlanned','sot','lateBy','reason','result','fold','pack'].forEach(k=>{if(r[k]!=null)o[k]=r[k]});return o});
+function shSlim(rows){return rows.map(r=>{const o={};['brand','season','style','erp','po','do','poWh','ctEtd','orig','exf','etd','eta','etaWh','qty','shipQty','ctn','cbm','mode','ph','fac','dest','remark','exLate','etdLate','whLate','shipped','exfPlanned','sot','lateBy','reason','result'].forEach(k=>{if(r[k]!=null)o[k]=r[k]});return o});
 }
 const SOT_HDR={'factory #':'fac','style #':'style','buyer / division':'buyer','buyer/division':'buyer','po #':'po','ship to':'shipTo','ship mode':'mode',"order q'ty":'qty',"q'ty":'qty',
   'original x-fty':'orig','actual x-fty':'act','sot (on time / late)':'sot',"ship q'ty":'shipQty','balance':'bal','status':'status','destination (kho)':'dest','remark':'remark'};
@@ -2304,7 +2304,7 @@ async function f4Parse(wb,file){
 }
 
 // ── F1 (USV1) FOLDING / PACKING: 01_INPUT 시트만 읽음 (자동계산 시트는 수식이 깨질 수 있어 쓰지 않음)
-const F1_HDR={'buyer':'buyer','style':'style','po':'po','exf date':'exf','order qty':'qty','folding qty':'fold','packing qty':'pack','shipped qty':'ship','ship done':'done'};
+const F1_HDR={'buyer':'buyer','style':'style','po':'po','exf date':'exf','order qty':'qty','shipped qty':'ship','ship done':'done'};
 const f1Sheet=wb=>wb.sheets.find(s=>/^\s*01_INPUT\s*$/i.test(s.name));
 async function f1Parse(wb,file){
   const sht=f1Sheet(wb);const sh=await readSheet(wb,sht,14);const out=[];let grey=0,noPo=0;let hr=0,col={};
@@ -2315,7 +2315,7 @@ async function f1Parse(wb,file){
     const style=shTxt(g('style')),qty=shNum(g('qty')),exf=shDate(g('exf'));if(!style||!qty||!exf)continue;
     let po=g('po');po=po==null?null:typeof po==='number'?String(Math.round(po)):String(po).replace(/\s+/g,' ').trim()||null;if(!po)noPo++;
     const bu=String(g('buyer')||'ETC').toUpperCase().replace(/\s+/g,' ').trim();const shipped=/^\s*y(es)?\s*$/i.test(String(g('done')||''));if(shipped)grey++;
-    out.push({brand:/WAL.?MART/.test(bu)?'WALMART':bu,style,po:po||'PO 없음',qty,orig:exf,exf,exfPlanned:!shipped,shipQty:shipped?(shNum(g('ship'))||qty):null,fold:shNum(g('fold'))||0,pack:shNum(g('pack'))||0,fac:'1',shipped})}
+    out.push({brand:/WAL.?MART/.test(bu)?'WALMART':bu,style,po:po||'PO 없음',qty,orig:exf,exf,exfPlanned:!shipped,shipQty:shipped?(shNum(g('ship'))||qty):null,fac:'1',shipped})}
   res.grey=grey;res.noPo=noPo;return res;
 }
 
@@ -2384,10 +2384,7 @@ const dws=s=>{if(!s)return'-';const d=new Date(s+'T00:00:00');const w=d.getDay()
 const shSum=a=>a.reduce((x,r)=>x+(r.disp||0),0);
 function shWeekStart(off){const d=new Date(ymd(new Date()));const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w+off*7);return d}
 const shRKey=r=>[r.po||'',r.do||'',r.style||'',r.qty!=null?r.qty:''].join('|');
-// 1공장: 미출고 건은 Folding / Packing 진행률도 표시
-function shProg(r){if(r.shipped||r.fold==null||!r.qty)return'';const p=v=>Math.min(100,Math.floor((v||0)/r.qty*100));return ` <small class="mu" title="Folding ${fmtN(r.fold)} · Packing ${fmtN(r.pack)} / ${fmtN(r.qty)}">Folding ${p(r.fold)}% · Packing ${p(r.pack)}%</small>`}
-function shStatus(r){return shStatus0(r)+shProg(r)}
-function shStatus0(r){return (r.exfPlanned&&!r.shipped?'<small class="mu">계획 </small>':'')+(r.shipped?'<span class="sst done">출고완료</span>':r.st==='delay'?`<span class="sst late">지연 +${r.hs}</span>`:r.st==='soon'?'<span class="sst soon">임박</span>':r.st==='unknown'?'<span class="sst">EX-F 없음</span>':'<span class="sst ok">예정</span>')}
+function shStatus(r){return (r.exfPlanned&&!r.shipped?'<small class="mu">계획 </small>':'')+(r.shipped?'<span class="sst done">출고완료</span>':r.st==='delay'?`<span class="sst late">지연 +${r.hs}</span>`:r.st==='soon'?'<span class="sst soon">임박</span>':r.st==='unknown'?'<span class="sst">EX-F 없음</span>':'<span class="sst ok">예정</span>')}
 function shMatch(r){const f=SH.f;if(f.brand&&r.brand!==f.brand)return false;if(f.season&&r.season!==f.season)return false;if(f.fac&&r.fac!==f.fac)return false;if(f.dest&&r.dest!==f.dest)return false;
   if(f.q){const q=f.q.toLowerCase();if(![r.style,r.erp,r.po,r.do].filter(Boolean).join(' ').toLowerCase().includes(q))return false}
   if(f.from||f.to){const v=r[f.df];if(!v)return false;if(f.from&&v<f.from)return false;if(f.to&&v>f.to)return false}return true}
