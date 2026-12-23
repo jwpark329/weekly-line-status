@@ -1152,7 +1152,7 @@ function blockHtml(b,left,width,rowH,key,mk,fc,ex){ex=ex||{};
     const showBadge=b.buyer&&width>=140;
     const badge=showBadge?`<span class="badge ${esc(b.buyer.replace(/\s/g,''))}">${esc(b.buyer)}</span>`:'';
     const suf=b.suffix&&width>=170?` <span style="font-weight:600;opacity:.8;font-size:11.5px">${esc(b.suffix)}</span>`:'';
-    const main=`<div class="l main">${badge}<span>${esc(b.label||'')}${suf}${b.cont?' ↳':''}</span></div>`;
+    const main=`<div class="l main">${badge}<span>${esc(stNm(b.label))}${suf}${b.cont?' ↳':''}</span></div>`;
     const ttl=(b.rows[3]||'').replace(/^TTL\s*:?\s*/i,'');
     const lines=[main];
     if(n>=2){
@@ -1176,6 +1176,16 @@ const SG_KEY='sg|groups';
 function sgList(){try{const v=JSON.parse((SH.reasons||{})[SG_KEY]||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
 function sgMap(){const raw=(SH.reasons||{})[SG_KEY]||'';if(S._sgc&&S._sgc.raw===raw)return S._sgc.m;const m=new Map();sgList().forEach(g=>(g.styles||[]).forEach(st=>m.set(st,g)));S._sgc={raw,m};return m}
 function sgById(id){return sgList().find(g=>String(g.id)===String(id))}
+// AVIREX 표시용 이름: 7834930020(6153482)_26OCT → 6153482_26OCT. 저장·묶음 기준은 원래 번호 그대로, 화면 표시만 바꿈
+const AV_RE=/'?\b7\d{9}\s*\(\s*([A-Z0-9-]{4,})\s*\)/gi;
+function stNm(v){return v==null?'':String(v).replace(AV_RE,'$1')}
+let AVIN={},_avk='';
+function avKey(k){ // 괄호 없이 10자리 번호만 남은 묶음 이름도 같은 스타일의 괄호 번호로 표시
+  if(!/^7\d{9}$/.test(String(k)))return stNm(k);
+  const sig=[FAC.code,(SH.rows||[]).length,Object.keys(LC.data.styles||{}).length,S.data?S.data.lines.length+'|'+S.data.first:''].join();
+  if(sig!==_avk){_avk=sig;AVIN={};const add=v=>{const m=String(v||'').match(/(7\d{9})\s*\(\s*([A-Z0-9-]{4,})\s*\)/i);if(m)AVIN[m[1]]=m[2].toUpperCase()};
+    (SH.rows||[]).forEach(r=>add(r.style));Object.keys(LC.data.styles||{}).forEach(add);if(S.data)S.data.lines.forEach(L=>L.blocks.forEach(b=>add(b.label)))}
+  return AVIN[k]||k}
 function dispKey(b){const k=legKey(b);if(!k||k==='__none')return k;const g=sgMap().get(k);return g?'g:'+g.id:k}
 function dispLabel(k){if(k==='__none')return t('noStyle');if(k&&k.startsWith('g:')){const g=sgById(k.slice(2));return g?g.name:k}return k}
 async function sgSave(list){const v=list.length?JSON.stringify(list):'';if(!await DB.saveReason(SG_KEY,v))return false;if(v)SH.reasons[SG_KEY]=v;else delete SH.reasons[SG_KEY];
@@ -1197,7 +1207,7 @@ function renderSG(){const box=$('stGroup');if(!box||box.style.display==='none')r
     <div class="sgform"><b>${esc(SGU.edit?t('sgEditT'):t('sgNew'))}</b> <span class="mu" style="font-size:12px">${esc(B)}</span>
       <input type="text" id="sgName" placeholder="${esc(t('sgName'))}" value="${esc(SGU.name)}" style="margin-top:8px">
       <div class="sgst">${styles.map(([k,o])=>{const g=map.get(k);const mine=g&&String(g.id)===String(SGU.edit);const dis=g&&!mine;const col=pal.has(k)?pal.get(k).color:o.color;
-        return `<label class="${dis?'dis':''}" title="${dis?esc(t('sgIn')+': '+g.name):''}"><input type="checkbox" data-st="${esc(k)}" ${SGU.sel.has(k)?'checked':''} ${dis?'disabled':''}><i style="background:#${esc(col)}"></i>${esc(k)} <em>${o.lines.size}${t('lnUnit')}${dis?' · '+esc(g.name):''}</em></label>`}).join('')||`<span class="ssub">-</span>`}</div>
+        return `<label class="${dis?'dis':''}" title="${dis?esc(t('sgIn')+': '+g.name):''}"><input type="checkbox" data-st="${esc(k)}" ${SGU.sel.has(k)?'checked':''} ${dis?'disabled':''}><i style="background:#${esc(col)}"></i>${esc(avKey(k))} <em>${o.lines.size}${t('lnUnit')}${dis?' · '+esc(g.name):''}</em></label>`}).join('')||`<span class="ssub">-</span>`}</div>
       <div style="display:flex;gap:6px"><button class="btn primary" id="sgSaveB">${esc(t('sgSave'))} (${SGU.sel.size})</button>${SGU.edit?`<button class="btn" id="sgCancelB">${esc(t('sgCancel'))}</button>`:''}</div></div>
     <div class="sglist">${gs.map(g=>`<div class="sgrow"><div style="flex:1"><div class="nm">▣ ${esc(g.name)}</div><div class="ss">${esc(g.styles.join(', '))}</div></div>
       <button class="btn" data-sge="${esc(g.id)}">${esc(t('sgEdit'))}</button><button class="btn" data-sgd="${esc(g.id)}">${esc(t('del'))}</button></div>`).join('')||`<div class="ssub">${esc(t('sgEmpty'))}</div>`}</div>`;
@@ -1223,7 +1233,7 @@ function loNK(k){const m=String(k).match(/^(\d+)\s*([A-Z]?)/i);return m?(+m[1])*
 function loLines(){if(!S.data)return[];const all=[...new Set(S.data.lines.map(L=>lineNo(L).replace('·','')))];const O=loList().filter(k=>all.includes(k));
   return O.concat(all.filter(k=>!O.includes(k)).sort((a,b)=>loNK(a)-loNK(b)))}
 function loInfo(k){const L=S.data.lines.find(x=>lineNo(x).replace('·','')===k);if(!L)return'';const t=ymd(new Date());const b=L.blocks.find(x=>x.s<=t&&x.e>=t&&!x.kind)||L.blocks.find(x=>x.s>t&&!x.kind);
-  return b?((b.buyer?b.buyer+' · ':'')+(b.label||b.style||'')):''}
+  return b?((b.buyer?b.buyer+' · ':'')+stNm(b.label||b.style||'')):''}
 function renderLO(){const box=$('stOrder');if(!box||box.style.display==='none')return;
   if(!S.data){box.innerHTML=`<div class="ssub">${esc(t('sgNoData'))}</div>`;return}
   if(!LOU.list)LOU.list=loLines();const saved=loList().length>0;
@@ -1250,9 +1260,9 @@ function renderLegend(){
   let html='';
   if(PALETTE.length){const pal=new Map(PALETTE.map(p=>[String(p.code).toUpperCase(),p]));
     html=[...M.entries()].filter(([k])=>!/BLANK|TOTAL/i.test(k)).sort((a,b)=>(isG(b[0])-isG(a[0]))||(pal.has(b[0])-pal.has(a[0]))||b[1].lines.size-a[1].lines.size)
-      .map(([k,o])=>pal.has(k)?item(k,pal.get(k).code,pal.get(k).color,o.lines.size):item(k,dispLabel(k),top(o.col)||'ddd',o.lines.size)).join('')}
+      .map(([k,o])=>pal.has(k)?item(k,pal.get(k).code,pal.get(k).color,o.lines.size):item(k,avKey(dispLabel(k)),top(o.col)||'ddd',o.lines.size)).join('')}
   else{const G={};[...M.entries()].forEach(([k,o])=>{const by=k==='__none'?'~':(top(o.buyer)||'ETC');(G[by]=G[by]||[]).push([k,o])});
-    html=Object.keys(G).sort((a,b)=>G[b].reduce((s,x)=>s+x[1].lines.size,0)-G[a].reduce((s,x)=>s+x[1].lines.size,0)).map(by=>`<span class="lggrp">${by==='~'?'':`<span class="badge ${esc(by.replace(/\s/g,''))}">${esc(by)}</span>`}${G[by].sort((a,b)=>(isG(b[0])-isG(a[0]))||b[1].lines.size-a[1].lines.size).map(([k,o])=>item(k,dispLabel(k),top(o.col)||'ddd',o.lines.size)).join('')}</span>`).join('')}
+    html=Object.keys(G).sort((a,b)=>G[b].reduce((s,x)=>s+x[1].lines.size,0)-G[a].reduce((s,x)=>s+x[1].lines.size,0)).map(by=>`<span class="lggrp">${by==='~'?'':`<span class="badge ${esc(by.replace(/\s/g,''))}">${esc(by)}</span>`}${G[by].sort((a,b)=>(isG(b[0])-isG(a[0]))||b[1].lines.size-a[1].lines.size).map(([k,o])=>item(k,avKey(dispLabel(k)),top(o.col)||'ddd',o.lines.size)).join('')}</span>`).join('')}
   lg.style.display=html?'flex':'none';lg.innerHTML=html;
   if(S.hl.size){hb.style.display='flex';hb.innerHTML=`<span>🔍 강조 중: <b>${[...S.hl].map(k=>esc(dispLabel(k))).join(', ')}</b> · 다른 스타일은 흐리게</span><button id="hlClear">✕ 해제</button><span class="mu" style="color:#64748b">Ctrl+클릭으로 여러 개 강조 · Esc로 해제</span>`}
   else hb.style.display='none';
@@ -1275,7 +1285,7 @@ function cmpData(){const vs=getVersions();if(vs.length<2)return{none:true,items:
   items.forEach(x=>{cnt[x.type]=(cnt[x.type]||0)+1;
     if(x.b){bMark.set(x.b.line+'|'+x.b.b.s+'|'+(x.b.b.r[0]||''),x);lines.add(x.b.line)}
     if(x.a){lines.add(x.a.line);
-      if(x.type==='del')gh(x.a.line,{k:ckey(x.a.b),k2:x.b?ckey(x.b.b):null,s:x.a.b.s,e:x.a.b.e,cc:CMPC.del,del:1,lab:'삭제 · '+(x.a.b.l||'')});
+      if(x.type==='del')gh(x.a.line,{k:ckey(x.a.b),k2:x.b?ckey(x.b.b):null,s:x.a.b.s,e:x.a.b.e,cc:CMPC.del,del:1,lab:'삭제 · '+stNm(x.a.b.l)});
       else if(x.type==='date')gh(x.a.line,{k:ckey(x.a.b),k2:x.b?ckey(x.b.b):null,s:x.a.b.s,e:x.a.b.e,cc:CMPC.date,lab:'이전 위치'});
       else if(x.type==='move')gh(x.a.line,{k:ckey(x.a.b),k2:x.b?ckey(x.b.b):null,s:x.a.b.s,e:x.a.b.e,cc:CMPC.move,lab:'이전 위치 → '+lname(x.b.line)+'라인'})}});
   S._cmpCache={k:ck,items,bMark,ghosts,lines,cnt};return S._cmpCache}
@@ -1300,7 +1310,7 @@ function blockByKey(k){const[l,b]=k.split(':').map(Number);return S.data.lines[l
 function tipHtml(b,L,hv){
   const d=(new Date(b.e)-new Date(b.s))/864e5+1;
   const row=(k,v)=>v?`<div><span class="k">${k}</span>${esc(v)}</div>`:'';
-  return `<h4><span class="sw" style="background:#${b.color}"></span>${esc(b.kind?t(b.kind):(b.label||b.style||'-'))}${b.buyer?` <span class="badge ${esc(b.buyer.replace(/\s/g,''))}">${esc(b.buyer)}</span>`:''}</h4>`+
+  return `<h4><span class="sw" style="background:#${b.color}"></span>${esc(b.kind?t(b.kind):stNm(b.label||b.style||'-'))}${b.buyer?` <span class="badge ${esc(b.buyer.replace(/\s/g,''))}">${esc(b.buyer)}</span>`:''}</h4>`+
     (hv?`<div class="thv">📅 ${hv}</div>`:'')+
     row(t('line'),lineNo(L))+
     row(t('period'),`${b.s.slice(5).replace('-','/')} ~ ${b.e.slice(5).replace('-','/')} (${d}${t('days')})`)+
@@ -1319,7 +1329,7 @@ function hoverInfo(e,b){const lane=e.target.closest('.lane');if(!lane||!S._days|
   const k=dispKey(b);if(!k||k==='__none')return h;
   const K=S.hl&&S.hl.size&&S.hl.has(k)?S.hl:new Set([k]);
   const g=new Set();S.data.lines.forEach(L=>{if(L.blocks.some(x=>!x.kind&&x.s<=ds&&x.e>=ds&&K.has(dispKey(x)))){const t2=lineNo(L).replace('·','');const m=t2.match(/^(\d+)\s*[A-Z]$/i);g.add(m?m[1]:t2)}});
-  const nm=K.size>1?t('hvSel')+' ('+K.size+')':esc(dispLabel(k));
+  const nm=K.size>1?t('hvSel')+' ('+K.size+')':esc(avKey(dispLabel(k)));
   return h+`<br>${nm} · ${t('hvLines')} <b>${g.size}</b>${t('hvUnit')}`}
 stage.addEventListener('mousemove',e=>{if(S.pinned)return;const el=e.target.closest('.blk');if(!el){tip.style.display='none';return}
   const k=el.dataset.k;const[l]=k.split(':').map(Number);const bb0=blockByKey(k);tip.innerHTML=tipHtml(bb0,S.data.lines[l],hoverInfo(e,bb0));tip.style.display='block';placeTip(e)});
@@ -1676,7 +1686,7 @@ function renderSettings(){
   $('slist').innerHTML=rows.map(([k,o])=>{const th=S.thumbs[k];
     return `<div class="srow" tabindex="0" data-style="${esc(k)}">
       <div class="sim" style="${th?`background-image:url(${th})`:''}">${th?'':esc(t('noPhoto'))}</div>
-      <div><div class="sname"><i style="background:#${esc(o.color)}"></i>${esc(k)}</div>
+      <div><div class="sname"><i style="background:#${esc(o.color)}"></i>${esc(avKey(k))}</div>
         <div class="ssub">${esc(t('blocksN').replace('{n}',o.n))}${o.lines.size?' · '+esc(t('linesN').replace('{s}',[...o.lines].sort((a,b)=>(+a||99)-(+b||99)).join(', '))):''}${o.buyers.size?' · '+esc([...o.buyers].join(', ')):''}</div></div>
       <div class="sbtn"><button class="btn primary" data-act="pick">${esc(t('pick'))}</button>${th?`<button class="btn" data-act="del">${esc(t('del'))}</button>`:''}</div></div>`}).join('')+
     `<div class="ssub" style="padding:10px 6px">${esc(t('localNote'))}</div>`;
@@ -1988,8 +1998,9 @@ function diffVersions(A,B,from){
   const ln=x=>{const k=(x.b||x.a).line;return k[0]==='A'?+k.slice(1):900+ +k.slice(1)};
   return res.sort((p,q)=>pri[p.type]-pri[q.type]||ln(p)-ln(q)||((p.b||p.a).b.s<(q.b||q.a).b.s?-1:1));
 }
-function itemTitle(x){const b=(x.b||x.a).b;return b.l+(b.x?' '+b.x:'')}
-function itemDesc(x,plain){
+function itemTitle(x){const b=(x.b||x.a).b;return stNm(b.l)+(b.x?' '+b.x:'')}
+function itemDesc(x,plain){return stNm(itemDesc0(x,plain))}
+function itemDesc0(x,plain){
   const L=k=>lname(k)+t('lineSfx');const rng=b=>md(b.s)+'~'+md(b.e);
   const sgn=n=>(n>0?'+':'')+n+t('dDays');
   const o=(v)=>plain?v:`<span class="old">${esc(v)}</span>`;const e=v=>plain?v:esc(v);
@@ -2096,8 +2107,8 @@ function renderWkChg(){const el=$('wkchg');if(!el)return;const days=Object.keys(
   const f=d=>(+d.slice(5,7))+'/'+(+d.slice(8));
   const dd=d=>f(d)+'('+'일월화수목금토'[new Date(d+'T00:00:00').getDay()]+')';
   let open=true;try{open=localStorage.getItem('wls_wkopen')!=='0'}catch(e){}
-  const rows=R.lines.flatMap(x=>x.ch.map((c,i)=>`<tr class="${S.wkPick.has(c.id)?'pick':''}"><td class="ck"><label><input type="checkbox" data-wk="${esc(c.id)}" aria-label="${esc(x.ln)}" ${S.wkPick.has(c.id)?'checked':''}></label></td><td>${i?'':`<span class="ln">${esc(x.ln)}</span>`}${x.subs.length>1||x.subs[0]!==x.ln?`<div class="mu" style="font-size:10.5px;margin-top:2px">${c.subs.map(esc).join('·')}</div>`:''}</td><td>${dd(c.d)}</td><td>${c.from.length?c.from.map(b=>`<span class="st">${esc(b)}</span>`).join(''):'<span class="mu">-</span>'}</td>
-    <td>${c.toFull.map(b=>`<span class="st new">${esc(b)}</span>`).join('')}</td><td class="n">${c.qty.map(q=>fmtN(q)).join(' / ')}</td></tr>`)).join('');
+  const rows=R.lines.flatMap(x=>x.ch.map((c,i)=>`<tr class="${S.wkPick.has(c.id)?'pick':''}"><td class="ck"><label><input type="checkbox" data-wk="${esc(c.id)}" aria-label="${esc(x.ln)}" ${S.wkPick.has(c.id)?'checked':''}></label></td><td>${i?'':`<span class="ln">${esc(x.ln)}</span>`}${x.subs.length>1||x.subs[0]!==x.ln?`<div class="mu" style="font-size:10.5px;margin-top:2px">${c.subs.map(esc).join('·')}</div>`:''}</td><td>${dd(c.d)}</td><td>${c.from.length?c.from.map(b=>`<span class="st">${esc(avKey(b))}</span>`).join(''):'<span class="mu">-</span>'}</td>
+    <td>${c.toFull.map(b=>`<span class="st new">${esc(avKey(b))}</span>`).join('')}</td><td class="n">${c.qty.map(q=>fmtN(q)).join(' / ')}</td></tr>`)).join('');
   el.innerHTML=`<div class="wkc"><div class="wkh"><h3>실적 기준 라인 교체</h3><span class="mu">${f(gwMon())}~${f(gwSat())} 주 계획 발표용 · 직전 주(${f(prevMon)}~${f(wkAdd(prevMon,5))}) 실적에서 새 스타일이 투입된 라인</span>
     <select id="wkSel">${mons.map(m=>`<option value="${m}" ${m===S.wkMon?'selected':''}>${f(m)}~${f(wkAdd(m,5))} 주간${m===cur?' (이번 주)':m===wkAdd(cur,-7)?' (지난 주)':''}</option>`).join('')}</select></div>
     <div class="wkbig">${f(R.mon)}~${f(R.sat)} 주간 변동 라인 <b>${R.lines.length}</b>개 <span class="mu">/ 가동 ${R.active}개 라인 · 신규 투입 스타일 ${R.n}건</span></div>
@@ -2105,8 +2116,8 @@ function renderWkChg(){const el=$('wkchg');if(!el)return;const days=Object.keys(
     ${rows?`<div class="wktool">${pn?`<span>선택 ${pn}개</span><button class="btn sm danger" id="wkDel">선택 ${pn}개 삭제</button>`:'<span class="mu">실물이 같은 스타일이면 앞의 체크박스로 골라 삭제하세요 (모든 사용자 공유)</span>'}</div><table><thead><tr><th class="ck"><label><input type="checkbox" id="wkAll" title="전체 선택" ${pn&&pn===all.length?'checked':''}></label></th><th>라인</th><th>변동일</th><th>이전 스타일</th><th>신규 투입 스타일</th><th style="text-align:right">주간 생산(신규)</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="emp">이 주에는 새 스타일이 투입된 라인이 없습니다.</div>'}
     <div class="mu" style="padding:8px 14px;font-size:11.5px">그날 라인 생산의 10% 이상(최소 20pcs)이고 직전 6일 실적에 없던 스타일을 신규 투입으로 봅니다. 컬러·차수만 다른 같은 스타일은 교체로 보지 않습니다${FAC.code==='F6'||FAC.code==='F7'?' (UNIQLO는 Mother style, AVIREX는 ITEM이 같으면 같은 스타일)':''}.</div>
     ${gn.length||pairs.length?`<div class="wkfoot">${gn.length?`<button class="lnk" id="wkGone">${S.wkShowGone?'삭제한 항목 숨기기':`삭제한 항목 ${gn.length}개 보기`}</button>`:''}${pairs.length?`<button class="lnk" id="wkSame">${S.wkShowSame?'동일스타일 목록 숨기기':`동일스타일 목록 ${pairs.length}건 보기`}</button>`:''}</div>`:''}
-    ${gn.length&&S.wkShowGone?`<div class="wklist"><b>삭제한 항목</b>${gn.map((c,i)=>`<div><span class="ln">${esc(c.ln)}</span> ${dd(c.d)} ${c.from.map(b=>`<span class="st">${esc(b)}</span>`).join('')} → ${c.toFull.map(b=>`<span class="st new">${esc(b)}</span>`).join('')}<span class="mu">${esc(wkWho(c.dk.map(k=>SH.reasons[k])[0]))}</span><button class="btn sm" data-wkres="${i}">복원</button></div>`).join('')}</div>`:''}
-    ${pairs.length&&S.wkShowSame?`<div class="wklist"><b>동일스타일 목록 (전 공장 공통)</b>${pairs.map(([k,p])=>`<div><span class="st">${esc(p.a)}</span> = <span class="st">${esc(p.b)}</span><span class="mu">${esc(wkWho(p))}</span><button class="btn sm" data-wkun="${esc(k)}">해제</button></div>`).join('')}</div>`:''}
+    ${gn.length&&S.wkShowGone?`<div class="wklist"><b>삭제한 항목</b>${gn.map((c,i)=>`<div><span class="ln">${esc(c.ln)}</span> ${dd(c.d)} ${c.from.map(b=>`<span class="st">${esc(avKey(b))}</span>`).join('')} → ${c.toFull.map(b=>`<span class="st new">${esc(avKey(b))}</span>`).join('')}<span class="mu">${esc(wkWho(c.dk.map(k=>SH.reasons[k])[0]))}</span><button class="btn sm" data-wkres="${i}">복원</button></div>`).join('')}</div>`:''}
+    ${pairs.length&&S.wkShowSame?`<div class="wklist"><b>동일스타일 목록 (전 공장 공통)</b>${pairs.map(([k,p])=>`<div><span class="st">${esc(avKey(p.a))}</span> = <span class="st">${esc(avKey(p.b))}</span><span class="mu">${esc(wkWho(p))}</span><button class="btn sm" data-wkun="${esc(k)}">해제</button></div>`).join('')}</div>`:''}
     </details></div>`;
   el.onchange=e=>{const c=e.target;if(c.id==='wkAll'){S.wkPick=new Set(c.checked?all.map(x=>x.id):[]);renderWkChg()}else if(c.dataset.wk){if(c.checked)S.wkPick.add(c.dataset.wk);else S.wkPick.delete(c.dataset.wk);renderWkChg()}};
   el.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
@@ -2114,7 +2125,7 @@ function renderWkChg(){const el=$('wkchg');if(!el)return;const days=Object.keys(
     if(b.id==='wkGone'){S.wkShowGone=!S.wkShowGone;return renderWkChg()}
     if(b.id==='wkSame'){S.wkShowSame=!S.wkShowSame;return renderWkChg()}
     if(b.dataset.wkres!=null){const c=gn[+b.dataset.wkres];busy(1);let ok=true;for(const k of c.dk){if(await DB.saveReason(k,''))delete SH.reasons[k];else ok=false}busy(0);renderDiff();if(ok)toast('항목을 복원했습니다');return}
-    if(b.dataset.wkun){const k=b.dataset.wkun,p=SAME[k];if(!p||!confirm(`${p.a} = ${p.b}\n${trStr('동일스타일을 해제할까요? 전 공장에서 다시 라인교체로 잡힙니다.')}`))return;
+    if(b.dataset.wkun){const k=b.dataset.wkun,p=SAME[k];if(!p||!confirm(`${avKey(p.a)} = ${avKey(p.b)}\n${trStr('동일스타일을 해제할까요? 전 공장에서 다시 라인교체로 잡힙니다.')}`))return;
       busy(1);const ok=await DB.saveReason(k,'',SAME_FAC);busy(0);if(ok){delete SAME[k];renderDiff();toast('동일스타일을 해제했습니다')}}};
   $('wkSel').onchange=e=>{e.stopPropagation();S.wkMon=e.target.value;S.wkPick=new Set();renderWkChg()};
   $('wkBox').addEventListener('toggle',e=>{try{localStorage.setItem('wls_wkopen',e.target.open?'1':'0')}catch(_){}});
@@ -2126,8 +2137,8 @@ function wkAsk(sel,dd){if(!sel.length)return;const box=$('wkOvl');
   const rows=sel.map(c=>({c,its:c.to.flatMap((b,i)=>c.toB[i].map(k=>({k,multi:c.from.length>1||c.to.length>1})))}));
   const canPair=rows.some(r=>r.c.from.length);
   $('wkAskT').textContent=canPair?`선택한 ${sel.length}건을 동일스타일로 묶고 삭제할까요?`:`선택한 ${sel.length}건을 삭제할까요?`;
-  $('wkAskB').innerHTML=rows.map((r,i)=>`<div class="wkq"><span><span class="ln">${esc(r.c.ln)}</span> ${dd(r.c.d)}</span><div>${r.its.map((t,j)=>!r.c.from.length?`<div><span class="st new">${esc(t.k)}</span> <span class="mu">이전 스타일이 없어 묶지 않고 삭제합니다</span></div>`:
-    `<div>${t.multi?`<select data-q="${i}|${j}"><option value="">같은 스타일을 고르세요</option>${r.c.from.map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join('')}<option value="-">묶지 않음</option></select>`:`<span class="st">${esc(r.c.from[0])}</span>`} = <span class="st new">${esc(t.k)}</span></div>`).join('')}</div></div>`).join('')+
+  $('wkAskB').innerHTML=rows.map((r,i)=>`<div class="wkq"><span><span class="ln">${esc(r.c.ln)}</span> ${dd(r.c.d)}</span><div>${r.its.map((t,j)=>!r.c.from.length?`<div><span class="st new">${esc(avKey(t.k))}</span> <span class="mu">이전 스타일이 없어 묶지 않고 삭제합니다</span></div>`:
+    `<div>${t.multi?`<select data-q="${i}|${j}"><option value="">같은 스타일을 고르세요</option>${r.c.from.map(b=>`<option value="${esc(b)}">${esc(avKey(b))}</option>`).join('')}<option value="-">묶지 않음</option></select>`:`<span class="st">${esc(avKey(r.c.from[0]))}</span>`} = <span class="st new">${esc(avKey(t.k))}</span></div>`).join('')}</div></div>`).join('')+
     (canPair?'<p class="mu">묶으면 앞으로 전 공장에서 라인교체로 잡지 않습니다. 묶지 않으면 이번 건만 삭제합니다.</p>':'');
   $('wkYes').style.display=canPair?'':'none';
   const close=()=>{box.classList.remove('on');document.removeEventListener('keydown',onKey)};
@@ -2436,7 +2447,7 @@ function shWeekHtml(){
     ${card('출고완료',pct+'%',fmtN(shSum(done))+' pcs · '+done.length+'건','g')}${card('지연 (미출고)',late.length+'건',fmtN(shSum(late))+' pcs',late.length?'r':'')}</div>`;
   if(q){const all=SH.rows.filter(r=>r.exf&&base(r)).sort((a,b)=>a.exf.localeCompare(b.exf));
     h+=`<div class="sec"><h3>검색 결과 · 전체 기간 <small>${all.length}건 · ${fmtN(shSum(all))} pcs · 행 클릭 → 해당 주</small></h3><div class="tw"><table class="st"><thead><tr><th>EX-F</th><th>브랜드</th><th>공장</th><th>스타일</th><th>PO</th><th>목적지</th><th class="n">수량</th><th>상태</th></tr></thead><tbody>
-    ${all.slice(0,200).map(r=>`<tr data-act="jump" data-d="${r.exf}"><td>${dws(r.exf)}</td><td>${esc(r.brand)}</td><td>F${esc(r.fac||'-')}</td><td>${esc(r.style||'')}</td><td>${esc(r.po||'')}</td><td>${esc(r.dest||'')}</td><td class="n">${fmtN(r.disp)}</td><td>${shStatus(r)}</td></tr>`).join('')||'<tr><td colspan="8">검색 결과 없음</td></tr>'}</tbody></table></div></div>`}
+    ${all.slice(0,200).map(r=>`<tr data-act="jump" data-d="${r.exf}"><td>${dws(r.exf)}</td><td>${esc(r.brand)}</td><td>F${esc(r.fac||'-')}</td><td>${esc(stNm(r.style))}</td><td>${esc(r.po||'')}</td><td>${esc(r.dest||'')}</td><td class="n">${fmtN(r.disp)}</td><td>${shStatus(r)}</td></tr>`).join('')||'<tr><td colspan="8">검색 결과 없음</td></tr>'}</tbody></table></div></div>`}
   if(!W.length){const all=SH.rows.filter(r=>r.exf&&base(r));const ws0=keys[0],we0=keys[6];
     const prev=all.filter(r=>r.exf<ws0).sort((a,b)=>b.exf.localeCompare(a.exf))[0],next=all.filter(r=>r.exf>we0).sort((a,b)=>a.exf.localeCompare(b.exf))[0];
     const off=d=>Math.floor((new Date(d)-shWeekStart(0))/(7*864e5));
@@ -2447,7 +2458,7 @@ function shWeekHtml(){
   let carry='';
   if(SH.wk===0){const od=SH.rows.filter(r=>base(r)&&!r.shipped&&r.exf&&r.exf<keys[0]).sort((a,b)=>a.exf.localeCompare(b.exf));
     if(od.length)carry=`<details class="sec carry" id="shCarry" ${SH.carryOpen?'open':''}><summary><h3>이월 · 지난 출고일인데 미출고 <small>${od.length}건 · ${fmtN(shSum(od))} pcs · 선적완료 표시가 없는 건 · 눌러서 펼치기/접기</small></h3></summary><div class="tw"><table class="st"><thead><tr><th>계획/EX-F</th><th>브랜드</th><th>공장</th><th>스타일</th><th>PO</th><th>목적지</th><th class="n">수량</th><th class="n">경과</th></tr></thead><tbody>
-      ${od.slice(0,100).map(r=>`<tr><td>${dws(r.exf)}</td><td>${esc(r.brand)}</td><td>F${esc(r.fac||'-')}</td><td>${esc(r.style||'')}</td><td>${esc(r.po||'')}</td><td>${esc(r.dest||'')}</td><td class="n">${fmtN(r.disp)}</td><td class="n lt">+${Math.round((new Date(keys[0])-new Date(r.exf))/864e5)+((new Date().getDay()+6)%7)}일</td></tr>`).join('')}</tbody></table></div>${od.length>100?`<div class="mu" style="padding:6px 10px">오래된 순 100건만 표시 · 전체는 선적 현황 탭에서 검색</div>`:''}</details>`}
+      ${od.slice(0,100).map(r=>`<tr><td>${dws(r.exf)}</td><td>${esc(r.brand)}</td><td>F${esc(r.fac||'-')}</td><td>${esc(stNm(r.style))}</td><td>${esc(r.po||'')}</td><td>${esc(r.dest||'')}</td><td class="n">${fmtN(r.disp)}</td><td class="n lt">+${Math.round((new Date(keys[0])-new Date(r.exf))/864e5)+((new Date().getDay()+6)%7)}일</td></tr>`).join('')}</tbody></table></div>${od.length>100?`<div class="mu" style="padding:6px 10px">오래된 순 100건만 표시 · 전체는 선적 현황 탭에서 검색</div>`:''}</details>`}
   const fl=[...new Set(W.map(r=>r.fac||'-'))].sort();
   const cell=rs=>rs.length?`<b>${fmtN(shSum(rs))}</b><i>${rs.length}건</i>`:'<span class="dot">·</span>';
   h+=`<div class="sec"><h3>공장 × 요일 출고량 <small>수량(pcs) / PO 건수</small></h3>${fl.length?`<div class="tw"><table class="st mx"><thead><tr><th>공장</th>${days.map((d,i)=>`<th class="${keys[i]===today?'td':i===5?'wsat':i===6?'wsun':''}">${['월','화','수','목','금','토','일'][i]}<br><small>${d.getMonth()+1}/${d.getDate()}</small></th>`).join('')}<th>합계</th></tr></thead><tbody>
@@ -2467,7 +2478,7 @@ function shWeekHtml(){
     const o=!!SH.open[k],dn=dr.filter(r=>r.shipped),dl=dr.filter(r=>!r.shipped&&r.st==='delay');
     const bs=[...new Set(dr.map(r=>r.brand))].sort().map(b=>b+' '+fmtN(shSum(dr.filter(r=>r.brand===b)))).join(' · ');
     return `<div class="dayh ${k===today?'td':''}" data-act="day" data-d="${k}"><span>${o?'▼':'▶'}</span><b>${dws(k)}</b><span><b>${fmtN(shSum(dr))}</b> pcs</span><span class="mu">${dr.length}건</span><span class="mu">출고완료 ${dn.length}</span>${dl.length?`<span class="lt">지연 ${dl.length}</span>`:''}<span class="mu sm">${esc(bs)}</span></div>`+
-    (o?`<div class="tw"><table class="st"><thead><tr><th>브랜드</th><th>공장</th><th>스타일</th><th>PO</th><th>DO</th><th>목적지</th><th>운송</th><th class="n">수량</th><th>상태</th></tr></thead><tbody>${dr.map(r=>`<tr><td>${esc(r.brand)}</td><td>F${esc(r.fac||'-')}</td><td>${esc(r.style||'')}</td><td>${esc(r.po||'')}</td><td>${esc(r.do||'')}</td><td>${esc(r.dest||'')}</td><td>${esc(r.mode||'')}</td><td class="n">${fmtN(r.disp)}</td><td>${shStatus(r)}</td></tr>`).join('')}</tbody></table></div>`:'')}).join('')+'</div>';
+    (o?`<div class="tw"><table class="st"><thead><tr><th>브랜드</th><th>공장</th><th>스타일</th><th>PO</th><th>DO</th><th>목적지</th><th>운송</th><th class="n">수량</th><th>상태</th></tr></thead><tbody>${dr.map(r=>`<tr><td>${esc(r.brand)}</td><td>F${esc(r.fac||'-')}</td><td>${esc(stNm(r.style))}</td><td>${esc(r.po||'')}</td><td>${esc(r.do||'')}</td><td>${esc(r.dest||'')}</td><td>${esc(r.mode||'')}</td><td class="n">${fmtN(r.disp)}</td><td>${shStatus(r)}</td></tr>`).join('')}</tbody></table></div>`:'')}).join('')+'</div>';
   h+=carry;
   return h;
 }
@@ -2495,7 +2506,7 @@ function shListHtml(){
     <button class="fchip" data-act="preset" data-n="7">앞으로 7일</button><button class="fchip" data-act="preset" data-n="30">앞으로 30일</button><button class="fchip" data-act="preset" data-n="-7">지난 7일</button>
     <button class="btn" data-act="reset">초기화</button><button class="btn" data-act="copyTsv">표 복사 (엑셀 붙여넣기)</button></div>`;
   h+=`<div class="sec" id="shDelay"><h3>지연 알람 · 미출고 <small>계획 EX-FTY 대비 EX-F가 늦은 오더, 선적완료 제외 (${delay.length}건)</small></h3>${delay.length?delay.slice(0,60).map(r=>`<div class="al late">
-      <div class="an"><b>${esc(r.style||'-')} · ${esc(r.po||'-')}</b><span>${esc(r.brand)} · F${esc(r.fac||'-')} → ${esc(r.dest||'목적지 미정')}</span></div>
+      <div class="an"><b>${esc(stNm(r.style)||'-')} · ${esc(r.po||'-')}</b><span>${esc(r.brand)} · F${esc(r.fac||'-')} → ${esc(r.dest||'목적지 미정')}</span></div>
       <div><small>계획 EX-FTY → EX-F</small><b>${dws(r.orig)} → ${dws(r.exf)}</b></div><div><small>EXF 지연</small><b class="lt">+${r.hs}일</b></div>
       <div><small>WH 지연</small><b>${r.whLate!=null?(r.whLate>0?'+':'')+r.whLate+'일':'-'}</b></div><div><small>PH</small><b>${esc(r.ph||'-')}</b></div><div><small>수량</small><b>${fmtN(r.disp)}</b></div>${r.exfPlanned?`<div><small>상태</small><b class="lt">계획일 경과</b></div>`:''}${r.lateBy||r.reason?`<div><small>책임 · 사유 (시트)</small><b>${esc([r.lateBy,r.reason].filter(Boolean).join(' · '))}</b></div>`:''}
       <input class="rsn" data-k="${esc(shRKey(r))}" placeholder="${r.remark?'시트 REMARK: '+esc(r.remark):'지연 사유 입력 (자동 저장)'}" value="${esc(SH.reasons[shRKey(r)]||'')}"></div>`).join(''):'<div class="emp">지연 건이 없습니다.</div>'}</div>`;
@@ -2503,11 +2514,11 @@ function shListHtml(){
     const mx=late.length;const bars=arr=>arr.map(([k,v])=>`<div class="bar-row"><span>${esc(k)}</span><div class="bar"><span style="width:${v/mx*100}%;background:#c0262d"></span></div><b>${v}</b></div>`).join('');
     h+=`<div class="sec"><h3>SOT Late 분석 <small>F7 SOT 양식의 SOT = Late ${late.length}건 · 시트에 적힌 책임·사유 기준</small></h3><div class="two"><div><b>책임 (FTY / HO / Buyer)</b>${bars(by('lateBy'))}</div><div><b>사유</b>${bars(by('reason'))}</div></div></div>`}}
   h+=`<div class="sec" id="shSoon"><h3>출고 임박 <small>EX-F 7일 이내, 선적완료 표시 전 (${soon.length}건)</small></h3>${soon.length?soon.slice(0,60).map(r=>`<div class="al soon">
-      <div class="an"><b>${esc(r.style||'-')} · ${esc(r.po||'-')}</b><span>${esc(r.brand)} · F${esc(r.fac||'-')} → ${esc(r.dest||'목적지 미정')}</span></div>
+      <div class="an"><b>${esc(stNm(r.style)||'-')} · ${esc(r.po||'-')}</b><span>${esc(r.brand)} · F${esc(r.fac||'-')} → ${esc(r.dest||'목적지 미정')}</span></div>
       <div><small>EX-F</small><b>${dws(r.exf)}</b></div><div><small>수량</small><b>${fmtN(r.disp)}</b></div><div class="dd">D-${r.dday}</div>${r.st==='delay'?`<div><small>비고</small><b class="lt">계획대비 +${r.hs}일</b></div>`:''}</div>`).join(''):'<div class="emp">임박 건이 없습니다.</div>'}</div>`;
   const PS=50,pages=Math.max(1,Math.ceil(F.length/PS));if(SH.page>pages)SH.page=pages;const st=(SH.page-1)*PS;const pr=F.slice().sort((a,b)=>(a.exf||'9').localeCompare(b.exf||'9')).slice(st,st+PS);
   h+=`<div class="sec" id="shTable"><h3>전체 PO 목록 <small>${fmtN(F.length)}건 중 ${F.length?st+1:0}-${st+pr.length} · EX-F 순</small></h3><div class="tw"><table class="st"><thead><tr><th>브랜드</th><th>시즌</th><th>스타일</th><th>P.O.</th><th>DO</th><th>공장</th><th>목적지</th><th>계획 EX-FTY</th><th>EX-F</th><th>ETD</th><th>WH 입고</th><th class="n">EXF 지연</th><th class="n">WH 지연</th><th>PH</th><th class="n">수량</th><th>상태</th></tr></thead><tbody>
-    ${pr.map(r=>`<tr><td>${esc(r.brand)}</td><td>${esc(r.season||'-')}</td><td>${esc(r.style||'-')}</td><td>${esc(r.po||'-')}</td><td>${esc(r.do||'-')}</td><td>F${esc(r.fac||'-')}</td><td>${esc(r.dest||'-')}</td><td>${dws(r.orig)}</td><td>${dws(r.exf)}</td><td>${dws(r.etd)}</td><td>${dws(r.etaWh)}</td><td class="n ${r.hs>0?'lt':''}">${r.hs!=null?(r.hs>0?'+':'')+r.hs:'-'}</td><td class="n">${r.whLate!=null?(r.whLate>0?'+':'')+r.whLate:'-'}</td><td>${esc(r.ph||'-')}</td><td class="n">${fmtN(r.disp)}</td><td>${shStatus(r)}</td></tr>`).join('')}</tbody></table></div>
+    ${pr.map(r=>`<tr><td>${esc(r.brand)}</td><td>${esc(r.season||'-')}</td><td>${esc(stNm(r.style)||'-')}</td><td>${esc(r.po||'-')}</td><td>${esc(r.do||'-')}</td><td>F${esc(r.fac||'-')}</td><td>${esc(r.dest||'-')}</td><td>${dws(r.orig)}</td><td>${dws(r.exf)}</td><td>${dws(r.etd)}</td><td>${dws(r.etaWh)}</td><td class="n ${r.hs>0?'lt':''}">${r.hs!=null?(r.hs>0?'+':'')+r.hs:'-'}</td><td class="n">${r.whLate!=null?(r.whLate>0?'+':'')+r.whLate:'-'}</td><td>${esc(r.ph||'-')}</td><td class="n">${fmtN(r.disp)}</td><td>${shStatus(r)}</td></tr>`).join('')}</tbody></table></div>
     <div class="pg">${pages>1?[...Array(pages)].map((_,i)=>i+1).filter(p=>p===1||p===pages||Math.abs(p-SH.page)<=2).map((p,i,a)=>(i&&p-a[i-1]>1?'<span>…</span>':'')+`<button class="${p===SH.page?'on':''}" data-act="page" data-p="${p}">${p}</button>`).join(''):''}</div></div>`;
   return h;
 }
@@ -2756,7 +2767,7 @@ function pgCalc(recent){
   const near=wkAdd(D0,14),rk=o=>o.risk==='idle'&&o.first&&o.first.exf<=near?2:({risk:0,warn:1,'':3,small:4,noexf:5,idle:6,sewn:7,done:8})[o.risk];out.forEach(o=>o.rk=rk(o));
   return{lead,list:out.sort((a,b)=>a.rk-b.rk||((a.worst?a.worst.slack:999)-(b.worst?b.worst.slack:999))||(a.risk==='idle'?((a.first||{}).exf||'9').localeCompare((b.first||{}).exf||'9'):0)||b.need-a.need)}}
 function pgData(){const dates=lcDates();if(!dates.length)return null;const full=dates.filter(d=>lcFullDay(LC.data.days[d]));lcPickDate(dates,full);const recent=full.filter(d=>d<=LC.date).slice(-5);return recent.length?{...pgCalc(recent),recent}:null}
-const PG_COL={st:o=>o.k,ln:o=>o.lines.size||null,rate:o=>o.rate||null,open:o=>o.open||null,pr:o=>{const q=o.ex.reduce((a,e)=>a+e.qty,0);return q?1-o.need/q:1},
+const PG_COL={st:o=>avKey(o.k),ln:o=>o.lines.size||null,rate:o=>o.rate||null,open:o=>o.open||null,pr:o=>{const q=o.ex.reduce((a,e)=>a+e.qty,0);return q?1-o.need/q:1},
   exf:o=>o.first&&o.first.exf,n1:o=>o.first&&o.first.cum,wd1:o=>o.first&&o.first.wd,fin1:o=>o.first&&o.first.fin,slack:o=>o.first&&o.first.fin?o.first.slack:null,need:o=>o.need||null,left:o=>o.left,fin:o=>o.fin,last:o=>o.lastExf,rk:o=>o.rk};
 const PG_V={risk:['late','지연 예상'],warn:['soon','여유 부족'],'':['ok','정상'],idle:['soon','투입 대기'],noexf:['','EX-F 없음'],small:['','잔량 소량'],sewn:['done','봉제 완료'],done:['done','완료']};
 function pgFilter(list){const F=LC.pgF||{};const q=(F.q||'').trim().toLowerCase();const from=(S.gwk||0)===0?ymd(new Date()):LC.date;const to=F.e?wkAdd(from,+F.e):null;
@@ -2782,12 +2793,12 @@ function pgHtml({lead,list,recent}){
     <div class="shBar"><label>봉제 완료 후 출고까지 (일수) <input type="number" min="0" max="30" value="${lead}" data-act2="pglead" style="width:58px"> <small class="mu">(워싱·완성 기간, 일요일·휴무일 제외 · 이 공장 모든 사용자 공유)</small></label><span class="spacer" style="flex:1"></span><small class="mu">실적 ${md(LC.date)} 기준 · 출고 파일 ${fl||'없음'}</small>${LC.pgS?'<button class="btn sm" data-act="pgreset">기본 순서</button>':''}</div>
     ${bar}<div class="tw"><table class="st pgt"><thead><tr>${th('st','스타일','','rowspan="2"')}${th('ln','현재 라인','n','rowspan="2"')}${th('rate','하루 생산','n','rowspan="2"')}${th('left','미봉제 잔량','n','rowspan="2"')}${th('open','미출고','n','rowspan="2"')}${th('pr','봉제 진행','','rowspan="2"')}<th colspan="5" class="pgh g1">가장 급한 납기</th><th colspan="3" class="pgh g2">전체 오더</th>${th('rk','판정','','rowspan="2"')}</tr><tr>${th('exf','EX-F','g1')}${th('n1','봉제 필요','n g1')}${th('wd1','작업일수','n g1')}${th('fin1','봉제 완료','g1')}${th('slack','여유','n g1')}${th('need','봉제 필요','n g2')}${th('fin','봉제 완료','g2')}${th('last','마지막 EX-F','g2')}</tr></thead><tbody>
     ${list.map(o=>{const op=LC.pgOpen.has(o.k),w=o.first,ln=o.lines.size,wd=v=>v?`<b>${v}일</b>${ln?` <small class="mu">${ln}개 라인</small>`:''}`:'<span class="mu">투입 대기</span>',q=o.ex.reduce((a,e)=>a+e.qty,0),pr=q?Math.max(0,1-o.need/q):1;const v=V[o.risk];
-      return `<tr class="${o.risk==='risk'||o.risk==='warn'?o.risk:''} pgr" data-act="pg" data-k="${esc(o.k)}"><td><span class="mu">${op?'▼':'▶'}</span> <b>${esc(o.k)}</b> <small class="mu">${o.buyers.length?`<span class="pgb">${esc(o.buyers.join('/'))}</span> `:''}${o.erps.length}개 오더</small></td><td class="n" title="${lnTx(o)}">${ln?`<b>${ln}</b>`:'-'}</td><td class="n">${o.rate?f(o.rate):'-'}</td><td class="n" ${o.left!=null?`title="${f(o.need)} ÷ ${f(o.rate)}"`:''}>${o.left!=null?`<b class="${o.left<=5?'lowd':''}">${o.left.toFixed(1)}일</b>`:'-'}</td><td class="n">${o.open?f(o.open):'-'}</td>
+      return `<tr class="${o.risk==='risk'||o.risk==='warn'?o.risk:''} pgr" data-act="pg" data-k="${esc(o.k)}"><td><span class="mu">${op?'▼':'▶'}</span> <b>${esc(avKey(o.k))}</b> <small class="mu">${o.buyers.length?`<span class="pgb">${esc(o.buyers.join('/'))}</span> `:''}${o.erps.length}개 오더</small></td><td class="n" title="${lnTx(o)}">${ln?`<b>${ln}</b>`:'-'}</td><td class="n">${o.rate?f(o.rate):'-'}</td><td class="n" ${o.left!=null?`title="${f(o.need)} ÷ ${f(o.rate)}"`:''}>${o.left!=null?`<b class="${o.left<=5?'lowd':''}">${o.left.toFixed(1)}일</b>`:'-'}</td><td class="n">${o.open?f(o.open):'-'}</td>
       <td><div class="pbar"><span style="width:${Math.round(pr*100)}%"></span></div><small>${pct(pr)}</small></td>
       ${w?`<td class="g1">${dws(w.exf)}</td><td class="n g1">${f(w.cum)}</td><td class="n g1">${wd(w.wd)}</td><td class="g1">${w.fin?dws(w.fin):'-'}</td><td class="n g1">${w.fin?sl(w.slack):'-'}</td>`:'<td class="g1">-</td><td class="n g1">-</td><td class="n g1">-</td><td class="g1">-</td><td class="n g1">-</td>'}
       ${o.need>0?`<td class="n g2">${f(o.need)}</td><td class="g2">${o.fin?dws(o.fin):'-'}</td>`:'<td class="n g2">-</td><td class="g2">-</td>'}<td class="g2">${o.lastExf?dws(o.lastExf):'-'}</td><td><span class="sst ${v[0]}">${v[1]}</span></td></tr>`+
-      (op?`<tr class="pgd"><td colspan="15">${ln?`<div>현재 라인 ${ln}개 <small class="mu">${lnTx(o)}</small></div>`:''}${o.ex.length?`<table class="st"><thead><tr><th>EX-F</th><th class="n">출고 수량</th><th class="n">봉제 필요</th><th class="n">누적</th><th class="n">작업일수</th><th>봉제 완료 예상</th><th>출고 가능</th><th class="n">여유</th><th>봉제할 오더</th></tr></thead><tbody>${o.ex.map(e=>`<tr class="${e.slack<0?'risk':e.slack!=null&&e.slack<3?'warn':''}"><td>${e.exf?dws(e.exf):'EX-F 없음'}</td><td class="n">${f(e.qty)}</td><td class="n">${e.need>0?f(e.need):'-'}</td><td class="n">${f(e.cum)}</td><td class="n">${e.need>0&&e.wd?e.wd+'일':'-'}</td><td>${e.need<=0?'<span class="sst done">봉제 완료</span>':e.fin?dws(e.fin):'-'}</td><td>${e.ready?dws(e.ready):'-'}</td><td class="n">${e.fin?sl(e.slack):'-'}</td><td class="wrap">${[...e.sts].map(([k,n])=>`${esc(k)} <small class="mu">${f(n)}</small>`).join(' · ')}</td></tr>`).join('')}</tbody></table>`:''}
-        <table class="st"><thead><tr><th>스타일 (ERP)</th><th>SO</th><th class="n">전체 오더</th><th class="n">이 공장 PO</th><th class="n">누계 봉제</th><th class="n">미출고</th><th class="n">봉제 필요</th></tr></thead><tbody>${o.erps.map(x=>`<tr><td>${esc(x.st)}</td><td>${esc(x.so||'-')}</td><td class="n">${f(x.order)}</td><td class="n">${f(x.po)}</td><td class="n">${x.none?'<span class="mu">생산 기록 없음</span>':f(x.cum)}</td><td class="n">${f(x.open)}</td><td class="n">${x.need>0?f(x.need):'-'}</td></tr>`).join('')}</tbody></table></td></tr>`:'')}).join('')||`<tr><td colspan="15" class="mu">${all.length?'조건에 맞는 스타일이 없습니다':'-'}</td></tr>`}</tbody></table></div>
+      (op?`<tr class="pgd"><td colspan="15">${ln?`<div>현재 라인 ${ln}개 <small class="mu">${lnTx(o)}</small></div>`:''}${o.ex.length?`<table class="st"><thead><tr><th>EX-F</th><th class="n">출고 수량</th><th class="n">봉제 필요</th><th class="n">누적</th><th class="n">작업일수</th><th>봉제 완료 예상</th><th>출고 가능</th><th class="n">여유</th><th>봉제할 오더</th></tr></thead><tbody>${o.ex.map(e=>`<tr class="${e.slack<0?'risk':e.slack!=null&&e.slack<3?'warn':''}"><td>${e.exf?dws(e.exf):'EX-F 없음'}</td><td class="n">${f(e.qty)}</td><td class="n">${e.need>0?f(e.need):'-'}</td><td class="n">${f(e.cum)}</td><td class="n">${e.need>0&&e.wd?e.wd+'일':'-'}</td><td>${e.need<=0?'<span class="sst done">봉제 완료</span>':e.fin?dws(e.fin):'-'}</td><td>${e.ready?dws(e.ready):'-'}</td><td class="n">${e.fin?sl(e.slack):'-'}</td><td class="wrap">${[...e.sts].map(([k,n])=>`${esc(stNm(k))} <small class="mu">${f(n)}</small>`).join(' · ')}</td></tr>`).join('')}</tbody></table>`:''}
+        <table class="st"><thead><tr><th>스타일 (ERP)</th><th>SO</th><th class="n">전체 오더</th><th class="n">이 공장 PO</th><th class="n">누계 봉제</th><th class="n">미출고</th><th class="n">봉제 필요</th></tr></thead><tbody>${o.erps.map(x=>`<tr><td title="${esc(x.st)}">${esc(stNm(x.st))}</td><td>${esc(x.so||'-')}</td><td class="n">${f(x.order)}</td><td class="n">${f(x.po)}</td><td class="n">${x.none?'<span class="mu">생산 기록 없음</span>':f(x.cum)}</td><td class="n">${f(x.open)}</td><td class="n">${x.need>0?f(x.need):'-'}</td></tr>`).join('')}</tbody></table></td></tr>`:'')}).join('')||`<tr><td colspan="15" class="mu">${all.length?'조건에 맞는 스타일이 없습니다':'-'}</td></tr>`}</tbody></table></div>
     <div class="legend2"><span><b>미봉제 잔량</b> = 아직 봉제하지 않은 전체 수량 ÷ 하루 생산 (<b class="lowd">주황</b> = 5일 이하, 다음 스타일 준비)</span><span><b>작업일수</b> = 봉제 필요 ÷ 하루 생산 (현재 라인 그대로일 때, 일요일·휴무일 제외)</span><span><b>가장 급한 납기의 봉제 필요</b> = 그 EX-F까지 나갈 오더의 누적 수량</span><span><b class="lt">지연 예상</b> = 봉제 완료 예상일 + ${lead}일이 EX-F보다 늦음</span><span><b style="color:#b26a00">여유 부족</b> = 여유 3일 미만</span><span><b style="color:#b26a00">투입 대기</b> = 최근 5일 하루 평균 100장 미만</span><span>전체 오더 = TIME LINE OUTPUT의 오더 (여러 공장이 나눠 하면 합계)</span>${stale?`<span>EX-F가 2주 넘게 지난 미출고 ${f(stale)}장은 제외 (출고완료 표시 확인)</span>`:''}</div></div>`}
 // 선택한 주의 마지막 실적일
 function lcPickDate(dates,full){
@@ -2821,7 +2832,7 @@ function renderCapa(){
   const lines=(D.lines||[]).slice();const mxL=Math.max(1,...lines.map(L=>Math.max(L.cap,L.out)));
   const lnK=L=>{const m=String(L.ln).match(/^(\d+)\s*([A-Z]?)/i);return m?(+m[1])*100+(m[2]?m[2].toUpperCase().charCodeAt(0)-64:0):99999};
   const NUL=v=>v==null||v===''||(typeof v==='number'&&isNaN(v));
-  const keyf={line:lnK,style:L=>(L.styles[0]||{}).st||'',sewer:L=>L.sewer,smv:L=>L.smv,target:L=>L.target,hours:L=>L.hours,cap:L=>L.cap,out:L=>L.out,ach:L=>L.cap?L.out/L.cap:null,effi:L=>L.effi,amt:L=>L.amt};
+  const keyf={line:lnK,style:L=>stNm((L.styles[0]||{}).st),sewer:L=>L.sewer,smv:L=>L.smv,target:L=>L.target,hours:L=>L.hours,cap:L=>L.cap,out:L=>L.out,ach:L=>L.cap?L.out/L.cap:null,effi:L=>L.effi,amt:L=>L.amt};
   const sorters={line:(a,b)=>lnK(a)-lnK(b)};
   {const kf=keyf[LC.sortL]||keyf.line,dr=LC.sortD||1;lines.sort((a,b)=>{const x=kf(a),y=kf(b);if(NUL(x)&&NUL(y))return lnK(a)-lnK(b);if(NUL(x))return 1;if(NUL(y))return -1;
     const c=typeof x==='string'?x.localeCompare(y):x-y;return c*dr||lnK(a)-lnK(b)})}
@@ -2829,7 +2840,7 @@ function renderCapa(){
   h+=`<div class="sec"><h3>라인별 캐파 vs 실적 · ${LC.date.slice(5).replace('-','/')} <small>캐파 = 시간당 TARGET × 근무시간 · 머리글을 누르면 오름/내림차순</small>
     <span class="sortb">${[['line',1,'라인순'],['ach',1,'달성률 낮은 순'],['effi',1,'효율 낮은 순']].map(([k,d,l])=>`<button class="fchip ${LC.sortL===k&&LC.sortD===d?'on':''}" data-act="lcsort" data-k="${k}" data-d="${d}">${l}</button>`).join('')}</span></h3>
     <div class="tw"><table class="st"><thead><tr>${th('line','라인')}${th('style','주 스타일')}${th('sewer','인원','n')}${th('smv','SMV','n')}${th('target','TARGET/h','n')}${th('hours','근무','n')}${th('cap','캐파','n')}${th('out','실적','n')}${th('ach','캐파 대비','','width:22%')}${th('ach','달성률','n')}${th('effi','효율','n')}${th('amt','금액','n')}</tr></thead><tbody>
-    ${lines.map(L=>{const a=L.cap?L.out/L.cap:null;return `<tr><td><b class="lnb">${esc(L.ln)}</b></td><td>${esc(L.styles.map(s=>s.st).slice(0,2).join(', '))}${L.styles.length>2?` <small class="mu">+${L.styles.length-2}</small>`:''}</td><td class="n">${L.sewer||'-'}</td><td class="n">${L.smv!=null?L.smv.toFixed(2):'-'}</td><td class="n">${L.target||'-'}</td><td class="n">${L.hours?L.hours.toFixed(1)+'h':'-'}</td><td class="n">${fmtN(Math.round(L.cap))}</td><td class="n"><b>${fmtN(L.out)}</b></td>
+    ${lines.map(L=>{const a=L.cap?L.out/L.cap:null;return `<tr><td><b class="lnb">${esc(L.ln)}</b></td><td title="${esc(L.styles.map(s=>s.st).join(', '))}">${esc(L.styles.map(s=>stNm(s.st)).slice(0,2).join(', '))}${L.styles.length>2?` <small class="mu">+${L.styles.length-2}</small>`:''}</td><td class="n">${L.sewer||'-'}</td><td class="n">${L.smv!=null?L.smv.toFixed(2):'-'}</td><td class="n">${L.target||'-'}</td><td class="n">${L.hours?L.hours.toFixed(1)+'h':'-'}</td><td class="n">${fmtN(Math.round(L.cap))}</td><td class="n"><b>${fmtN(L.out)}</b></td>
       <td><div class="cbar"><span class="c" style="width:${L.cap/mxL*100}%"></span><span class="o ${a!=null&&a<0.85?'low':''}" style="width:${L.out/mxL*100}%"></span></div></td><td class="n ${a!=null&&a<0.85?'lt':''}">${pct(a)}</td><td class="n" style="background:${lcColor(L.effi,'effi')}">${pct(L.effi)}</td><td class="n">${usd(L.amt)}</td></tr>`}).join('')}</tbody></table></div></div>`;
   // heatmap
   const allLines=[...new Set(md.flatMap(d=>LC.data.days[d].lines.map(L=>L.ln)))].sort((a,b)=>(+a||99)-(+b||99));
