@@ -288,7 +288,8 @@
   table.hm td:first-child{background:none;cursor:default}table.hm td.avg{outline:1px solid #98a2b3}
   table.hm.hr td{cursor:default}table.hm tr.tot td{background:#eef1f4}
   .pbar{display:inline-block;width:60%;height:8px;background:#eef1f4;border-radius:4px;overflow:hidden;vertical-align:middle;margin-right:6px}.pbar span{display:block;height:100%;background:#1a7f4b}
-  table.pgt tr.pgr{cursor:pointer}table.pgt>thead th{border-bottom:1px solid #dbe3ea}table.pgt th.pgh{text-align:center}table.pgt th.g1{background:#e3ecfb}table.pgt th.g2{background:#e6f3ec}table.pgt>*>tr>.g1:not(.g1~.g1),table.pgt>*>tr>.g2:not(.g2~.g2){border-left:2px solid #d5dde5}
+  .tbad{background:#c0262d;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px;margin-left:3px}
+  table.pgt th.srt:hover{filter:brightness(.96)}table.pgt tr.pgr{cursor:pointer}table.pgt>thead th{border-bottom:1px solid #dbe3ea}table.pgt th.pgh{text-align:center}table.pgt th.g1{background:#e3ecfb}table.pgt th.g2{background:#e6f3ec}table.pgt>*>tr>.g1:not(.g1~.g1),table.pgt>*>tr>.g2:not(.g2~.g2){border-left:2px solid #d5dde5}
  table.pgt tr.pgd>td{padding:8px 10px 14px 28px;background:#f8fafc}table.pgt tr.pgd table{margin-top:6px;background:#fff}table.pgt td.wrap{white-space:normal;min-width:220px}
   table.st tr.risk{background:#fdecea}table.st tr.warn{background:#fff7e6}
   .rbad{float:right;background:#c0262d;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px}
@@ -563,6 +564,7 @@
 <section id="g-ship"><h3>⑦ 주간 출고</h3>
   <figure><img loading="lazy" src="guide/ship.jpg" alt="주간 출고"></figure>
   <ol class="gnum"><li><b>주간 출고 / 선적 현황</b> — 이번 주 출고 계획·완료·지연을 보거나, 전체 선적 목록을 검색합니다. ◀ ▶로 주를 옮기고 바이어·공장으로 거를 수 있습니다. 맨 아래 <b>이월 · 지난 출고일인데 미출고</b>는 눌러서 펼쳐 봅니다.</li>
+    <li><b>스타일 진행</b> — 같은 스타일의 전체 오더를 납기 순으로 놓고, 지금 라인 수로 며칠 작업하면 봉제가 끝나는지와 EX-F에 맞는지를 봅니다. 제목을 누르면 오름·내림차순으로 정렬되고, 줄을 누르면 납기별로 펼쳐집니다. TIME LINE OUTPUT과 출고 스케줄이 모두 있어야 나옵니다.</li>
     <li><b>출고 스케줄 업로드</b> — 공장 출고 스케줄 엑셀을 올립니다. F6은 UNIQLO·CAB·AVIREX 3개 파일을 한 번에 선택하면 됩니다.</li></ol>
   <div class="gnote">💡 지연 건의 <b>지연 사유</b> 칸에 입력하면 자동 저장되고 모두에게 공유됩니다.</div>
 </section>
@@ -1865,7 +1867,7 @@ const TR_SUB=[ // 긴 문구부터 부분 치환
  ['같은 스타일의 전체 오더를 납기 순으로 놓고, 그 스타일을 하는 전체 라인의','All orders of a style in EX-F order, using all lines running that style,','Xếp mọi đơn của cùng mã theo EX-F, tính theo tất cả chuyền đang may mã đó,'],
  ['평균 생산으로 계산 · 줄을 누르면 납기별로 펼침','average output · click a row to open by EX-F','sản lượng TB · bấm dòng để xem theo EX-F'],
  ['봉제 완료 후 출고까지 (일수)','Days from sewing finish to shipment','Số ngày từ may xong đến xuất'],['봉제 완료 후 출고까지','From sewing finish to shipment','Từ may xong đến xuất'],['(워싱·완성 기간, 일요일·휴무일 제외 · 이 공장 모든 사용자 공유)','(washing & finishing, working days · shared in this factory)','(giặt & hoàn thành, ngày làm việc · dùng chung trong xưởng)'],
- ['가장 급한 납기의 봉제 필요','To sew for tightest EX-F','Cần may cho EX-F gấp nhất'],['그 EX-F까지 나갈 오더의 누적 수량','cumulative qty due by that EX-F','SL lũy kế phải xuất đến EX-F đó'],['가장 급한 납기','Tightest EX-F','EX-F gấp nhất'],['현재 라인 그대로일 때','with current lines','giữ nguyên số chuyền'],['마지막 EX-F','Last EX-F','EX-F cuối'],['가장 급한 EX-F','Tightest EX-F','EX-F gấp nhất'],['봉제 완료 예상일','expected sewing finish','ngày dự kiến may xong'],['봉제 완료 예상','Sewing finish','Dự kiến may xong'],['봉제 진행','Sewing progress','Tiến độ may'],['봉제할 오더','Orders to sew','Đơn cần may'],
+ ['스타일 진행 · 완료 예상 보기 (주간 출고)','Open style progress (Weekly shipment)','Xem tiến độ mã (Xuất hàng tuần)'],['생산 실적이 없습니다','No output data','Chưa có sản lượng'],['스타일 진행','Style progress','Tiến độ mã'],['기본 순서','Default order','Thứ tự mặc định'],['출고 파일','Shipment file','File xuất hàng'],['가장 급한 납기의 봉제 필요','To sew for tightest EX-F','Cần may cho EX-F gấp nhất'],['그 EX-F까지 나갈 오더의 누적 수량','cumulative qty due by that EX-F','SL lũy kế phải xuất đến EX-F đó'],['가장 급한 납기','Tightest EX-F','EX-F gấp nhất'],['현재 라인 그대로일 때','with current lines','giữ nguyên số chuyền'],['마지막 EX-F','Last EX-F','EX-F cuối'],['가장 급한 EX-F','Tightest EX-F','EX-F gấp nhất'],['봉제 완료 예상일','expected sewing finish','ngày dự kiến may xong'],['봉제 완료 예상','Sewing finish','Dự kiến may xong'],['봉제 진행','Sewing progress','Tiến độ may'],['봉제할 오더','Orders to sew','Đơn cần may'],
  ['생산 기록 없음','No output record','Chưa có sản lượng'],['전체 오더','Total order','Tổng đơn'],['이 공장 PO','This factory PO','PO xưởng này'],['누계 봉제','Sewn total','Lũy kế may'],
  ['저장했습니다 (모든 사용자 공유)','Saved (shared with all users)','Đã lưu (dùng chung)'],['0~30일 사이로 입력해 주세요','Enter 0–30 days','Nhập 0–30 ngày'],
  ['스타일 진행 · 완료 예상','Style progress · expected finish','Tiến độ mã · dự kiến xong'],['완료 예상','Expected finish','Dự kiến xong'],['최근 생산 없음','No recent output','Không sản xuất gần đây'],['생산 없음','No output','Không sản xuất'],['잔량 소량','Small balance','Còn ít'],['납기 불가','Cannot meet due','Không kịp hạn'],
@@ -2402,10 +2404,12 @@ function renderShip(){
   const root=$('shipRoot');if(!root)return;
   const brands=Object.keys(SH.files).sort();
   const chips=brands.map(b=>{const f=SH.files[b];return `<span class="fchipx"><b>${esc(b==='ALL'?'통합 파일':b)}</b> ${esc(f.date?f.date.slice(5).replace('-','/'):'')} · ${fmtN(f.n)}건<button data-act="rmfile" data-b="${esc(b)}" title="삭제">✕</button></span>`}).join('');
+  const pg=pgData(),nR=pg?pg.list.filter(x=>x.risk==='risk').length:0;
   let h=`<div class="shTop"><h2>주간 출고</h2>
-    <div class="stabs"><button class="${SH.tab==='week'?'on':''}" data-act="tab" data-t="week">주간 출고</button><button class="${SH.tab==='list'?'on':''}" data-act="tab" data-t="list">선적 현황</button></div>
+    <div class="stabs"><button class="${SH.tab==='week'?'on':''}" data-act="tab" data-t="week">주간 출고</button><button class="${SH.tab==='list'?'on':''}" data-act="tab" data-t="list">선적 현황</button><button class="${SH.tab==='prog'?'on':''}" data-act="tab" data-t="prog">스타일 진행${nR?` <span class="tbad">지연 ${nR}</span>`:''}</button></div>
     <span class="spacer"></span><div class="fchips2">${chips}</div>
     <button class="btn primary" data-act="upload">출고 스케줄 업로드</button></div>`;
+  if(SH.tab==='prog'){root.innerHTML=h+(pg?pgHtml(pg):`<div class="shEmpty"><b>생산 실적이 없습니다</b><p>라인운영현황 메뉴에서 TIME LINE OUTPUT 엑셀을 올리면 스타일별 완료 예상과 납기 판정이 나옵니다.</p></div>`);return}
   if(!SH.rows.length){h+=`<div class="shEmpty"><b>출고 스케줄 엑셀을 올려 주세요</b><p>여러 파일을 한 번에 선택하거나 이 화면에 끌어다 놓으면 됩니다. 브랜드는 파일 제목에서 자동으로 구분하고, 같은 브랜드를 다시 올리면 그 브랜드만 교체됩니다. EX-F 칸이 회색인 행은 선적완료로 처리합니다.</p></div>`;root.innerHTML=h;return}
   h+=SH.tab==='week'?shWeekHtml():shListHtml();
   root.innerHTML=h;
@@ -2516,6 +2520,9 @@ function shTsv(){const F=SH.rows.filter(shMatch).sort((a,b)=>(a.exf||'9').locale
   root.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;
     if(a==='upload')inp.click();
     else if(a==='tab'){SH.tab=el.dataset.t;renderShip()}
+    else if(a==='pg'){const k=el.dataset.k;if(LC.pgOpen.has(k))LC.pgOpen.delete(k);else LC.pgOpen.add(k);renderShip()}
+    else if(a==='pgsort'){const k=el.dataset.k;if(LC.pgS===k)LC.pgD=-LC.pgD;else{LC.pgS=k;LC.pgD=1}renderShip()}
+    else if(a==='pgreset'){LC.pgS=null;renderShip()}
     else if(a==='rmfile'){const b=el.dataset.b;const lbl=b==='ALL'?'통합 파일(전체 바이어)':b;if(!confirm(lbl+' 출고 스케줄을 서버에서 삭제할까요? (모든 사용자에게서 사라지고 되돌릴 수 없습니다)'))return;if(!await DB.deleteKind('shipment',b))return;SH.rows=SH.rows.filter(r=>r._k!==b);delete SH.files[b];renderShip()}
     else if(a==='wk'){SH.wk=el.dataset.abs?+el.dataset.d:(+el.dataset.d===0?0:SH.wk+(+el.dataset.d));renderShip()}
     else if(a==='wb'){SH.wBrand=el.dataset.v;renderShip()}
@@ -2528,7 +2535,8 @@ function shTsv(){const F=SH.rows.filter(shMatch).sort((a,b)=>(a.exf||'9').locale
     else if(a==='page'){SH.page=+el.dataset.p;renderShip();const tb=$('shTable');if(tb)tb.scrollIntoView({block:'start'})}
     else if(a==='copyTsv'){const txt=shTsv();try{await navigator.clipboard.writeText(txt);toast('복사했습니다. 엑셀에 붙여 넣으세요.')}catch(err){toast('자동 복사가 막혔습니다.')}}
   });
-  root.addEventListener('change',e=>{const el=e.target;
+  root.addEventListener('change',async e=>{const el=e.target;
+    if(e.target.dataset.act2==='pglead'){const n=Math.round(+e.target.value);if(e.target.value===''||!(n>=0&&n<=30)){toast('0~30일 사이로 입력해 주세요');renderShip();return}if(await DB.saveReason('cfg|lead',String(n))){SH.reasons['cfg|lead']=String(n);toast('저장했습니다 (모든 사용자 공유)')}renderShip();return}
     if(el.dataset.f){SH.f[el.dataset.f]=el.value;SH.page=1;renderShip()}
     else if(el.classList.contains('rsn')){const k=el.dataset.k,v=el.value.trim();DB.saveReason(k,v).then(ok=>{if(!ok)return;if(v)SH.reasons[k]=v;else delete SH.reasons[k];toast('지연 사유 저장됨 (모든 사용자 공유)')})}});
   root.addEventListener('input',e=>{if(e.target.id==='shWq'){clearTimeout(SH._t);const v=e.target.value;SH._t=setTimeout(()=>{SH.wQ=v;renderShip();const i=$('shWq');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},300)}});
@@ -2738,16 +2746,23 @@ function pgCalc(recent){
     const small=o.need>0&&o.need<=Math.min(500,Math.max(o.open,1)*0.03);
     o.risk=o.need<=0?(o.open>0?'sewn':'done'):small?'small':o.idle?(w?'risk':'idle'):w&&w.slack<0?'risk':w&&w.slack<3?'warn':!o.ex.some(e=>e.exf)?'noexf':'';
     if(o.erps.length||o.need>0||o.open>0)out.push(o)});
-  const rk={risk:0,warn:1,idle:2,'':3,noexf:4,small:5,sewn:6,done:7};
-  return{lead,list:out.sort((a,b)=>rk[a.risk]-rk[b.risk]||((a.worst?a.worst.slack:999)-(b.worst?b.worst.slack:999))||b.need-a.need)}}
-function pgHtml(recent){
-  const{lead,list}=pgCalc(recent);LC.pgOpen=LC.pgOpen||new Set();const nR=list.filter(x=>x.risk==='risk').length,f=v=>v==null?'-':fmtN(Math.round(v)),hasShip=SH.rows&&SH.rows.length;
+  const near=wkAdd(D0,14),rk=o=>o.risk==='idle'&&o.first&&o.first.exf<=near?2:({risk:0,warn:1,'':3,small:4,noexf:5,idle:6,sewn:7,done:8})[o.risk];out.forEach(o=>o.rk=rk(o));
+  return{lead,list:out.sort((a,b)=>a.rk-b.rk||((a.worst?a.worst.slack:999)-(b.worst?b.worst.slack:999))||(a.risk==='idle'?((a.first||{}).exf||'9').localeCompare((b.first||{}).exf||'9'):0)||b.need-a.need)}}
+function pgData(){const dates=lcDates();if(!dates.length)return null;const full=dates.filter(d=>lcFullDay(LC.data.days[d]));lcPickDate(dates,full);const recent=full.filter(d=>d<=LC.date).slice(-5);return recent.length?{...pgCalc(recent),recent}:null}
+const PG_COL={st:o=>o.k,ln:o=>o.lines.size||null,rate:o=>o.rate||null,open:o=>o.open||null,pr:o=>{const q=o.ex.reduce((a,e)=>a+e.qty,0);return q?1-o.need/q:1},
+  exf:o=>o.first&&o.first.exf,n1:o=>o.first&&o.first.cum,wd1:o=>o.first&&o.first.wd,fin1:o=>o.first&&o.first.fin,slack:o=>o.first&&o.first.fin?o.first.slack:null,need:o=>o.need||null,wd:o=>o.wd,fin:o=>o.fin,last:o=>o.lastExf,rk:o=>o.rk};
+function pgHtml({lead,list,recent}){
+  if(LC.pgS){const g=PG_COL[LC.pgS],D=LC.pgD;list=list.slice().sort((a,b)=>{const x=g(a),y=g(b);if(x==null||y==null)return x==null?(y==null?0:1):-1;  // 값이 없으면 항상 아래
+    return D*(typeof x==='string'?x.localeCompare(y,undefined,{numeric:true}):x-y)})}
+  const th=(k,l,c,at)=>`<th class="${c||''} srt ${LC.pgS===k?'on':''}" data-act="pgsort" data-k="${k}" ${at||''} title="클릭: 오름/내림차순">${l}<i>${LC.pgS===k?(LC.pgD>0?'▲':'▼'):'↕'}</i></th>`;
+  const md=d=>d?`${+d.slice(5,7)}/${+d.slice(8,10)}`:'-';const fl=Object.entries(SH.files||{}).sort().map(([b,x])=>`${b==='ALL'?'':esc(b)+' '}${md(x.date||x.at)}`).join(' · ');
+  LC.pgOpen=LC.pgOpen||new Set();const nR=list.filter(x=>x.risk==='risk').length,f=v=>v==null?'-':fmtN(Math.round(v)),hasShip=SH.rows&&SH.rows.length;
   const lnTx=o=>esc([...o.lines].sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true})).join(', '));
   const V={risk:['late','지연 예상'],warn:['soon','여유 부족'],idle:['soon','투입 대기'],'':['ok','정상'],noexf:['','EX-F 없음'],small:['','잔량 소량'],sewn:['done','봉제 완료'],done:['done','완료']};
   const sl=v=>v==null?'-':v<0?`<b class="lt">${-v}일 지연</b>`:`${v}일`;const stale=list.reduce((a,o)=>a+o.stale,0);
   return `<div class="sec"><h3>스타일 진행 · 완료 예상 <small>같은 스타일의 전체 오더를 납기 순으로 놓고, 그 스타일을 하는 전체 라인의 최근 ${recent.length}일 평균 생산으로 계산 · 줄을 누르면 납기별로 펼침${hasShip?'':' — 출고 스케줄이 없어 EX-F 비교는 비어 있음'}</small>${nR?`<span class="rbad">지연 예상 ${nR}건</span>`:''}</h3>
-    <div class="shBar"><label>봉제 완료 후 출고까지 (일수) <input type="number" min="0" max="30" value="${lead}" data-act2="pglead" style="width:58px"> <small class="mu">(워싱·완성 기간, 일요일·휴무일 제외 · 이 공장 모든 사용자 공유)</small></label></div>
-    <div class="tw"><table class="st pgt"><thead><tr><th rowspan="2">스타일</th><th rowspan="2" class="n">현재 라인</th><th rowspan="2" class="n">하루 생산</th><th rowspan="2" class="n">미출고</th><th rowspan="2" style="width:11%">봉제 진행</th><th colspan="5" class="pgh g1">가장 급한 납기</th><th colspan="4" class="pgh g2">전체 오더</th><th rowspan="2">판정</th></tr><tr><th class="g1">EX-F</th><th class="n g1">봉제 필요</th><th class="n g1">작업일수</th><th class="g1">봉제 완료</th><th class="n g1">여유</th><th class="n g2">봉제 필요</th><th class="n g2">작업일수</th><th class="g2">봉제 완료</th><th class="g2">마지막 EX-F</th></tr></thead><tbody>
+    <div class="shBar"><label>봉제 완료 후 출고까지 (일수) <input type="number" min="0" max="30" value="${lead}" data-act2="pglead" style="width:58px"> <small class="mu">(워싱·완성 기간, 일요일·휴무일 제외 · 이 공장 모든 사용자 공유)</small></label><span class="spacer" style="flex:1"></span><small class="mu">실적 ${md(LC.date)} 기준 · 출고 파일 ${fl||'없음'}</small>${LC.pgS?'<button class="btn sm" data-act="pgreset">기본 순서</button>':''}</div>
+    <div class="tw"><table class="st pgt"><thead><tr>${th('st','스타일','','rowspan="2"')}${th('ln','현재 라인','n','rowspan="2"')}${th('rate','하루 생산','n','rowspan="2"')}${th('open','미출고','n','rowspan="2"')}${th('pr','봉제 진행','','rowspan="2" style="width:11%"')}<th colspan="5" class="pgh g1">가장 급한 납기</th><th colspan="4" class="pgh g2">전체 오더</th>${th('rk','판정','','rowspan="2"')}</tr><tr>${th('exf','EX-F','g1')}${th('n1','봉제 필요','n g1')}${th('wd1','작업일수','n g1')}${th('fin1','봉제 완료','g1')}${th('slack','여유','n g1')}${th('need','봉제 필요','n g2')}${th('wd','작업일수','n g2')}${th('fin','봉제 완료','g2')}${th('last','마지막 EX-F','g2')}</tr></thead><tbody>
     ${list.map(o=>{const op=LC.pgOpen.has(o.k),w=o.first,ln=o.lines.size,wd=v=>v?`<b>${v}일</b>${ln?` <small class="mu">${ln}개 라인</small>`:''}`:'<span class="mu">투입 대기</span>',q=o.ex.reduce((a,e)=>a+e.qty,0),pr=q?Math.max(0,1-o.need/q):1;const v=V[o.risk];
       return `<tr class="${o.risk==='risk'||o.risk==='warn'?o.risk:''} pgr" data-act="pg" data-k="${esc(o.k)}"><td><span class="mu">${op?'▼':'▶'}</span> <b>${esc(o.k)}</b> <small class="mu">${o.erps.length}개 오더</small></td><td class="n" title="${lnTx(o)}">${ln?`<b>${ln}</b>`:'-'}</td><td class="n">${o.rate?f(o.rate):'-'}</td><td class="n">${o.open?f(o.open):'-'}</td>
       <td><div class="pbar"><span style="width:${Math.round(pr*100)}%"></span></div><small>${pct(pr)}</small></td>
@@ -2756,6 +2771,10 @@ function pgHtml(recent){
       (op?`<tr class="pgd"><td colspan="15">${ln?`<div>현재 라인 ${ln}개 <small class="mu">${lnTx(o)}</small></div>`:''}${o.ex.length?`<table class="st"><thead><tr><th>EX-F</th><th class="n">출고 수량</th><th class="n">봉제 필요</th><th class="n">누적</th><th class="n">작업일수</th><th>봉제 완료 예상</th><th>출고 가능</th><th class="n">여유</th><th>봉제할 오더</th></tr></thead><tbody>${o.ex.map(e=>`<tr class="${e.slack<0?'risk':e.slack!=null&&e.slack<3?'warn':''}"><td>${e.exf?dws(e.exf):'EX-F 없음'}</td><td class="n">${f(e.qty)}</td><td class="n">${e.need>0?f(e.need):'-'}</td><td class="n">${f(e.cum)}</td><td class="n">${e.need>0&&e.wd?e.wd+'일':'-'}</td><td>${e.need<=0?'<span class="sst done">봉제 완료</span>':e.fin?dws(e.fin):'-'}</td><td>${e.ready?dws(e.ready):'-'}</td><td class="n">${e.fin?sl(e.slack):'-'}</td><td class="wrap">${[...e.sts].map(([k,n])=>`${esc(k)} <small class="mu">${f(n)}</small>`).join(' · ')}</td></tr>`).join('')}</tbody></table>`:''}
         <table class="st"><thead><tr><th>스타일 (ERP)</th><th>SO</th><th class="n">전체 오더</th><th class="n">이 공장 PO</th><th class="n">누계 봉제</th><th class="n">미출고</th><th class="n">봉제 필요</th></tr></thead><tbody>${o.erps.map(x=>`<tr><td>${esc(x.st)}</td><td>${esc(x.so||'-')}</td><td class="n">${f(x.order)}</td><td class="n">${f(x.po)}</td><td class="n">${x.none?'<span class="mu">생산 기록 없음</span>':f(x.cum)}</td><td class="n">${f(x.open)}</td><td class="n">${x.need>0?f(x.need):'-'}</td></tr>`).join('')}</tbody></table></td></tr>`:'')}).join('')||'<tr><td colspan="15">-</td></tr>'}</tbody></table></div>
     <div class="legend2"><span><b>작업일수</b> = 봉제 필요 ÷ 하루 생산 (현재 라인 그대로일 때, 일요일·휴무일 제외)</span><span><b>가장 급한 납기의 봉제 필요</b> = 그 EX-F까지 나갈 오더의 누적 수량</span><span><b class="lt">지연 예상</b> = 봉제 완료 예상일 + ${lead}일이 EX-F보다 늦음</span><span><b style="color:#b26a00">여유 부족</b> = 여유 3일 미만</span><span><b style="color:#b26a00">투입 대기</b> = 최근 5일 하루 평균 100장 미만</span><span>전체 오더 = TIME LINE OUTPUT의 오더 (여러 공장이 나눠 하면 합계)</span>${stale?`<span>EX-F가 2주 넘게 지난 미출고 ${f(stale)}장은 제외 (출고완료 표시 확인)</span>`:''}</div></div>`}
+// 선택한 주의 마지막 실적일
+function lcPickDate(dates,full){
+  if(!LC.date||!LC.data.days[LC.date]){const sat=gwSat();const inW=d=>d>=gwMon()&&d<=sat;
+    LC.date=full.filter(inW).pop()||dates.filter(inW).pop()||full.filter(d=>d<=sat).pop()||dates.filter(d=>d<=sat).pop()||(full.length?full[full.length-1]:dates[dates.length-1])}}
 function renderCapa(){
   const root=$('capaRoot');if(!root)return;
   const dates=lcDates();
@@ -2763,8 +2782,7 @@ function renderCapa(){
   let h=`<div class="shTop"><h2>라인운영현황</h2><span class="spacer"></span><div class="fchips2">${files}</div><button class="btn primary" data-act="lcup">TIME LINE OUTPUT 업로드</button></div>`;
   if(!dates.length){root.innerHTML=h+`<div class="shEmpty"><b>TIME LINE OUTPUT 엑셀(월 파일)을 올려 주세요</b><p>일자 시트(01.12, 02.12 …)에서 라인별 인원·SMV·TARGET·시간대별 생산량을, SUMMARY 시트에서 일별 합계·BEP·스타일 진행을 읽습니다. 여러 달 파일을 올리면 이어서 보여 줍니다.</p></div>`;return}
   const full=dates.filter(d=>lcFullDay(LC.data.days[d]));
-  if(!LC.date||!LC.data.days[LC.date]){const sat=gwSat();const inW=d=>d>=gwMon()&&d<=sat;
-    LC.date=full.filter(inW).pop()||dates.filter(inW).pop()||full.filter(d=>d<=sat).pop()||dates.filter(d=>d<=sat).pop()||(full.length?full[full.length-1]:dates[dates.length-1])}
+  lcPickDate(dates,full);
   const D=LC.data.days[LC.date],T=lcDayTot(D);
   const mDates=dates.filter(d=>d.slice(0,7)===LC.date.slice(0,7)&&lcFullDay(LC.data.days[d]));
   const avg=k=>{const v=mDates.map(d=>lcDayTot(LC.data.days[d])[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
@@ -2809,7 +2827,7 @@ function renderCapa(){
   h+=`<div class="sec"><h3>시간대별 생산 · ${LC.date.slice(5).replace('-','/')} <small>시간당 TARGET 대비 · 빨강 = TARGET의 70% 미만</small></h3><div class="tw"><table class="hm hr"><thead><tr><th>라인</th><th class="n">TARGET</th>${hl.map(x=>`<th>${x}</th>`).join('')}<th>합계</th></tr></thead><tbody>
     ${(D.lines||[]).slice().sort(sorters.line).map(L=>`<tr><td><b>${esc(L.ln)}</b></td><td class="n">${L.target||'-'}</td>${L.hourly.slice(0,hl.length).map(v=>{const r=L.target?v/L.target:null;return `<td style="background:${v?(r<0.7?'#f9c9c5':r<0.95?'#fdf1c4':'#d7eedc'):'#f7f8fa'}">${v||''}</td>`}).join('')}<td><b>${fmtN(L.out)}</b></td></tr>`).join('')}
     <tr class="tot"><td><b>합계</b></td><td></td>${hl.map((_,k)=>`<td><b>${fmtN((D.lines||[]).reduce((a,L)=>a+(L.hourly[k]||0),0))}</b></td>`).join('')}<td><b>${fmtN(T.out)}</b></td></tr></tbody></table></div></div>`;
-  h+=pgHtml(full.filter(d=>d<=LC.date).slice(-5));
+  h+=`<div class="shBar"><button class="btn" data-act="goprog">스타일 진행 · 완료 예상 보기 (주간 출고) ▶</button></div>`;
   root.innerHTML=h;
 }
 (function(){
@@ -2820,10 +2838,9 @@ function renderCapa(){
     else if(a==='lcd'){LC.date=el.dataset.d;renderCapa()}
     else if(a==='lcsort'){const k=el.dataset.k;if(el.dataset.d){LC.sortL=k;LC.sortD=+el.dataset.d}else if(LC.sortL===k)LC.sortD=-(LC.sortD||1);else{LC.sortL=k;LC.sortD=1}renderCapa()}
     else if(a==='lchm'){LC.hm=el.dataset.k;renderCapa()}
-    else if(a==='pg'){const k=el.dataset.k;if(LC.pgOpen.has(k))LC.pgOpen.delete(k);else LC.pgOpen.add(k);renderCapa()}
+    else if(a==='goprog'){SH.tab='prog';if(location.hash==='#ship')renderShip();else location.hash='#ship'}
     else if(a==='lcrm'){const m=el.dataset.m;if(!confirm(m+' TIME LINE OUTPUT 데이터를 서버에서 삭제할까요? (모든 사용자에게서 사라집니다)'))return;DB.deleteKind('line_output',m).then(ok=>{if(!ok)return;Object.keys(LC.data.days).forEach(d=>{if(d.startsWith(m))delete LC.data.days[d]});Object.keys(LC.data.styles).forEach(k=>{if(LC.data.styles[k]._m===m)delete LC.data.styles[k]});delete LC.data.files[m];LC.date=null;renderCapa()})}});
-  root.addEventListener('change',async e=>{if(e.target.dataset.act2==='pglead'){const n=Math.round(+e.target.value);if(e.target.value===''||!(n>=0&&n<=30)){toast('0~30일 사이로 입력해 주세요');renderCapa();return}if(await DB.saveReason('cfg|lead',String(n))){SH.reasons['cfg|lead']=String(n);toast('저장했습니다 (모든 사용자 공유)')}renderCapa();return}
-    if(e.target.dataset.act2==='lcmon'){const m=e.target.value;const ds=lcDates().filter(d=>d.startsWith(m));LC.date=ds[ds.length-1];renderCapa()}});
+  root.addEventListener('change',async e=>{if(e.target.dataset.act2==='lcmon'){const m=e.target.value;const ds=lcDates().filter(d=>d.startsWith(m));LC.date=ds[ds.length-1];renderCapa()}});
   ['dragenter','dragover'].forEach(ev=>root.addEventListener(ev,e=>{e.preventDefault();root.classList.add('drag')}));
   ['dragleave','drop'].forEach(ev=>root.addEventListener(ev,e=>{e.preventDefault();root.classList.remove('drag')}));
   root.addEventListener('drop',e=>{const fs=[...e.dataTransfer.files].filter(f=>/\.xls[xm]$/i.test(f.name));if(fs.length)lcUpload(fs)});
