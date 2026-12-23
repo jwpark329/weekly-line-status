@@ -288,6 +288,8 @@
   table.hm td:first-child{background:none;cursor:default}table.hm td.avg{outline:1px solid #98a2b3}
   table.hm.hr td{cursor:default}table.hm tr.tot td{background:#eef1f4}
   .pbar{display:inline-block;width:60%;height:8px;background:#eef1f4;border-radius:4px;overflow:hidden;vertical-align:middle;margin-right:6px}.pbar span{display:block;height:100%;background:#1a7f4b}
+  table.pgt>*>tr:not(.pgd)>*{padding-left:6px;padding-right:6px;white-space:nowrap}table.pgt>thead th.srt i{margin-left:1px}table.pgt .pgr .pbar{width:42px;margin-right:4px}
+  .lowd{color:#c2570c}.pgb{display:inline-block;background:#eef2f7;color:#334155;border-radius:4px;padding:0 5px;font-weight:700}.pgf{margin:2px 0 10px}.pgf select,.pgf input{height:34px;border:1px solid #cbd5e1;border-radius:8px;padding:0 10px;background:#fff;font:inherit;font-size:13px}.pgf input{width:250px}.pgf .on{border-color:#2563eb;background:#eff6ff;font-weight:700}
   .tbad{background:#c0262d;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px;margin-left:3px}
   table.pgt th.srt:hover{filter:brightness(.96)}table.pgt tr.pgr{cursor:pointer}table.pgt>thead th{border-bottom:1px solid #dbe3ea}table.pgt th.pgh{text-align:center}table.pgt th.g1{background:#e3ecfb}table.pgt th.g2{background:#e6f3ec}table.pgt>*>tr>.g1:not(.g1~.g1),table.pgt>*>tr>.g2:not(.g2~.g2){border-left:2px solid #d5dde5}
  table.pgt tr.pgd>td{padding:8px 10px 14px 28px;background:#f8fafc}table.pgt tr.pgd table{margin-top:6px;background:#fff}table.pgt td.wrap{white-space:normal;min-width:220px}
@@ -1543,7 +1545,7 @@ function askUpload(kind,items,extra){
 }
 function setFac(code){const f=FACTORIES.find(x=>x.code===code);if(!f)return;FAC=f;try{localStorage.setItem('wls_fac',code)}catch(e){}
   try{S.sort=localStorage.getItem('wls_sort_'+code)||'actual'}catch(e){S.sort='actual'}if($('selSort'))$('selSort').value=S.sort;
-  if(document.getElementById('wkLabel'))weekLabel();S.data=null;SH.rows=[];SH.files={};SH.reasons={};LC.data={days:{},styles:{},files:{}};S.versions=[];DB.loadAll()}
+  if(document.getElementById('wkLabel'))weekLabel();S.data=null;SH.rows=[];SH.files={};SH.reasons={};LC.pgF=null;LC.data={days:{},styles:{},files:{}};S.versions=[];DB.loadAll()}
 
 /* ============ Supabase data layer ============ */
 const SB_URL='https://szykmmfztmgtvvhnispc.supabase.co';
@@ -1709,7 +1711,7 @@ const TR_EXACT={ // 문자열 전체가 이 값일 때만
  '월':['Mon','T2'],'화':['Tue','T3'],'수':['Wed','T4'],'목':['Thu','T5'],'금':['Fri','T6'],'토':['Sat','T7'],'일':['Sun','CN'],
  '개':['',''],'건수':['POs','Số PO'],'수량':['Qty','SL'],'라인':['Line','Chuyền'],'오더':['Order','Đơn'],
  '이전':['Prev','Trước'],'운영':['Running','Vận hành'],'현재':['Now','Hiện tại'],'평균':['Avg','TB'],'누계':['Cum.','Lũy kế'],'잔량':['Balance','Còn lại'],
- '작업일수':['Work days','Số ngày may'],'현재 라인':['Lines now','Chuyền hiện tại'],'지연 예상':['Late risk','Nguy cơ trễ'],'여유 부족':['Tight','Sát hạn'],'투입 대기':['Waiting input','Chờ vào chuyền'],'봉제 완료':['Sewn','May xong'],'봉제 필요':['To sew','Cần may'],'하루 생산':['Per day','SL/ngày'],'출고 수량':['Ship qty','SL xuất'],'출고 가능':['Ready','Sẵn sàng'],'여유':['Slack','Dư ngày'],'누적':['Cum.','Lũy kế'],'정상':['OK','Bình thường'],'완료':['Done','Xong'],'경과':['Elapsed','Đã qua'],'계획':['Plan','KH'],'실적':['Actual','Thực tế'],'상태':['Status','Trạng thái'],
+ '미봉제 잔량':['Unsewn (days)','Chưa may (ngày)'],'바이어 전체':['All buyers','Tất cả khách'],'바이어 미확인':['Unknown buyer','Chưa rõ khách'],'판정 전체':['All status','Tất cả đánh giá'],'EX-F 전체':['All EX-F','Tất cả EX-F'],'작업일수':['Work days','Số ngày may'],'현재 라인':['Lines now','Chuyền hiện tại'],'지연 예상':['Late risk','Nguy cơ trễ'],'여유 부족':['Tight','Sát hạn'],'투입 대기':['Waiting input','Chờ vào chuyền'],'봉제 완료':['Sewn','May xong'],'봉제 필요':['To sew','Cần may'],'하루 생산':['Per day','SL/ngày'],'출고 수량':['Ship qty','SL xuất'],'출고 가능':['Ready','Sẵn sàng'],'여유':['Slack','Dư ngày'],'누적':['Cum.','Lũy kế'],'정상':['OK','Bình thường'],'완료':['Done','Xong'],'경과':['Elapsed','Đã qua'],'계획':['Plan','KH'],'실적':['Actual','Thực tế'],'상태':['Status','Trạng thái'],
  '판정':['Result','Đánh giá'],'캐파':['Capa','Năng lực'],'효율':['Eff.','Hiệu suất'],'근무':['Hours','Giờ làm'],'인원':['Workers','Công nhân'],'배정':['Assigned','Phân bổ'],
  '합계':['Total','Tổng'],'공장':['Factory','Xưởng'],'브랜드':['Brand','Thương hiệu'],'시즌':['Season','Mùa'],'납기':['Due','Hạn giao'],'운송':['Ship via','Vận chuyển'],
  '목적지':['Destination','Nơi đến'],'메모':['Memo','Ghi chú'],'비고':['Remark','Ghi chú'],'내용':['Content','Nội dung'],'스타일':['Style','Mã hàng'],'파일':['File','File'],
@@ -1867,7 +1869,7 @@ const TR_SUB=[ // 긴 문구부터 부분 치환
  ['같은 스타일의 전체 오더를 납기 순으로 놓고, 그 스타일을 하는 전체 라인의','All orders of a style in EX-F order, using all lines running that style,','Xếp mọi đơn của cùng mã theo EX-F, tính theo tất cả chuyền đang may mã đó,'],
  ['평균 생산으로 계산 · 줄을 누르면 납기별로 펼침','average output · click a row to open by EX-F','sản lượng TB · bấm dòng để xem theo EX-F'],
  ['봉제 완료 후 출고까지 (일수)','Days from sewing finish to shipment','Số ngày từ may xong đến xuất'],['봉제 완료 후 출고까지','From sewing finish to shipment','Từ may xong đến xuất'],['(워싱·완성 기간, 일요일·휴무일 제외 · 이 공장 모든 사용자 공유)','(washing & finishing, working days · shared in this factory)','(giặt & hoàn thành, ngày làm việc · dùng chung trong xưởng)'],
- ['스타일 진행 · 완료 예상 보기 (주간 출고)','Open style progress (Weekly shipment)','Xem tiến độ mã (Xuất hàng tuần)'],['생산 실적이 없습니다','No output data','Chưa có sản lượng'],['스타일 진행','Style progress','Tiến độ mã'],['기본 순서','Default order','Thứ tự mặc định'],['출고 파일','Shipment file','File xuất hàng'],['가장 급한 납기의 봉제 필요','To sew for tightest EX-F','Cần may cho EX-F gấp nhất'],['그 EX-F까지 나갈 오더의 누적 수량','cumulative qty due by that EX-F','SL lũy kế phải xuất đến EX-F đó'],['가장 급한 납기','Tightest EX-F','EX-F gấp nhất'],['현재 라인 그대로일 때','with current lines','giữ nguyên số chuyền'],['마지막 EX-F','Last EX-F','EX-F cuối'],['가장 급한 EX-F','Tightest EX-F','EX-F gấp nhất'],['봉제 완료 예상일','expected sewing finish','ngày dự kiến may xong'],['봉제 완료 예상','Sewing finish','Dự kiến may xong'],['봉제 진행','Sewing progress','Tiến độ may'],['봉제할 오더','Orders to sew','Đơn cần may'],
+ ['스타일 진행 · 완료 예상 보기 (주간 출고)','Open style progress (Weekly shipment)','Xem tiến độ mã (Xuất hàng tuần)'],['생산 실적이 없습니다','No output data','Chưa có sản lượng'],['스타일 진행','Style progress','Tiến độ mã'],['기본 순서','Default order','Thứ tự mặc định'],['출고 파일','Shipment file','File xuất hàng'], ['아직 봉제하지 않은 전체 수량','all quantity not yet sewn','toàn bộ SL chưa may'],['5일 이하, 다음 스타일 준비','5 days or less, prepare next style','từ 5 ngày trở xuống, chuẩn bị mã tiếp'],['조건에 맞는 스타일이 없습니다','No matching styles','Không có mã phù hợp'],['스타일 / 오더 / SO / PO 검색','Search style / order / SO / PO','Tìm mã / đơn / SO / PO'],['가장 급한 납기의 봉제 필요','To sew for tightest EX-F','Cần may cho EX-F gấp nhất'],['그 EX-F까지 나갈 오더의 누적 수량','cumulative qty due by that EX-F','SL lũy kế phải xuất đến EX-F đó'],['가장 급한 납기','Tightest EX-F','EX-F gấp nhất'],['현재 라인 그대로일 때','with current lines','giữ nguyên số chuyền'],['마지막 EX-F','Last EX-F','EX-F cuối'],['가장 급한 EX-F','Tightest EX-F','EX-F gấp nhất'],['봉제 완료 예상일','expected sewing finish','ngày dự kiến may xong'],['봉제 완료 예상','Sewing finish','Dự kiến may xong'],['봉제 진행','Sewing progress','Tiến độ may'],['봉제할 오더','Orders to sew','Đơn cần may'],
  ['생산 기록 없음','No output record','Chưa có sản lượng'],['전체 오더','Total order','Tổng đơn'],['이 공장 PO','This factory PO','PO xưởng này'],['누계 봉제','Sewn total','Lũy kế may'],
  ['저장했습니다 (모든 사용자 공유)','Saved (shared with all users)','Đã lưu (dùng chung)'],['0~30일 사이로 입력해 주세요','Enter 0–30 days','Nhập 0–30 ngày'],
  ['스타일 진행 · 완료 예상','Style progress · expected finish','Tiến độ mã · dự kiến xong'],['완료 예상','Expected finish','Dự kiến xong'],['최근 생산 없음','No recent output','Không sản xuất gần đây'],['생산 없음','No output','Không sản xuất'],['잔량 소량','Small balance','Còn ít'],['납기 불가','Cannot meet due','Không kịp hạn'],
@@ -2522,6 +2524,7 @@ function shTsv(){const F=SH.rows.filter(shMatch).sort((a,b)=>(a.exf||'9').locale
     else if(a==='tab'){SH.tab=el.dataset.t;renderShip()}
     else if(a==='pg'){const k=el.dataset.k;if(LC.pgOpen.has(k))LC.pgOpen.delete(k);else LC.pgOpen.add(k);renderShip()}
     else if(a==='pgsort'){const k=el.dataset.k;if(LC.pgS===k)LC.pgD=-LC.pgD;else{LC.pgS=k;LC.pgD=1}renderShip()}
+    else if(a==='pgclear'){LC.pgF=null;renderShip()}
     else if(a==='pgreset'){LC.pgS=null;renderShip()}
     else if(a==='rmfile'){const b=el.dataset.b;const lbl=b==='ALL'?'통합 파일(전체 바이어)':b;if(!confirm(lbl+' 출고 스케줄을 서버에서 삭제할까요? (모든 사용자에게서 사라지고 되돌릴 수 없습니다)'))return;if(!await DB.deleteKind('shipment',b))return;SH.rows=SH.rows.filter(r=>r._k!==b);delete SH.files[b];renderShip()}
     else if(a==='wk'){SH.wk=el.dataset.abs?+el.dataset.d:(+el.dataset.d===0?0:SH.wk+(+el.dataset.d));renderShip()}
@@ -2536,10 +2539,12 @@ function shTsv(){const F=SH.rows.filter(shMatch).sort((a,b)=>(a.exf||'9').locale
     else if(a==='copyTsv'){const txt=shTsv();try{await navigator.clipboard.writeText(txt);toast('복사했습니다. 엑셀에 붙여 넣으세요.')}catch(err){toast('자동 복사가 막혔습니다.')}}
   });
   root.addEventListener('change',async e=>{const el=e.target;
+    if(el.dataset.pf){LC.pgF={...(LC.pgF||{}),[el.dataset.pf]:el.value};renderShip();return}
     if(e.target.dataset.act2==='pglead'){const n=Math.round(+e.target.value);if(e.target.value===''||!(n>=0&&n<=30)){toast('0~30일 사이로 입력해 주세요');renderShip();return}if(await DB.saveReason('cfg|lead',String(n))){SH.reasons['cfg|lead']=String(n);toast('저장했습니다 (모든 사용자 공유)')}renderShip();return}
     if(el.dataset.f){SH.f[el.dataset.f]=el.value;SH.page=1;renderShip()}
     else if(el.classList.contains('rsn')){const k=el.dataset.k,v=el.value.trim();DB.saveReason(k,v).then(ok=>{if(!ok)return;if(v)SH.reasons[k]=v;else delete SH.reasons[k];toast('지연 사유 저장됨 (모든 사용자 공유)')})}});
-  root.addEventListener('input',e=>{if(e.target.id==='shWq'){clearTimeout(SH._t);const v=e.target.value;SH._t=setTimeout(()=>{SH.wQ=v;renderShip();const i=$('shWq');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},300)}});
+  root.addEventListener('input',e=>{if(e.target.id==='pgQ'){if(e.isComposing)return;clearTimeout(SH._t);const v=e.target.value;SH._t=setTimeout(()=>{LC.pgF={...(LC.pgF||{}),q:v};renderShip();const i=$('pgQ');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},250);return}
+    if(e.target.id==='shWq'){clearTimeout(SH._t);const v=e.target.value;SH._t=setTimeout(()=>{SH.wQ=v;renderShip();const i=$('shWq');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},300)}});
   ['dragenter','dragover'].forEach(ev=>root.addEventListener(ev,e=>{e.preventDefault();root.classList.add('drag')}));
   ['dragleave','drop'].forEach(ev=>root.addEventListener(ev,e=>{e.preventDefault();root.classList.remove('drag')}));
   root.addEventListener('drop',e=>{const fs=[...e.dataTransfer.files].filter(f=>/\.xls[xm]$/i.test(f.name));if(fs.length)shUpload(fs)});
@@ -2707,6 +2712,7 @@ function renderBuyer(){const root=$('buyerRoot');if(!root)return;
 /* ---- 스타일 진행 · 완료 예상: 같은 스타일(347N126 등)의 전체 오더를 납기 순으로 세우고, 그 스타일을 하는 전체 라인의 생산으로 판정 ---- */
 const pgLead=()=>{const n=parseInt((SH.reasons||{})['cfg|lead'],10);return n>=0&&n<=30?n:5};
 function pgKey(st){const g=wkGroup(st).replace(/[,\s]+$/,'');const m=g.match(/^([A-Z0-9]*\d{5,})(L|S|A|TU)$/);return m?m[1]:g}  // HQ272435L · SN18421205054S → 뒤 글자 빼고 묶음
+const pgBrand=b=>{const u=String(b).toUpperCase().trim();return u==='TOYOSHIMA'?'AVIREX':u};
 function pgCalc(recent){
   const D0=LC.date,lead=pgLead();const hol=new Set((S.data&&S.data.holidays)||[]);
   const addWork=(from,n)=>{const d=new Date(from+'T00:00:00');let k=0,g=0;while(k<n&&g++<4000){d.setDate(d.getDate()+1);if(d.getDay()!==0&&!hol.has(ymd(d)))k++}return ymd(d)};
@@ -2718,7 +2724,7 @@ function pgCalc(recent){
     t.names.add(x.st.toUpperCase().trim());t.names.add(t.st.toUpperCase().trim());t.order=Math.max(t.order,x.order||0);t.cum+=x.cum||0;T.set(k,t)});
   recent.forEach(d=>LC.data.days[d].lines.forEach(L=>L.styles.forEach(x=>{if(!(x.out>0))return;const o=g(pgKey(x.st));o.day[d]=(o.day[d]||0)+x.out;if(x.out>=20){o.lines.add(L.ln);if(d===recent[recent.length-1])(o.now=o.now||new Set()).add(L.ln)}})));
   // 2) 출고: 이 공장 PO만
-  const K=new Map();(SH.rows||[]).forEach(r=>{if(r.fac&&String(r.fac)!==FAC.n)return;const n=String(r.erp||r.style||'').toUpperCase().trim();if(!n||!r.qty)return;(K.get(n)||K.set(n,[]).get(n)).push(r)});
+  const BR=new Map();const K=new Map();(SH.rows||[]).forEach(r=>{if(r.fac&&String(r.fac)!==FAC.n)return;const n=String(r.erp||r.style||'').toUpperCase().trim();if(!n||!r.qty)return;(K.get(n)||K.set(n,[]).get(n)).push(r);if(r.brand){const k=pgKey(n);(BR.get(k)||BR.set(k,new Map()).get(k)).set(pgBrand(r.brand),1)}});
   const used=new Set(),rest=new Map();
   const put=(o,rows,need,name)=>{ // 봉제된 수량은 납기가 빠른 PO부터 채움
     const op=rows.filter(r=>!r.shipped).sort((a,b)=>(a.exf||'9').localeCompare(b.exf||'9'));const total=op.reduce((a,r)=>a+r.qty,0);let sewn=Math.max(0,total-need),nd=0;
@@ -2737,11 +2743,12 @@ function pgCalc(recent){
   // 4) 납기 순 누적 → 봉제 완료 → 출고 가능일
   const out=[];G.forEach(o=>{const ds=recent.filter(d=>o.day[d]>0);const from=ds.length?recent.indexOf(ds[0]):0;o.rate=ds.length?ds.reduce((a,d)=>a+o.day[d],0)/(recent.length-from):0;
     if(o.now)o.lines=o.now;  // 현재 라인 = 마지막 실적일에 생산한 라인
+    o.buyers=[...(BR.get(o.k)||new Map()).keys()].sort();
     o.idle=o.rate<100;  // 하루 100장 미만이면 본격 투입 전으로 봄
     const by=new Map();o.q.forEach(x=>{const k=x.exf||'';const e=by.get(k)||{exf:x.exf,qty:0,need:0,sts:new Map()};e.qty+=x.qty;e.need+=x.need;if(x.need>0)e.sts.set(x.st,(e.sts.get(x.st)||0)+x.need);by.set(k,e)});
     o.ex=[...by.values()].sort((a,b)=>(a.exf||'9').localeCompare(b.exf||'9'));let cum=0;o.need=0;
     o.ex.forEach(e=>{e.need=Math.round(e.need);cum+=e.need;e.cum=cum;if(e.need>0&&!o.idle){e.wd=Math.min(3000,Math.ceil(cum/o.rate));e.fin=addWork(D0,e.wd);e.ready=addWork(e.fin,lead);if(e.exf)e.slack=dif(e.exf,e.ready)}
-      else if(e.need>0&&e.exf&&o.idle)e.slack=dif(e.exf,addWork(D0,lead+1))<0?-1:null});o.need=cum;
+      else if(e.need>0&&e.exf&&o.idle)e.slack=dif(e.exf,addWork(D0,lead+1))<0?-1:null});o.need=cum;o.left=cum>0&&!o.idle?cum/o.rate:null;  // 미봉제 잔량이 지금 속도로 며칠치인지
     const w=o.ex.filter(e=>e.slack!=null).sort((a,b)=>a.slack-b.slack)[0];o.worst=w||null;const last=o.ex.filter(e=>e.fin).pop();o.fin=last?last.fin:null;o.wd=last?last.wd:null;o.first=w||o.ex.find(e=>e.need>0&&e.exf)||null;const xs=o.ex.filter(e=>e.exf);o.lastExf=xs.length?xs[xs.length-1].exf:null;
     const small=o.need>0&&o.need<=Math.min(500,Math.max(o.open,1)*0.03);
     o.risk=o.need<=0?(o.open>0?'sewn':'done'):small?'small':o.idle?(w?'risk':'idle'):w&&w.slack<0?'risk':w&&w.slack<3?'warn':!o.ex.some(e=>e.exf)?'noexf':'';
@@ -2750,27 +2757,38 @@ function pgCalc(recent){
   return{lead,list:out.sort((a,b)=>a.rk-b.rk||((a.worst?a.worst.slack:999)-(b.worst?b.worst.slack:999))||(a.risk==='idle'?((a.first||{}).exf||'9').localeCompare((b.first||{}).exf||'9'):0)||b.need-a.need)}}
 function pgData(){const dates=lcDates();if(!dates.length)return null;const full=dates.filter(d=>lcFullDay(LC.data.days[d]));lcPickDate(dates,full);const recent=full.filter(d=>d<=LC.date).slice(-5);return recent.length?{...pgCalc(recent),recent}:null}
 const PG_COL={st:o=>o.k,ln:o=>o.lines.size||null,rate:o=>o.rate||null,open:o=>o.open||null,pr:o=>{const q=o.ex.reduce((a,e)=>a+e.qty,0);return q?1-o.need/q:1},
-  exf:o=>o.first&&o.first.exf,n1:o=>o.first&&o.first.cum,wd1:o=>o.first&&o.first.wd,fin1:o=>o.first&&o.first.fin,slack:o=>o.first&&o.first.fin?o.first.slack:null,need:o=>o.need||null,wd:o=>o.wd,fin:o=>o.fin,last:o=>o.lastExf,rk:o=>o.rk};
+  exf:o=>o.first&&o.first.exf,n1:o=>o.first&&o.first.cum,wd1:o=>o.first&&o.first.wd,fin1:o=>o.first&&o.first.fin,slack:o=>o.first&&o.first.fin?o.first.slack:null,need:o=>o.need||null,left:o=>o.left,fin:o=>o.fin,last:o=>o.lastExf,rk:o=>o.rk};
+const PG_V={risk:['late','지연 예상'],warn:['soon','여유 부족'],'':['ok','정상'],idle:['soon','투입 대기'],noexf:['','EX-F 없음'],small:['','잔량 소량'],sewn:['done','봉제 완료'],done:['done','완료']};
+function pgFilter(list){const F=LC.pgF||{};const q=(F.q||'').trim().toLowerCase();const from=(S.gwk||0)===0?ymd(new Date()):LC.date;const to=F.e?wkAdd(from,+F.e):null;
+  return list.filter(o=>(!F.b||(F.b==='__none'?!o.buyers.length:o.buyers.includes(F.b)))&&(!F.r||o.risk===(F.r==='ok'?'':F.r))&&(!to||(o.first&&o.first.exf<=to))&&
+    (!q||[o.k,...o.erps.flatMap(x=>[x.st,x.so]),...o.q.map(x=>x.po)].some(v=>v&&String(v).toLowerCase().includes(q))))}
 function pgHtml({lead,list,recent}){
+  const F=LC.pgF||{},all=list,buyers=[...new Set(all.flatMap(o=>o.buyers))].sort(),noB=all.some(o=>!o.buyers.length),on=F.b||F.q||F.r||F.e;list=pgFilter(all);
+  const opt=(v,l,c)=>`<option value="${esc(v)}" ${v===(c||'')?'selected':''}>${esc(l)}</option>`;
+  const bar=`<div class="shBar pgf"><select data-pf="b" class="${F.b?'on':''}">${opt('','바이어 전체',F.b)}${buyers.map(b=>opt(b,b,F.b)).join('')}${noB?opt('__none','바이어 미확인',F.b):''}</select>
+    <input type="search" id="pgQ" class="${F.q?'on':''}" placeholder="스타일 / 오더 / SO / PO 검색" value="${esc(F.q||'')}">
+    <select data-pf="r" class="${F.r?'on':''}">${opt('','판정 전체',F.r)}${Object.entries(PG_V).filter(([k])=>all.some(o=>o.risk===k)).map(([k,v])=>opt(k||'ok',v[1],F.r)).join('')}</select>
+    <select data-pf="e" class="${F.e?'on':''}">${opt('','EX-F 전체',F.e)}${[7,14,30].map(n=>opt(String(n),`EX-F ${n}일 이내`,F.e)).join('')}</select>
+    ${on?`<button class="btn sm" data-act="pgclear">초기화</button><small class="mu">${all.length}개 중 ${list.length}개</small>`:''}</div>`;
   if(LC.pgS){const g=PG_COL[LC.pgS],D=LC.pgD;list=list.slice().sort((a,b)=>{const x=g(a),y=g(b);if(x==null||y==null)return x==null?(y==null?0:1):-1;  // 값이 없으면 항상 아래
     return D*(typeof x==='string'?x.localeCompare(y,undefined,{numeric:true}):x-y)})}
   const th=(k,l,c,at)=>`<th class="${c||''} srt ${LC.pgS===k?'on':''}" data-act="pgsort" data-k="${k}" ${at||''} title="클릭: 오름/내림차순">${l}<i>${LC.pgS===k?(LC.pgD>0?'▲':'▼'):'↕'}</i></th>`;
   const md=d=>d?`${+d.slice(5,7)}/${+d.slice(8,10)}`:'-';const fl=Object.entries(SH.files||{}).sort().map(([b,x])=>`${b==='ALL'?'':esc(b)+' '}${md(x.date||x.at)}`).join(' · ');
-  LC.pgOpen=LC.pgOpen||new Set();const nR=list.filter(x=>x.risk==='risk').length,f=v=>v==null?'-':fmtN(Math.round(v)),hasShip=SH.rows&&SH.rows.length;
+  LC.pgOpen=LC.pgOpen||new Set();const nR=all.filter(x=>x.risk==='risk').length,f=v=>v==null?'-':fmtN(Math.round(v)),hasShip=SH.rows&&SH.rows.length;
   const lnTx=o=>esc([...o.lines].sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true})).join(', '));
-  const V={risk:['late','지연 예상'],warn:['soon','여유 부족'],idle:['soon','투입 대기'],'':['ok','정상'],noexf:['','EX-F 없음'],small:['','잔량 소량'],sewn:['done','봉제 완료'],done:['done','완료']};
-  const sl=v=>v==null?'-':v<0?`<b class="lt">${-v}일 지연</b>`:`${v}일`;const stale=list.reduce((a,o)=>a+o.stale,0);
+  const V=PG_V;
+  const sl=v=>v==null?'-':v<0?`<b class="lt">${-v}일 지연</b>`:`${v}일`;const stale=all.reduce((a,o)=>a+o.stale,0);
   return `<div class="sec"><h3>스타일 진행 · 완료 예상 <small>같은 스타일의 전체 오더를 납기 순으로 놓고, 그 스타일을 하는 전체 라인의 최근 ${recent.length}일 평균 생산으로 계산 · 줄을 누르면 납기별로 펼침${hasShip?'':' — 출고 스케줄이 없어 EX-F 비교는 비어 있음'}</small>${nR?`<span class="rbad">지연 예상 ${nR}건</span>`:''}</h3>
     <div class="shBar"><label>봉제 완료 후 출고까지 (일수) <input type="number" min="0" max="30" value="${lead}" data-act2="pglead" style="width:58px"> <small class="mu">(워싱·완성 기간, 일요일·휴무일 제외 · 이 공장 모든 사용자 공유)</small></label><span class="spacer" style="flex:1"></span><small class="mu">실적 ${md(LC.date)} 기준 · 출고 파일 ${fl||'없음'}</small>${LC.pgS?'<button class="btn sm" data-act="pgreset">기본 순서</button>':''}</div>
-    <div class="tw"><table class="st pgt"><thead><tr>${th('st','스타일','','rowspan="2"')}${th('ln','현재 라인','n','rowspan="2"')}${th('rate','하루 생산','n','rowspan="2"')}${th('open','미출고','n','rowspan="2"')}${th('pr','봉제 진행','','rowspan="2" style="width:11%"')}<th colspan="5" class="pgh g1">가장 급한 납기</th><th colspan="4" class="pgh g2">전체 오더</th>${th('rk','판정','','rowspan="2"')}</tr><tr>${th('exf','EX-F','g1')}${th('n1','봉제 필요','n g1')}${th('wd1','작업일수','n g1')}${th('fin1','봉제 완료','g1')}${th('slack','여유','n g1')}${th('need','봉제 필요','n g2')}${th('wd','작업일수','n g2')}${th('fin','봉제 완료','g2')}${th('last','마지막 EX-F','g2')}</tr></thead><tbody>
+    ${bar}<div class="tw"><table class="st pgt"><thead><tr>${th('st','스타일','','rowspan="2"')}${th('ln','현재 라인','n','rowspan="2"')}${th('rate','하루 생산','n','rowspan="2"')}${th('left','미봉제 잔량','n','rowspan="2"')}${th('open','미출고','n','rowspan="2"')}${th('pr','봉제 진행','','rowspan="2"')}<th colspan="5" class="pgh g1">가장 급한 납기</th><th colspan="3" class="pgh g2">전체 오더</th>${th('rk','판정','','rowspan="2"')}</tr><tr>${th('exf','EX-F','g1')}${th('n1','봉제 필요','n g1')}${th('wd1','작업일수','n g1')}${th('fin1','봉제 완료','g1')}${th('slack','여유','n g1')}${th('need','봉제 필요','n g2')}${th('fin','봉제 완료','g2')}${th('last','마지막 EX-F','g2')}</tr></thead><tbody>
     ${list.map(o=>{const op=LC.pgOpen.has(o.k),w=o.first,ln=o.lines.size,wd=v=>v?`<b>${v}일</b>${ln?` <small class="mu">${ln}개 라인</small>`:''}`:'<span class="mu">투입 대기</span>',q=o.ex.reduce((a,e)=>a+e.qty,0),pr=q?Math.max(0,1-o.need/q):1;const v=V[o.risk];
-      return `<tr class="${o.risk==='risk'||o.risk==='warn'?o.risk:''} pgr" data-act="pg" data-k="${esc(o.k)}"><td><span class="mu">${op?'▼':'▶'}</span> <b>${esc(o.k)}</b> <small class="mu">${o.erps.length}개 오더</small></td><td class="n" title="${lnTx(o)}">${ln?`<b>${ln}</b>`:'-'}</td><td class="n">${o.rate?f(o.rate):'-'}</td><td class="n">${o.open?f(o.open):'-'}</td>
+      return `<tr class="${o.risk==='risk'||o.risk==='warn'?o.risk:''} pgr" data-act="pg" data-k="${esc(o.k)}"><td><span class="mu">${op?'▼':'▶'}</span> <b>${esc(o.k)}</b> <small class="mu">${o.buyers.length?`<span class="pgb">${esc(o.buyers.join('/'))}</span> `:''}${o.erps.length}개 오더</small></td><td class="n" title="${lnTx(o)}">${ln?`<b>${ln}</b>`:'-'}</td><td class="n">${o.rate?f(o.rate):'-'}</td><td class="n" ${o.left!=null?`title="${f(o.need)} ÷ ${f(o.rate)}"`:''}>${o.left!=null?`<b class="${o.left<=5?'lowd':''}">${o.left.toFixed(1)}일</b>`:'-'}</td><td class="n">${o.open?f(o.open):'-'}</td>
       <td><div class="pbar"><span style="width:${Math.round(pr*100)}%"></span></div><small>${pct(pr)}</small></td>
       ${w?`<td class="g1">${dws(w.exf)}</td><td class="n g1">${f(w.cum)}</td><td class="n g1">${wd(w.wd)}</td><td class="g1">${w.fin?dws(w.fin):'-'}</td><td class="n g1">${w.fin?sl(w.slack):'-'}</td>`:'<td class="g1">-</td><td class="n g1">-</td><td class="n g1">-</td><td class="g1">-</td><td class="n g1">-</td>'}
-      ${o.need>0?`<td class="n g2">${f(o.need)}</td><td class="n g2">${wd(o.wd)}</td><td class="g2">${o.fin?dws(o.fin):'-'}</td>`:'<td class="n g2">-</td><td class="n g2">-</td><td class="g2">-</td>'}<td class="g2">${o.lastExf?dws(o.lastExf):'-'}</td><td><span class="sst ${v[0]}">${v[1]}</span></td></tr>`+
+      ${o.need>0?`<td class="n g2">${f(o.need)}</td><td class="g2">${o.fin?dws(o.fin):'-'}</td>`:'<td class="n g2">-</td><td class="g2">-</td>'}<td class="g2">${o.lastExf?dws(o.lastExf):'-'}</td><td><span class="sst ${v[0]}">${v[1]}</span></td></tr>`+
       (op?`<tr class="pgd"><td colspan="15">${ln?`<div>현재 라인 ${ln}개 <small class="mu">${lnTx(o)}</small></div>`:''}${o.ex.length?`<table class="st"><thead><tr><th>EX-F</th><th class="n">출고 수량</th><th class="n">봉제 필요</th><th class="n">누적</th><th class="n">작업일수</th><th>봉제 완료 예상</th><th>출고 가능</th><th class="n">여유</th><th>봉제할 오더</th></tr></thead><tbody>${o.ex.map(e=>`<tr class="${e.slack<0?'risk':e.slack!=null&&e.slack<3?'warn':''}"><td>${e.exf?dws(e.exf):'EX-F 없음'}</td><td class="n">${f(e.qty)}</td><td class="n">${e.need>0?f(e.need):'-'}</td><td class="n">${f(e.cum)}</td><td class="n">${e.need>0&&e.wd?e.wd+'일':'-'}</td><td>${e.need<=0?'<span class="sst done">봉제 완료</span>':e.fin?dws(e.fin):'-'}</td><td>${e.ready?dws(e.ready):'-'}</td><td class="n">${e.fin?sl(e.slack):'-'}</td><td class="wrap">${[...e.sts].map(([k,n])=>`${esc(k)} <small class="mu">${f(n)}</small>`).join(' · ')}</td></tr>`).join('')}</tbody></table>`:''}
-        <table class="st"><thead><tr><th>스타일 (ERP)</th><th>SO</th><th class="n">전체 오더</th><th class="n">이 공장 PO</th><th class="n">누계 봉제</th><th class="n">미출고</th><th class="n">봉제 필요</th></tr></thead><tbody>${o.erps.map(x=>`<tr><td>${esc(x.st)}</td><td>${esc(x.so||'-')}</td><td class="n">${f(x.order)}</td><td class="n">${f(x.po)}</td><td class="n">${x.none?'<span class="mu">생산 기록 없음</span>':f(x.cum)}</td><td class="n">${f(x.open)}</td><td class="n">${x.need>0?f(x.need):'-'}</td></tr>`).join('')}</tbody></table></td></tr>`:'')}).join('')||'<tr><td colspan="15">-</td></tr>'}</tbody></table></div>
-    <div class="legend2"><span><b>작업일수</b> = 봉제 필요 ÷ 하루 생산 (현재 라인 그대로일 때, 일요일·휴무일 제외)</span><span><b>가장 급한 납기의 봉제 필요</b> = 그 EX-F까지 나갈 오더의 누적 수량</span><span><b class="lt">지연 예상</b> = 봉제 완료 예상일 + ${lead}일이 EX-F보다 늦음</span><span><b style="color:#b26a00">여유 부족</b> = 여유 3일 미만</span><span><b style="color:#b26a00">투입 대기</b> = 최근 5일 하루 평균 100장 미만</span><span>전체 오더 = TIME LINE OUTPUT의 오더 (여러 공장이 나눠 하면 합계)</span>${stale?`<span>EX-F가 2주 넘게 지난 미출고 ${f(stale)}장은 제외 (출고완료 표시 확인)</span>`:''}</div></div>`}
+        <table class="st"><thead><tr><th>스타일 (ERP)</th><th>SO</th><th class="n">전체 오더</th><th class="n">이 공장 PO</th><th class="n">누계 봉제</th><th class="n">미출고</th><th class="n">봉제 필요</th></tr></thead><tbody>${o.erps.map(x=>`<tr><td>${esc(x.st)}</td><td>${esc(x.so||'-')}</td><td class="n">${f(x.order)}</td><td class="n">${f(x.po)}</td><td class="n">${x.none?'<span class="mu">생산 기록 없음</span>':f(x.cum)}</td><td class="n">${f(x.open)}</td><td class="n">${x.need>0?f(x.need):'-'}</td></tr>`).join('')}</tbody></table></td></tr>`:'')}).join('')||`<tr><td colspan="15" class="mu">${all.length?'조건에 맞는 스타일이 없습니다':'-'}</td></tr>`}</tbody></table></div>
+    <div class="legend2"><span><b>미봉제 잔량</b> = 아직 봉제하지 않은 전체 수량 ÷ 하루 생산 (<b class="lowd">주황</b> = 5일 이하, 다음 스타일 준비)</span><span><b>작업일수</b> = 봉제 필요 ÷ 하루 생산 (현재 라인 그대로일 때, 일요일·휴무일 제외)</span><span><b>가장 급한 납기의 봉제 필요</b> = 그 EX-F까지 나갈 오더의 누적 수량</span><span><b class="lt">지연 예상</b> = 봉제 완료 예상일 + ${lead}일이 EX-F보다 늦음</span><span><b style="color:#b26a00">여유 부족</b> = 여유 3일 미만</span><span><b style="color:#b26a00">투입 대기</b> = 최근 5일 하루 평균 100장 미만</span><span>전체 오더 = TIME LINE OUTPUT의 오더 (여러 공장이 나눠 하면 합계)</span>${stale?`<span>EX-F가 2주 넘게 지난 미출고 ${f(stale)}장은 제외 (출고완료 표시 확인)</span>`:''}</div></div>`}
 // 선택한 주의 마지막 실적일
 function lcPickDate(dates,full){
   if(!LC.date||!LC.data.days[LC.date]){const sat=gwSat();const inW=d=>d>=gwMon()&&d<=sat;
