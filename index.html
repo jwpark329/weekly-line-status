@@ -290,7 +290,7 @@
   .pbar{display:inline-block;width:60%;height:8px;background:#eef1f4;border-radius:4px;overflow:hidden;vertical-align:middle;margin-right:6px}.pbar span{display:block;height:100%;background:#1a7f4b}
   table.pgt>*>tr:not(.pgd)>*{padding-left:6px;padding-right:6px;white-space:nowrap}table.pgt>thead th.srt i{margin-left:1px}table.pgt .pgr .pbar{width:42px;margin-right:4px}
   .lowd{color:#c2570c}.pgb{display:inline-block;background:#eef2f7;color:#334155;border-radius:4px;padding:0 5px;font-weight:700}.pgf{margin:2px 0 10px}.pgf select,.pgf input{height:34px;border:1px solid #cbd5e1;border-radius:8px;padding:0 10px;background:#fff;font:inherit;font-size:13px}.pgf input{width:250px}.pgf .on{border-color:#2563eb;background:#eff6ff;font-weight:700}
-  .tbad{background:#c0262d;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px;margin-left:3px}
+  .tdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:4px;vertical-align:middle;background:#1a9b53}.tdot.bad{background:#d92d20}
   table.pgt th.srt:hover{filter:brightness(.96)}table.pgt tr.pgr{cursor:pointer}table.pgt>thead th{border-bottom:1px solid #dbe3ea}table.pgt th.pgh{text-align:center}table.pgt th.g1{background:#e3ecfb}table.pgt th.g2{background:#e6f3ec}table.pgt>*>tr>.g1:not(.g1~.g1),table.pgt>*>tr>.g2:not(.g2~.g2){border-left:2px solid #d5dde5}
  table.pgt tr.pgd>td{padding:8px 10px 14px 28px;background:#f8fafc}table.pgt tr.pgd table{margin-top:6px;background:#fff}table.pgt td.wrap{white-space:normal;min-width:220px}
   table.st tr.risk{background:#fdecea}table.st tr.warn{background:#fff7e6}
@@ -566,7 +566,7 @@
 <section id="g-ship"><h3>⑦ 주간 출고</h3>
   <figure><img loading="lazy" src="guide/ship.jpg" alt="주간 출고"></figure>
   <ol class="gnum"><li><b>주간 출고 / 선적 현황</b> — 이번 주 출고 계획·완료·지연을 보거나, 전체 선적 목록을 검색합니다. ◀ ▶로 주를 옮기고 바이어·공장으로 거를 수 있습니다. 맨 아래 <b>이월 · 지난 출고일인데 미출고</b>는 눌러서 펼쳐 봅니다.</li>
-    <li><b>스타일 진행</b> — 같은 스타일의 전체 오더를 납기 순으로 놓고, 지금 라인 수로 며칠 작업하면 봉제가 끝나는지와 EX-F에 맞는지를 봅니다. 제목을 누르면 오름·내림차순으로 정렬되고, 줄을 누르면 납기별로 펼쳐집니다. TIME LINE OUTPUT과 출고 스케줄이 모두 있어야 나옵니다.</li>
+    <li><b>스타일 진행</b> — 같은 스타일의 전체 오더를 납기 순으로 놓고, 지금 라인 수로 며칠 작업하면 봉제가 끝나는지와 EX-F에 맞는지를 봅니다. 제목을 누르면 오름·내림차순으로 정렬되고, 줄을 누르면 납기별로 펼쳐집니다. TIME LINE OUTPUT과 출고 스케줄이 모두 있어야 나옵니다. 탭 옆 동그라미는 <b style="color:#d92d20">빨강</b> = 지연 예상 있음, <b style="color:#1a9b53">초록</b> = 지연 예상 없음입니다.</li>
     <li><b>출고 스케줄 업로드</b> — 공장 출고 스케줄 엑셀을 올립니다. F6은 UNIQLO·CAB·AVIREX 3개 파일을 한 번에 선택하면 됩니다.</li></ol>
   <div class="gnote">💡 지연 건의 <b>지연 사유</b> 칸에 입력하면 자동 저장되고 모두에게 공유됩니다.</div>
 </section>
@@ -1882,7 +1882,7 @@ const TR_SUB=[ // 긴 문구부터 부분 치환
  ['스타일 진행 · 완료 예상 보기 (주간 출고)','Open style progress (Weekly shipment)','Xem tiến độ mã (Xuất hàng tuần)'],['생산 실적이 없습니다','No output data','Chưa có sản lượng'],['스타일 진행','Style progress','Tiến độ mã'],['기본 순서','Default order','Thứ tự mặc định'],['출고 파일','Shipment file','File xuất hàng'], ['아직 봉제하지 않은 전체 수량','all quantity not yet sewn','toàn bộ SL chưa may'],['5일 이하, 다음 스타일 준비','5 days or less, prepare next style','từ 5 ngày trở xuống, chuẩn bị mã tiếp'],['조건에 맞는 스타일이 없습니다','No matching styles','Không có mã phù hợp'],['스타일 / 오더 / SO / PO 검색','Search style / order / SO / PO','Tìm mã / đơn / SO / PO'],['가장 급한 납기의 봉제 필요','To sew for tightest EX-F','Cần may cho EX-F gấp nhất'],['그 EX-F까지 나갈 오더의 누적 수량','cumulative qty due by that EX-F','SL lũy kế phải xuất đến EX-F đó'],['가장 급한 납기','Tightest EX-F','EX-F gấp nhất'],['현재 라인 그대로일 때','with current lines','giữ nguyên số chuyền'],['마지막 EX-F','Last EX-F','EX-F cuối'],['가장 급한 EX-F','Tightest EX-F','EX-F gấp nhất'],['봉제 완료 예상일','expected sewing finish','ngày dự kiến may xong'],['봉제 완료 예상','Sewing finish','Dự kiến may xong'],['봉제 진행','Sewing progress','Tiến độ may'],['봉제할 오더','Orders to sew','Đơn cần may'],
  ['생산 기록 없음','No output record','Chưa có sản lượng'],['전체 오더','Total order','Tổng đơn'],['이 공장 PO','This factory PO','PO xưởng này'],['누계 봉제','Sewn total','Lũy kế may'],
  ['저장했습니다 (모든 사용자 공유)','Saved (shared with all users)','Đã lưu (dùng chung)'],['0~30일 사이로 입력해 주세요','Enter 0–30 days','Nhập 0–30 ngày'],
- ['스타일 진행 · 완료 예상','Style progress · expected finish','Tiến độ mã · dự kiến xong'],['완료 예상','Expected finish','Dự kiến xong'],['최근 생산 없음','No recent output','Không sản xuất gần đây'],['생산 없음','No output','Không sản xuất'],['잔량 소량','Small balance','Còn ít'],['납기 불가','Cannot meet due','Không kịp hạn'],
+ ['지연 예상 없음','No late risk','Không có nguy cơ trễ'],['스타일 진행 · 완료 예상','Style progress · expected finish','Tiến độ mã · dự kiến xong'],['완료 예상','Expected finish','Dự kiến xong'],['최근 생산 없음','No recent output','Không sản xuất gần đây'],['생산 없음','No output','Không sản xuất'],['잔량 소량','Small balance','Còn ít'],['납기 불가','Cannot meet due','Không kịp hạn'],
  ['바이어별 라인 수','Lines by buyer','Số chuyền theo khách'],['배정 비율','Share','Tỷ lệ'],['현재 운용','Current','Hiện tại'],['생산 실적 기준','by production actuals','theo thực tế sản xuất'],['라인 스케줄 기준','by line schedule','theo lịch chuyền'],['일평균 배정','avg daily assigned','phân bổ TB ngày'],['가동','Working','Làm việc'],
  ['생산 실적','production actuals','thực tế sản xuất'],['운영','running','vận hành'],
  ['라인별 캐파 vs 실적','Capa vs actual by line','Năng lực vs thực tế theo chuyền'],['라인 × 일자 히트맵','Line × day heatmap','Bản đồ nhiệt chuyền × ngày'],['시간대별 생산','Hourly output','Sản lượng theo giờ'],['일별 생산 추이','Daily output trend','Xu hướng sản lượng ngày'],
@@ -2418,8 +2418,9 @@ function renderShip(){
   const brands=Object.keys(SH.files).sort();
   const chips=brands.map(b=>{const f=SH.files[b];return `<span class="fchipx"><b>${esc(b==='ALL'?'통합 파일':b)}</b> ${esc(f.date?f.date.slice(5).replace('-','/'):'')} · ${fmtN(f.n)}건<button data-act="rmfile" data-b="${esc(b)}" title="삭제">✕</button></span>`}).join('');
   const pg=pgData(),nR=pg?pg.list.filter(x=>x.risk==='risk').length:0;
+  const pgTip=nR?`지연 예상 ${nR}건`:'지연 예상 없음',pgDot=pg&&SH.rows.length?` <span class="tdot ${nR?'bad':''}" role="img" title="${pgTip}" aria-label="${pgTip}"></span>`:'';  // 실적·출고 데이터가 모두 있을 때만 표시
   let h=`<div class="shTop"><h2>주간 출고</h2>
-    <div class="stabs"><button class="${SH.tab==='week'?'on':''}" data-act="tab" data-t="week">주간 출고</button><button class="${SH.tab==='list'?'on':''}" data-act="tab" data-t="list">선적 현황</button><button class="${SH.tab==='prog'?'on':''}" data-act="tab" data-t="prog">스타일 진행${nR?` <span class="tbad">지연 ${nR}</span>`:''}</button></div>
+    <div class="stabs"><button class="${SH.tab==='week'?'on':''}" data-act="tab" data-t="week">주간 출고</button><button class="${SH.tab==='list'?'on':''}" data-act="tab" data-t="list">선적 현황</button><button class="${SH.tab==='prog'?'on':''}" data-act="tab" data-t="prog">스타일 진행${pgDot}</button></div>
     <span class="spacer"></span><div class="fchips2">${chips}</div>
     <button class="btn primary" data-act="upload">출고 스케줄 업로드</button></div>`;
   if(SH.tab==='prog'){root.innerHTML=h+(pg?pgHtml(pg):`<div class="shEmpty"><b>생산 실적이 없습니다</b><p>라인운영현황 메뉴에서 TIME LINE OUTPUT 엑셀을 올리면 스타일별 완료 예상과 납기 판정이 나옵니다.</p></div>`);return}
