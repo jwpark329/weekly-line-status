@@ -539,7 +539,7 @@
 <section id="g-schedule"><h3>⑤ 라인 스케줄</h3>
   <figure><img loading="lazy" src="guide/schedule.jpg" alt="라인 스케줄 화면"></figure>
   <ol class="gnum"><li><b>엑셀 업로드</b> — 라인 스케줄 엑셀을 올립니다. 올릴 때마다 버전이 저장되어 아래 <b>⇄ 지난 버전과 비교</b>로 바뀐 곳을 볼 수 있습니다.</li>
-    <li><b>보기 설정</b> — 기간(1~5개월, <b>전체 기간</b>), 폭, ◀ 오늘 ▶ 이동, 라인 맞춤, 표시 상세. 기본은 <b>3개월 · 보통</b>입니다.</li>
+    <li><b>보기 설정</b> — 기간(1~5개월, <b>전체 기간</b>), 폭, ◀ 오늘 ▶ 이동, 라인 맞춤, 표시 상세. 기본은 <b>3개월 · 보통</b>입니다. 전체 기간은 옆으로 넘겨 보고, 폭을 <b>화면 맞춤</b>으로 바꾸면 한 화면에 다 보입니다.</li>
     <li><b>미가동 숨김</b> — 기간 내내 검정(미가동)인 라인을 숨깁니다. 기본으로 켜져 있습니다.</li>
     <li><b>설정</b> — 스타일별 사진 관리 (<a href="#g-photo">⑩ 스타일 사진</a>), <b>바이어별 스타일 그룹</b>: 바이어를 고르고 스타일을 2개 이상 체크해 이름을 붙이면 하단 범례에 그룹 하나(G 표시)로 나옵니다. 그룹의 라인 수는 겹치지 않게 셉니다.</li>
     <li><b>설정 → 라인 순서</b>: 줄을 끌거나 ▲▼로 순서를 바꿔 저장하면, 정렬 선택이 <b>사용자 지정 순서</b>로 바뀝니다(공장별 저장). 라인순 ↑/↓(Actual), 엑셀 행 순서로 언제든 돌아갈 수 있습니다.</li>
@@ -1055,7 +1055,7 @@ function render(){
   const LW=48,MH=20,DH=22;
   const W=stage.clientWidth,H=stage.clientHeight;
   const fitW=(W-LW-2)/days.length;
-  const zoom=S.zoom==='auto'?(S.span===1||allSpan?'fit':'28'):S.zoom;
+  const zoom=S.zoom==='auto'?(S.span===1?'fit':'28'):S.zoom;
   const dayW=zoom==='fit'?(allSpan?fitW:Math.max(S.span===1?22:12,fitW)):Math.max(+zoom,fitW);
   const tiny=dayW<12; // 전체 기간을 한 화면에: 날짜는 월요일만, 세로줄은 매월 1일만
   $('selMonth').disabled=allSpan&&zoom==='fit';
@@ -1071,7 +1071,7 @@ function render(){
   h+=`<div class="hdr"><div class="hrow"><div class="corner" style="width:${LW}px;height:${MH+DH}px;position:sticky">LINE</div><div>`;
   h+=`<div class="hrow">`;
   let i=0;while(i<days.length){const m=days[i].getMonth();let n=0;while(i+n<days.length&&days[i+n].getMonth()===m)n++;
-    const yy=String(days[i].getFullYear()).slice(2),yr=i===0||m===0;
+    const yy=String(days[i].getFullYear()).slice(2),yr=(i===0||m===0)&&(!tiny||n*dayW>=54);
     const lbl=n*dayW<30?'':tiny&&(!yr||n*dayW<84)?(LANG==='ko'?(yr?yy+'.':'')+(m+1)+'월':String(m+1).padStart(2,'0')+(yr?'/'+yy:'')):LANG==='ko'?`${days[i].getFullYear()}년 ${m+1}월`:`${String(m+1).padStart(2,'0')}/${days[i].getFullYear()}`;
     h+=`<div class="mcell" style="width:${n*dayW}px;height:${MH}px">${lbl}</div>`;i+=n}
   h+=`</div><div class="hrow">`;
@@ -1730,7 +1730,7 @@ addEventListener('paste',e=>{if(!$('ovl').classList.contains('on'))return;const 
 $('inThumb').onchange=e=>{if(e.target.files.length)addThumbs([...e.target.files]);e.target.value=''};
 $('selSheet').onchange=e=>loadSheet(e.target.value);
 $('selMonth').onchange=e=>{S.month=e.target.value;if(S.span==='all'){const i=S._days.findIndex(d=>ymd(d)>=S.month+'-01');stage.scrollTo({left:Math.max(0,i)*S._dayW,behavior:'smooth'})}else render()};
-$('selSpan').onchange=e=>{S.span=e.target.value==='all'?'all':+e.target.value;S.zoom='auto';$('selZoom').value=S.span===1||S.span==='all'?'fit':'28';S._jumpToday=true;render()};
+$('selSpan').onchange=e=>{S.span=e.target.value==='all'?'all':+e.target.value;S.zoom='auto';$('selZoom').value=S.span===1?'fit':'28';S._jumpToday=true;render()};
 $('selZoom').onchange=e=>{S.zoom=e.target.value;S._jumpToday=true;render()};
 function scrollToToday(day){if(!S._days)return;const tg=day||ymd(new Date());let i=S._days.findIndex(d=>ymd(d)===tg);if(i<0&&day)i=S._days.findIndex(d=>ymd(d)>tg);
   stage.scrollTo({left:i<0?0:Math.max(0,i*S._dayW-(stage.clientWidth-48)*0.3)})}
