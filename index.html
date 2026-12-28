@@ -93,6 +93,8 @@
     background-image:linear-gradient(to right,#eef1f4 1px,transparent 1px)}
   .blk{position:absolute;top:0;bottom:0;border-right:1px solid rgba(0,0,0,.45);overflow:hidden;cursor:pointer;
     display:flex;align-items:center;gap:6px;padding:2px 5px;line-height:1.2}
+  .blk.nar{padding:0}
+  .tiny .blk:not(.nar){padding:2px}.tiny .blk .l.main{font-size:11px}
   .blk:hover{outline:2px solid #111;outline-offset:-2px;z-index:2}
   .blk .txt{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px}
   .blk .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
@@ -424,6 +426,7 @@
       <option value="3" data-i="span3" selected>3개월</option>
       <option value="4" data-i="span4">4개월</option>
       <option value="5" data-i="span5">5개월</option>
+      <option value="all" data-i="spanAll">전체 기간</option>
     </select>
     <select id="selZoom">
       <option value="fit" data-i="zFit">↔ 화면 맞춤</option>
@@ -536,7 +539,7 @@
 <section id="g-schedule"><h3>⑤ 라인 스케줄</h3>
   <figure><img loading="lazy" src="guide/schedule.jpg" alt="라인 스케줄 화면"></figure>
   <ol class="gnum"><li><b>엑셀 업로드</b> — 라인 스케줄 엑셀을 올립니다. 올릴 때마다 버전이 저장되어 아래 <b>⇄ 지난 버전과 비교</b>로 바뀐 곳을 볼 수 있습니다.</li>
-    <li><b>보기 설정</b> — 기간(1~5개월), 폭, ◀ 오늘 ▶ 이동, 라인 맞춤, 표시 상세. 기본은 <b>3개월 · 보통</b>입니다.</li>
+    <li><b>보기 설정</b> — 기간(1~5개월, <b>전체 기간</b>), 폭, ◀ 오늘 ▶ 이동, 라인 맞춤, 표시 상세. 기본은 <b>3개월 · 보통</b>입니다.</li>
     <li><b>미가동 숨김</b> — 기간 내내 검정(미가동)인 라인을 숨깁니다. 기본으로 켜져 있습니다.</li>
     <li><b>설정</b> — 스타일별 사진 관리 (<a href="#g-photo">⑩ 스타일 사진</a>), <b>바이어별 스타일 그룹</b>: 바이어를 고르고 스타일을 2개 이상 체크해 이름을 붙이면 하단 범례에 그룹 하나(G 표시)로 나옵니다. 그룹의 라인 수는 겹치지 않게 셉니다.</li>
     <li><b>설정 → 라인 순서</b>: 줄을 끌거나 ▲▼로 순서를 바꿔 저장하면, 정렬 선택이 <b>사용자 지정 순서</b>로 바뀝니다(공장별 저장). 라인순 ↑/↓(Actual), 엑셀 행 순서로 언제든 돌아갈 수 있습니다.</li>
@@ -546,7 +549,7 @@
     <li><b>사진 바꾸기</b> — 그 스타일 사진을 파일로 넣거나, 이미지를 복사한 뒤 <kbd>Ctrl</kbd>+<kbd>V</kbd>로 붙여 넣습니다.</li></ol>
   <div class="gnote">💡 1A·1B·1C처럼 나뉜 라인은 라인 수를 셀 때 <b>1개 라인</b>으로 봅니다. 검정 블록은 미가동, 회색 사선은 휴무일입니다.</div>
   <h4>아래 스타일 목록 (범례) — 스타일만 강조해서 보기</h4>
-  <ul><li>화면 기간(1~5개월)에 있는 스타일만 보이고, 옆에 <b>사용 라인 수</b>가 붙습니다. 라인 수가 많은 순서입니다.</li>
+  <ul><li>화면 기간(1~5개월·전체)에 있는 스타일만 보이고, 옆에 <b>사용 라인 수</b>가 붙습니다. 라인 수가 많은 순서입니다.</li>
     <li>스타일을 <b>클릭</b>하면 그 스타일 블록만 진하게, 나머지는 흐리게 보입니다. <kbd>Ctrl</kbd>+클릭으로 여러 개를 함께 강조할 수 있습니다. 다시 클릭하거나 <kbd>✕ 해제</kbd>·<kbd>Esc</kbd>로 풉니다.</li>
     <li>블록을 클릭해서 나오는 정보창의 <kbd>🔍 이 스타일만 보기</kbd>로도 강조할 수 있습니다.</li>
     <li>F6·F7은 엑셀 Palette 시트 기준, F1·F2·F3·F4는 블록 글자의 스타일 번호 기준으로 만들고 바이어별로 묶어 보여 줍니다.</li></ul>
@@ -640,19 +643,19 @@
 <script>
 /* ============ i18n ============ */
 const I18N={
-  ko:{title:"라인 스케줄",span1:"1개월",span2:"2개월",span3:"3개월",span4:"4개월",span5:"5개월",fitAll:"전체 라인 맞춤",fit10:"10개 라인 맞춤",fit12:"12개 라인 맞춤",fit15:"15개 라인 맞춤",fit195:"19개 반 맞춤",
+  ko:{title:"라인 스케줄",span1:"1개월",span2:"2개월",span3:"3개월",span4:"4개월",span5:"5개월",spanAll:"전체 기간",fitAll:"전체 라인 맞춤",fit10:"10개 라인 맞춤",fit12:"12개 라인 맞춤",fit15:"15개 라인 맞춤",fit195:"19개 반 맞춤",
       lodAuto:"표시: 자동",lod4:"표시: 4줄 고정",lod2:"표시: 스타일+TTL 고정",lod1:"표시: 스타일만 고정",sortAct:"라인순 ↑ (Actual)",sortActD:"라인순 ↓ (Actual)",sortCus:"사용자 지정 순서",loTab:"라인 순서",sortXl:"엑셀 행 순서",
       thumbs:"썸네일 등록",upload:"엑셀 업로드",dropTitle:"라인 스케줄 엑셀(.xlsm / .xlsx)을 여기에 끌어다 놓으세요",dropSub:"파일은 브라우저 안에서만 읽습니다. 매크로는 실행하지 않습니다.",
       asof:"오늘",file:"파일",sheet:"시트",lines:"라인",blocks:"블록",range:"기간",period:"생산 기간",days:"일",po:"PO",qty:"수량 내역",due:"납기",ttl:"TTL",style:"스타일",buyer:"바이어",
       cont:"이전 블록 이어짐",hol:"휴무",idle:"미가동",leave:"연차",noLines:"라인 데이터를 찾지 못했습니다. 시트 구조를 확인해 주세요.",thumbDone:"썸네일 {n}개 등록됨 (파일명 = 스타일코드)",
       cmpPrevFile:"지난주 파일",cmpPrevWeek:"지난주 마지막 버전",cmpPrevUp:"직전 업로드",cmpLatest:"최신",hlOnly:"이 스타일만 보기",wdays:"일,월,화,수,목,금,토",hvHol:"휴무일",hvSel:"강조 스타일 합계",hvLines:"운영 라인",hvUnit:"개",memo:"메모",pasteHint:"이 창이 열린 상태에서 Ctrl+V 하면 바로 붙여넣기",sgTabPhoto:"스타일별 사진",sgTab:"바이어별 스타일 그룹",sgHint:"바이어를 고르고 묶을 스타일을 2개 이상 체크한 뒤 그룹 이름을 정해 저장하세요. 라인 스케줄 하단에 그룹 하나로 표시되고, 라인 수는 겹치지 않게 셉니다(공장별 저장).",sgName:"그룹 이름 (예: CAB 니트)",sgNew:"새 그룹",sgEditT:"그룹 수정",sgSave:"저장",sgCancel:"취소",sgEdit:"수정",sgEmpty:"이 바이어에 만든 그룹이 없습니다.",sgIn:"이미 다른 그룹에 있음",sgDelQ:"'{n}' 그룹을 삭제할까요?",sgNeedName:"그룹 이름을 입력하세요",sgNeed2:"스타일을 2개 이상 고르세요",sgSaved:"스타일 그룹을 저장했습니다",sgNoData:"라인 스케줄을 먼저 올려 주세요.",noStyle:"스타일 미표기",lnUnit:"라인",zFit:"↔ 화면 맞춤",z28:"↔ 보통",z44:"↔ 넓게",dash:"주간라인현황",navBuyer:"주간 운영 바이어",navDiff:"주간 라인교체",diffTitle:"주간 라인교체 현황",vOld:"이전",vNew:"현재",rToday:"오늘 이후 일정만",rAll:"전체 기간",copy:"전달용 복사",copied:"복사했습니다. 메일·Zalo에 붙여 넣으세요.",copyFail:"자동 복사가 막혀 아래에 내용을 띄웠습니다. 선택해서 복사하세요.",diffFoot:"파일을 올릴 때마다 버전이 저장됩니다(이 브라우저, 최근 8개). 항목을 클릭하면 라인 스케줄에서 해당 블록을 보여 줍니다.",needTwo:"비교하려면 라인 스케줄 엑셀을 두 번 이상 올려 주세요. 지금 저장된 버전: {n}개",noDiff:"선택한 두 버전 사이에 변경된 일정이 없습니다.",all:"전체",tAdd:"신규 투입",tDel:"삭제",tMove:"라인 이동",tSwap:"스타일 교체",tDate:"일정 변경",tText:"내용 변경",lineSfx:"라인",dStart:"시작",dEnd:"종료",dDays:"일",ttlCh:"TTL",dueCh:"납기",qtyCh:"수량 내역 변경",poCh:"PO",nItems:"{n}건",subLine:"{a} → {b} · 변경 {n}건",copyHead:"[라인 스케줄 변경] {a} → {b} · 총 {n}건",mkNew:"NEW",mkChg:"변경",navCapa:"라인운영현황",navShip:"주간 출고",navSched:"라인 스케줄",wk:"{d} 주간",soonCapa:"라인별 인원·목표·실적·가동률을 보여 줄 화면입니다. 사용할 데이터(엑셀 양식 또는 DB)를 알려 주시면 연결하겠습니다.",soonShip:"금주 출고 계획 대비 실적, 오더별 출고 진행을 보여 줄 화면입니다. 사용할 데이터(엑셀 양식 또는 DB)를 알려 주시면 연결하겠습니다.",today:"오늘",settings:"⚙ 설정",setTitle:"설정 · 스타일별 사진",setHint:"사진은 스타일 단위로 저장되어 같은 스타일의 모든 블록에 적용됩니다. 행을 클릭해 파일을 고르거나, 이미지를 행 위로 끌어다 놓거나, 행을 선택하고 Ctrl+V로 붙여넣으세요.",setFind:"스타일 검색",bulk:"여러 장 한번에 (파일명=스타일)",pick:"사진 선택",del:"삭제",noPhoto:"사진 없음",blocksN:"블록 {n}개",linesN:"라인 {s}",photoSet:"{s} 사진 적용 (블록 {n}개)",photoDel:"{s} 사진 삭제",changePhoto:"이 스타일 사진 변경",storeFull:"브라우저 저장 공간이 부족해 사진이 저장되지 않았습니다",localNote:"사진은 이 브라우저에만 저장됩니다.",thumbHint:"이미지 파일명을 스타일코드로 지정하세요 (예: 347N126.jpg)",line:"라인",name:"품명",clickPin:"블록을 클릭하면 상세 보기 / 다시 클릭하면 닫기"},
-  en:{title:"Line Schedule",span1:"1 month",span2:"2 months",span3:"3 months",span4:"4 months",span5:"5 months",fitAll:"Fit all lines",fit10:"Fit 10 lines",fit12:"Fit 12 lines",fit15:"Fit 15 lines",fit195:"Fit 19.5 lines",
+  en:{title:"Line Schedule",span1:"1 month",span2:"2 months",span3:"3 months",span4:"4 months",span5:"5 months",spanAll:"All dates",fitAll:"Fit all lines",fit10:"Fit 10 lines",fit12:"Fit 12 lines",fit15:"Fit 15 lines",fit195:"Fit 19.5 lines",
       lodAuto:"Detail: auto (block size)",lod4:"Detail: 4 lines",lod2:"Detail: style + TTL",lod1:"Detail: style only",sortAct:"Line no. ↑ (Actual)",sortActD:"Line no. ↓ (Actual)",sortCus:"Custom order",loTab:"Line order",sortXl:"Excel row order",
       thumbs:"Add thumbnails",upload:"Upload Excel",dropTitle:"Drop the line schedule Excel (.xlsm / .xlsx) here",dropSub:"The file is read in your browser only. Macros are not run.",
       asof:"Today",file:"File",sheet:"Sheet",lines:"Lines",blocks:"Blocks",range:"Range",period:"Period",days:"days",po:"PO",qty:"Qty detail",due:"Due",ttl:"TTL",style:"Style",buyer:"Buyer",
       cont:"continued",hol:"Holiday",idle:"Idle",leave:"Leave",noLines:"No line data found. Please check the sheet layout.",thumbDone:"{n} thumbnails added (file name = style code)",
       cmpPrevFile:"Last week file",cmpPrevWeek:"Last version of last week",cmpPrevUp:"Previous upload",cmpLatest:"Latest",hlOnly:"Show only this style",wdays:"Sun,Mon,Tue,Wed,Thu,Fri,Sat",hvHol:"Holiday",hvSel:"Highlighted styles",hvLines:"Running lines",hvUnit:"",memo:"Memo",pasteHint:"While this panel is open, press Ctrl+V to paste a photo",sgTabPhoto:"Style photos",sgTab:"Style groups by buyer",sgHint:"Pick a buyer, tick 2+ styles, name the group and save. It shows as one item under the line schedule; lines are counted without duplicates (saved per factory).",sgName:"Group name (e.g. CAB knit)",sgNew:"New group",sgEditT:"Edit group",sgSave:"Save",sgCancel:"Cancel",sgEdit:"Edit",sgEmpty:"No groups for this buyer yet.",sgIn:"Already in another group",sgDelQ:"Delete group '{n}'?",sgNeedName:"Enter a group name",sgNeed2:"Select at least 2 styles",sgSaved:"Style group saved",sgNoData:"Upload a line schedule first.",noStyle:"No style",lnUnit:" lines",zFit:"↔ Fit",z28:"↔ Normal",z44:"↔ Wide",dash:"Weekly Line Status",navBuyer:"Weekly buyer lines",navDiff:"Weekly changeover",diffTitle:"Weekly line changeover",vOld:"Previous",vNew:"Current",rToday:"From today",rAll:"All dates",copy:"Copy summary",copied:"Copied. Paste it into email or Zalo.",copyFail:"Auto-copy was blocked; the text is shown below to copy.",diffFoot:"A version is saved on every upload (this browser, last 8). Click an item to see the block in the line schedule.",needTwo:"Upload the line schedule Excel at least twice to compare. Saved versions: {n}",noDiff:"No schedule changes between the two versions.",all:"All",tAdd:"New",tDel:"Removed",tMove:"Line moved",tSwap:"Style swapped",tDate:"Dates changed",tText:"Details changed",lineSfx:"",dStart:"start",dEnd:"end",dDays:"d",ttlCh:"TTL",dueCh:"Due",qtyCh:"qty detail changed",poCh:"PO",nItems:"{n}",subLine:"{a} → {b} · {n} changes",copyHead:"[Line schedule changes] {a} → {b} · {n} items",mkNew:"NEW",mkChg:"CHG",navCapa:"Line operation",navShip:"Weekly shipments",navSched:"Line schedule",wk:"Week of {d}",soonCapa:"This view will show headcount, target, output and utilisation by line. Tell us the data source (Excel layout or DB) to connect it.",soonShip:"This view will show this week's shipment plan vs actual and progress by order. Tell us the data source (Excel layout or DB) to connect it.",today:"Today",settings:"⚙ Settings",setTitle:"Settings · Photos by style",setHint:"Photos are saved per style and apply to every block of that style. Click a row to choose a file, drop an image on a row, or select a row and press Ctrl+V.",setFind:"Search style",bulk:"Bulk add (file name = style)",pick:"Choose photo",del:"Delete",noPhoto:"No photo",blocksN:"{n} blocks",linesN:"Lines {s}",photoSet:"Photo set for {s} ({n} blocks)",photoDel:"Photo removed for {s}",changePhoto:"Change photo for this style",storeFull:"Browser storage is full; the photo was not saved",localNote:"Photos are saved in this browser only.",thumbHint:"Name image files by style code (e.g. 347N126.jpg)",line:"Line",name:"Item",clickPin:"Click a block for details / click again to close"},
-  vi:{title:"Lịch chuyền",span1:"1 tháng",span2:"2 tháng",span3:"3 tháng",span4:"4 tháng",span5:"5 tháng",fitAll:"Vừa tất cả chuyền",fit10:"Vừa 10 chuyền",fit12:"Vừa 12 chuyền",fit15:"Vừa 15 chuyền",fit195:"Vừa 19,5 chuyền",
+  vi:{title:"Lịch chuyền",span1:"1 tháng",span2:"2 tháng",span3:"3 tháng",span4:"4 tháng",span5:"5 tháng",spanAll:"Toàn bộ thời gian",fitAll:"Vừa tất cả chuyền",fit10:"Vừa 10 chuyền",fit12:"Vừa 12 chuyền",fit15:"Vừa 15 chuyền",fit195:"Vừa 19,5 chuyền",
       lodAuto:"Hiển thị: tự động",lod4:"Hiển thị: 4 dòng",lod2:"Hiển thị: mã hàng + TTL",lod1:"Hiển thị: chỉ mã hàng",sortAct:"Số chuyền ↑ (Actual)",sortActD:"Số chuyền ↓ (Actual)",sortCus:"Thứ tự tùy chỉnh",loTab:"Thứ tự chuyền",sortXl:"Theo thứ tự Excel",
       thumbs:"Thêm ảnh",upload:"Tải Excel",dropTitle:"Kéo thả file Excel lịch chuyền (.xlsm / .xlsx) vào đây",dropSub:"File chỉ được đọc trong trình duyệt. Macro không được chạy.",
       asof:"Hôm nay",file:"File",sheet:"Sheet",lines:"Chuyền",blocks:"Khối",range:"Khoảng",period:"Thời gian",days:"ngày",po:"PO",qty:"Chi tiết SL",due:"Giao hàng",ttl:"TTL",style:"Mã hàng",buyer:"Khách hàng",
@@ -1013,6 +1016,8 @@ const S={data:null,file:'',sheet:'',month:null,span:3,zoom:'28',fit:'all',lod:'a
 const $=id=>document.getElementById(id);
 const stage=$('stage');
 
+// 화면 기간: 1~5개월은 선택한 달부터, 전체 기간은 파일의 첫날~마지막 날
+function viewRange(){if(S.span==='all')return[new Date(S.data.first),new Date(S.data.last)];const st=new Date(S.month+'-01');return[st,new Date(st.getFullYear(),st.getMonth()+S.span,0)]}
 function monthsBetween(a,b){const out=[];let d=new Date(a.slice(0,7)+'-01');const e=new Date(b.slice(0,7)+'-01');while(d<=e){out.push(ymd(d).slice(0,7));d=new Date(d.getFullYear(),d.getMonth()+1,1)}return out}
 function setupMonths(){
   const sel=$('selMonth');sel.innerHTML='';
@@ -1034,7 +1039,7 @@ function render(){
   if(!S.data||!stage.clientWidth){return}
   $('drop').style.display='none';
   const D=S.data;
-  const start=new Date(S.month+'-01');const end=new Date(start.getFullYear(),start.getMonth()+S.span,0);
+  const[start,end]=viewRange(),allSpan=S.span==='all';
   const days=[];for(let d=new Date(start);d<=end;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))days.push(d);
   const lines=D.lines.slice();
   const lnKey=L=>{const t=lineNo(L).replace('·','');const m=t.match(/^(\d+)\s*([A-Z]?)/i);return m?(+m[1])*100+(m[2]?m[2].toUpperCase().charCodeAt(0)-64:0):99999};
@@ -1042,7 +1047,7 @@ function render(){
   else if(S.sort==='actualDesc')lines.sort((a,b)=>lnKey(b)-lnKey(a)||(b.seq-a.seq));
   else if(S.sort==='custom'){const O=loList(),ix=new Map(O.map((k,i)=>[k,i]));const pos=L=>{const k=lineNo(L).replace('·','');return ix.has(k)?ix.get(k):1e6+lnKey(L)};lines.sort((a,b)=>pos(a)-pos(b)||(a.seq-b.seq))}
   S.hiddenIdle=0;
-  {const s0x=ymd(new Date(S.month+'-01')),e0x=ymd(new Date(new Date(S.month+'-01').getFullYear(),new Date(S.month+'-01').getMonth()+S.span,0));
+  {const s0x=ymd(start),e0x=ymd(end);
    if(S.hideIdle){const keep=lines.filter(L=>!lineIdleIn(L,s0x,e0x));S.hiddenIdle=lines.length-keep.length;lines.length=0;keep.forEach(x=>lines.push(x))}}
   const C=S.cmpOn?cmpData():null;renderCmpBar(C);
   if(C&&!C.none&&S.cmpOnly){const keep=lines.filter(L=>C.lines.has(lkey(L)));lines.length=0;keep.forEach(x=>lines.push(x))}
@@ -1050,8 +1055,10 @@ function render(){
   const LW=48,MH=20,DH=22;
   const W=stage.clientWidth,H=stage.clientHeight;
   const fitW=(W-LW-2)/days.length;
-  const zoom=S.zoom==='auto'?(S.span===1?'fit':'28'):S.zoom;
-  const dayW=zoom==='fit'?Math.max(S.span===1?22:12,fitW):Math.max(+zoom,fitW);
+  const zoom=S.zoom==='auto'?(S.span===1||allSpan?'fit':'28'):S.zoom;
+  const dayW=zoom==='fit'?(allSpan?fitW:Math.max(S.span===1?22:12,fitW)):Math.max(+zoom,fitW);
+  const tiny=dayW<12; // 전체 기간을 한 화면에: 날짜는 월요일만, 세로줄은 매월 1일만
+  $('selMonth').disabled=allSpan&&zoom==='fit';
   S._dayW=dayW;S._days=days;
   const fitN=S.fit==='all'?lines.length:parseFloat(S.fit);
   const hBar=dayW*days.length+LW>W+1?16:0;
@@ -1059,26 +1066,29 @@ function render(){
   const s0=ymd(start),e0=ymd(end);const today=ymd(new Date());
   const holi=new Set(D.holidays);
   const dayIdx=s=>Math.round((new Date(s)-start)/864e5);
-  let h=`<div class="grid" style="width:${LW+dayW*days.length}px">`;
+  let h=`<div class="grid ${tiny?'tiny':''}" style="width:${LW+dayW*days.length}px">`;
   // header
   h+=`<div class="hdr"><div class="hrow"><div class="corner" style="width:${LW}px;height:${MH+DH}px;position:sticky">LINE</div><div>`;
   h+=`<div class="hrow">`;
   let i=0;while(i<days.length){const m=days[i].getMonth();let n=0;while(i+n<days.length&&days[i+n].getMonth()===m)n++;
-    const lbl=LANG==='ko'?`${days[i].getFullYear()}년 ${m+1}월`:`${String(m+1).padStart(2,'0')}/${days[i].getFullYear()}`;
+    const yy=String(days[i].getFullYear()).slice(2),yr=i===0||m===0;
+    const lbl=n*dayW<30?'':tiny&&(!yr||n*dayW<84)?(LANG==='ko'?(yr?yy+'.':'')+(m+1)+'월':String(m+1).padStart(2,'0')+(yr?'/'+yy:'')):LANG==='ko'?`${days[i].getFullYear()}년 ${m+1}월`:`${String(m+1).padStart(2,'0')}/${days[i].getFullYear()}`;
     h+=`<div class="mcell" style="width:${n*dayW}px;height:${MH}px">${lbl}</div>`;i+=n}
   h+=`</div><div class="hrow">`;
-  days.forEach(d=>{const s=ymd(d);const w=d.getDay();const cls=['dcell',w===1?'mon':'',w===6?'sat':'',w===0?'sun':'',holi.has(s)?'hol':'',s===today?'today':''].join(' ');
+  if(tiny)days.forEach((d,k)=>{if(k&&d.getDay()!==1)return;const n=Math.min(days.length-k,k?7:((8-d.getDay())%7||7));
+    h+=`<div class="dcell mon" style="width:${n*dayW}px;height:${DH}px;line-height:${DH}px;font-size:10px">${n*dayW>=14?d.getDate():''}</div>`});
+  else days.forEach(d=>{const s=ymd(d);const w=d.getDay();const cls=['dcell',w===1?'mon':'',w===6?'sat':'',w===0?'sun':'',holi.has(s)?'hol':'',s===today?'today':''].join(' ');
     h+=`<div class="${cls}" style="width:${dayW}px;height:${DH}px;line-height:${DH}px;font-size:${dayW<18?10:12}px">${d.getDate()}</div>`});
   h+=`</div></div></div></div>`;
   // body
   const ti=dayIdx(today);
-  const monIdx=[];days.forEach((d,k)=>{if(k>0&&d.getDay()===1)monIdx.push(k)});
+  const monIdx=[];days.forEach((d,k)=>{if(k>0&&(tiny?d.getDate()===1:d.getDay()===1))monIdx.push(k)});
   const holSet=new Set();days.forEach((d,k)=>{if(holi.has(ymd(d)))holSet.add(k)});
   const holIdx=[];days.forEach((d,k)=>{if(holi.has(ymd(d))){const last=holIdx[holIdx.length-1];if(last&&last[0]+last[1]===k)last[1]++;else holIdx.push([k,1])}});
   const LEG=new Map();
   lines.forEach(L=>{
     h+=`<div class="lrow" style="height:${rowH}px"><div class="lno ${lineNo(L).startsWith('·')?'noact':''}" style="width:${LW}px">${lineNo(L)}</div>`;
-    h+=`<div class="lane" style="width:${dayW*days.length}px;background-size:${dayW}px 100%">`;
+    h+=`<div class="lane" style="width:${dayW*days.length}px;${tiny?'background-image:none':`background-size:${dayW}px 100%`}">`;
     const lk=lkey(L);let prevIt=null;
     L.blocks.forEach((b,bi)=>{
       let it=C?C.bMark.get(lk+'|'+b.s+'|'+(b.rows[0]||'')):null;if(C){if(b.cont&&!it)it=prevIt;else if(!b.cont)prevIt=it}
@@ -1173,7 +1183,7 @@ function blockHtml(b,left,width,rowH,key,mk,fc,ex){ex=ex||{};
     inner=thumb+`<div class="txt" style="color:${ink}">${lines.join('')}</div>`;
   }
   const mkH=mk&&width>=40?`<span class="mk ${mk==='add'?'add':''}">${mk==='add'?t('mkNew'):t('mkChg')}</span>`:'';
-  return `<div class="blk ${S.pinnedKey===key?'sel':''} ${b.cont?'cont':''} ${b.kind==='hol'?'hol':''} ${fc?'focus':''} ${ex.cls||''}" data-k="${key}" style="left:${left}px;width:${width}px;background:${bg};color:${ink}${ex.cc?';--cc:'+ex.cc:''}">${inner}${mkH}${ex.badge&&width>=36?`<span class="cmpb">${esc(ex.badge)}</span>`:''}</div>`;
+  return `<div class="blk ${width<16?'nar':''} ${S.pinnedKey===key?'sel':''} ${b.cont?'cont':''} ${b.kind==='hol'?'hol':''} ${fc?'focus':''} ${ex.cls||''}" data-k="${key}" style="left:${left}px;width:${width}px;background:${bg};color:${ink}${ex.cc?';--cc:'+ex.cc:''}">${inner}${mkH}${ex.badge&&width>=36?`<span class="cmpb">${esc(ex.badge)}</span>`:''}</div>`;
 }
 /* ---- 범례: 화면 기간에 있는 스타일만, 라인 수, 클릭하면 그 스타일만 강조 ---- */
 function legKey(b){if(!b||b.kind)return null;if(PALETTE.length){const k=b.style?String(b.style).toUpperCase():null;if(k&&PALETTE.some(p=>String(p.code).toUpperCase()===k))return k}return photoKey(b)||'__none'}
@@ -1719,8 +1729,8 @@ addEventListener('paste',e=>{if(!$('ovl').classList.contains('on'))return;const 
   const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();setPhoto(r.dataset.style,it.getAsFile())}});
 $('inThumb').onchange=e=>{if(e.target.files.length)addThumbs([...e.target.files]);e.target.value=''};
 $('selSheet').onchange=e=>loadSheet(e.target.value);
-$('selMonth').onchange=e=>{S.month=e.target.value;render()};
-$('selSpan').onchange=e=>{S.span=+e.target.value;S.zoom='auto';$('selZoom').value=S.span===1?'fit':'28';S._jumpToday=true;render()};
+$('selMonth').onchange=e=>{S.month=e.target.value;if(S.span==='all'){const i=S._days.findIndex(d=>ymd(d)>=S.month+'-01');stage.scrollTo({left:Math.max(0,i)*S._dayW,behavior:'smooth'})}else render()};
+$('selSpan').onchange=e=>{S.span=e.target.value==='all'?'all':+e.target.value;S.zoom='auto';$('selZoom').value=S.span===1||S.span==='all'?'fit':'28';S._jumpToday=true;render()};
 $('selZoom').onchange=e=>{S.zoom=e.target.value;S._jumpToday=true;render()};
 function scrollToToday(day){if(!S._days)return;const tg=day||ymd(new Date());let i=S._days.findIndex(d=>ymd(d)===tg);if(i<0&&day)i=S._days.findIndex(d=>ymd(d)>tg);
   stage.scrollTo({left:i<0?0:Math.max(0,i*S._dayW-(stage.clientWidth-48)*0.3)})}
