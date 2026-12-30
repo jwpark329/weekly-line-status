@@ -397,7 +397,7 @@
   <main class="mainv">
   <section class="view" id="v-capa"><div class="shWrap" id="capaRoot"></div><input type="file" id="inCapa" accept=".xlsx,.xlsm" multiple hidden></section>
   <section class="view" id="v-buyer"><div class="shWrap" id="buyerRoot"></div></section>
-  <section class="view" id="v-ship"><div class="shWrap" id="shipRoot"></div><input type="file" id="inShip" accept=".xlsx,.xlsm" multiple hidden></section>
+  <section class="view" id="v-ship"><div class="shWrap" id="shipRoot"></div><input type="file" id="inShip" accept=".xlsx,.xlsm,.xls" multiple hidden></section>
   <section class="view" id="v-diff"><div class="dv"><div class="dcard">
     <h2 data-i="diffTitle">주간 라인교체 현황</h2>
     <div id="wkchg"></div>
@@ -518,7 +518,7 @@
   </tbody></table>
   <h4>공장별 양식 예시 (파일 이름)</h4>
   <table class="gtab sm"><thead><tr><th>공장</th><th>라인 스케줄</th><th>출고 스케줄</th><th>TIME LINE OUTPUT</th></tr></thead><tbody>
-    <tr><td><b>F1</b></td><td>Unisoll_Vina_Fac1_LineSchedule_날짜_AI_양식.xlsx</td><td>USV1_Folding_Packing_APP_READY.xlsx (01_INPUT 시트)</td><td>TIME_LINE_OUTPUT_F1_12.2026.xlsx</td></tr>
+    <tr><td><b>F1</b></td><td>Unisoll_Vina_Fac1_LineSchedule_날짜_AI_양식.xlsx</td><td>Export report F1-2026FINISHING.xls (JAN~DEC 시트, 출고 실적) · 계획은 USV1_Folding_Packing_APP_READY.xlsx (01_INPUT 시트)</td><td>TIME_LINE_OUTPUT_F1_12.2026.xlsx</td></tr>
     <tr><td><b>F2</b></td><td>Unisoll_Vina_Fac2_LineSchedule_날짜_AI 양식.xlsx</td><td>2026_F2_Weekly_Shipping_Schedule_SOT_Management.xlsx</td><td>TIME_LINE_OUTPUT_F2_12.2026.xlsx</td></tr>
     <tr><td><b>F3</b></td><td>Unisoll_Vina_Fac3_LineSchedule_날짜_AI 양식.xlsx</td><td>2026_F3_Packing - Final Status.xlsx</td><td>TIME_LINE_OUTPUT_F3_12.2026.xlsx</td></tr>
     <tr><td><b>F4</b></td><td>Unisoll_Vina_Fac4_LineSchedule_날짜_AI 양식.xlsx</td><td>USV4 FINAL INSPECTION SCHEDULE - WALMART.xlsx</td><td>TIME_LINE_OUTPUT_F4_12.2026.xlsx</td></tr>
@@ -705,7 +705,51 @@ const parseXml=s=>new DOMParser().parseFromString(s,'application/xml');
 const kids=(el,name)=>Array.from(el.childNodes).filter(n=>n.nodeType===1&&n.localName===name);
 function colIdx(ref){let n=0;for(const ch of ref){const c=ch.charCodeAt(0);if(c>=65&&c<=90)n=n*26+(c-64);else break}return n}
 
+/* ---- .xls (Excel 97-2003, BIFF8) reader: 값만 읽음 (색·병합 정보 없음) ---- */
+function readXls(buf){
+  const d=new DataView(buf),u8=new Uint8Array(buf),i32=o=>d.getInt32(o,true),u16=o=>d.getUint16(o,true);
+  const ssz=1<<u16(30),msz=1<<u16(32),cut=i32(56),off=s=>(s+1)*ssz;
+  const fatS=[];for(let i=0;i<109;i++){const v=i32(76+i*4);if(v>=0)fatS.push(v)}
+  for(let s=i32(68),g=0;s>=0&&g++<1e4;s=i32(off(s)+ssz-4))for(let i=0;i<ssz/4-1;i++){const v=i32(off(s)+i*4);if(v>=0)fatS.push(v)}
+  const fat=[];fatS.forEach(s=>{for(let i=0;i<ssz/4;i++)fat.push(i32(off(s)+i*4))});
+  const chain=s=>{const a=[];while(s>=0&&a.length<=fat.length){a.push(s);s=fat[s]}return a};
+  const join=(list,sz,src,pos)=>{const o=new Uint8Array(list.length*sz);list.forEach((s,i)=>o.set(src.subarray(pos(s),pos(s)+sz),i*sz));return o};
+  const dir=join(chain(i32(48)),ssz,u8,off),dd=new DataView(dir.buffer);let root=null,wbE=null;
+  for(let o=0;o+128<=dir.length;o+=128){const nl=dd.getUint16(o+64,true);if(!nl)continue;let nm='';for(let i=0;i<nl/2-1;i++)nm+=String.fromCharCode(dd.getUint16(o+i*2,true));
+    const e={st:dd.getInt32(o+116,true),sz:dd.getUint32(o+120,true)};if(dir[o+66]===5)root=e;else if(dir[o+66]===2&&/^(Workbook|Book)$/i.test(nm))wbE=wbE||e}
+  if(!wbE)throw new Error('xls 통합 문서를 찾지 못했습니다');
+  let B;if(wbE.sz>=cut)B=join(chain(wbE.st),ssz,u8,off);
+  else{const mini=join(chain(root.st),ssz,u8,off),mf=[];chain(i32(60)).forEach(s=>{for(let i=0;i<ssz/4;i++)mf.push(i32(off(s)+i*4))});const l=[];for(let s=wbE.st;s>=0&&l.length<=mf.length;s=mf[s])l.push(s);B=join(l,msz,mini,s=>s*msz)}
+  B=B.subarray(0,wbE.sz);const v=new DataView(B.buffer,B.byteOffset,B.byteLength);const U=o=>v.getUint16(o,true);
+  if(U(0)!==0x809||U(4)!==0x600)throw new Error('지원하지 않는 옛 xls 형식입니다. xlsx로 저장해 올려 주세요');
+  const text=(o,n,wide)=>{let t='';for(let i=0;i<n;i++)t+=String.fromCharCode(wide?U(o+i*2):B[o+i]);return t};
+  const rk=o=>{const x=v.getInt32(o,true);let n;if(x&2)n=x>>2;else{const t=new DataView(new ArrayBuffer(8));t.setInt32(4,x&~3,true);n=t.getFloat64(0,true)}return x&1?n/100:n};
+  const sheets=[],byPos=new Map(),ss=[];
+  for(let o=0;o+4<=B.length;){const id=U(o),n=U(o+2),p=o+4;o=p+n;
+    if(id===0x2F)throw new Error('암호가 걸린 파일입니다');
+    if(id===0x85){const s={name:text(p+8,B[p+6],B[p+7]&1),hidden:(B[p+4]&3)>0,rows:new Map()};if(B[p+5]===0){sheets.push(s);byPos.set(v.getUint32(p,true),s)}}
+    else if(id===0xFC){const seg=[[p,p+n]];while(U(o)===0x3C){seg.push([o+4,o+4+U(o+2)]);o+=4+U(o+2)}
+      let k=0,q=p;const next=()=>{k++;q=seg[k][0]},fix=()=>{while(q>=seg[k][1]&&k<seg.length-1)next()};const skip=c=>{while(c>0){fix();const m=Math.min(c,seg[k][1]-q);if(m<=0)return;q+=m;c-=m}};
+      const cnt=v.getUint32(p+4,true);q=p+8;
+      for(let i=0;i<cnt;i++){fix();const len=U(q),f=B[q+2];q+=3;let wide=f&1,runs=0,ext=0;if(f&8){runs=U(q);q+=2}if(f&4){ext=v.getUint32(q,true);q+=4}
+        let t='',left=len;while(left>0){if(q>=seg[k][1]){next();wide=B[q]&1;q++}const m=Math.min(left,Math.floor((seg[k][1]-q)/(wide?2:1)));if(m<=0)throw new Error('xls 문자열 오류');t+=text(q,m,wide);q+=m*(wide?2:1);left-=m}
+        skip(runs*4+ext);ss.push(t)}}
+    else if(id===0x0A)break}
+  byPos.forEach((s,pos)=>{const set=(r,c,val)=>{(s.rows.get(r+1)||s.rows.set(r+1,new Map()).get(r+1)).set(c+1,{v:val,fill:null,pat:false})};let fs=null,depth=0;
+    for(let o=pos;o+4<=B.length;){const id=U(o),n=U(o+2),p=o+4;o=p+n;
+      if(id===0x809)depth++;else if(id===0x0A){if(--depth<=0)break}
+      else if(depth>1)continue;
+      else if(id===0xFD)set(U(p),U(p+2),ss[v.getUint32(p+6,true)]);
+      else if(id===0x203)set(U(p),U(p+2),v.getFloat64(p+6,true));
+      else if(id===0x27E)set(U(p),U(p+2),rk(p+6));
+      else if(id===0xBD){const c0=U(p+2);for(let i=0;i<(n-6)/6;i++)set(U(p),c0+i,rk(p+4+i*6+2))}
+      else if(id===0x204)set(U(p),U(p+2),text(p+9,U(p+6),B[p+8]&1));
+      else if(id===0x06){if(U(p+12)===0xFFFF){if(B[p+6]===0)fs=[U(p),U(p+2)]}else set(U(p),U(p+2),v.getFloat64(p+6,true))}
+      else if(id===0x207&&fs){set(fs[0],fs[1],text(p+3,U(p),B[p+2]&1));fs=null}}});
+  return{xls:true,zip:null,sheets,ss,theme:[],xfFill:[],txt:async()=>null};
+}
 async function readWorkbook(buf){
+  if(buf.byteLength>512&&new DataView(buf).getUint32(0)===0xD0CF11E0)return readXls(buf);
   const zip=await JSZip.loadAsync(buf);
   const txt=p=>zip.file(p)?zip.file(p).async('string'):Promise.resolve(null);
   const wbX=parseXml(await txt('xl/workbook.xml'));
@@ -770,6 +814,7 @@ async function readSheetFast(wb,sheet,maxCol){
   return{rows,hidden,merges};
 }
 async function readSheet(wb,sheet,maxCol){
+  if(wb.xls)return{rows:sheet.rows,hidden:new Set(),merges:[]};
   if(maxCol)return readSheetFast(wb,sheet,maxCol);
   const x=parseXml(await wb.txt(sheet.path));
   const merges=Array.from(x.getElementsByTagNameNS(NS,'mergeCell')).map(m=>m.getAttribute('ref'));
@@ -2371,10 +2416,46 @@ async function f1Parse(wb,file){
   res.grey=grey;res.noPo=noPo;return res;
 }
 
+// ── F1 출고 실적 (Export report F1-2026FINISHING): JAN~DEC 시트. 실적만 있고 앞으로의 계획은 없으므로, 서버에 있는 미출고 계획은 남기고 이번에 출고된 만큼만 뺌
+const F1_MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const f1xSheets=wb=>wb.sheets.filter(s=>F1_MON.includes(s.name.trim().toUpperCase()));
+function f1xKey(v){const h=shH(v);return /^buyer/.test(h)?'buyer':/^po\b/.test(h)?'po':/^style/.test(h)?'style':/^issue date/.test(h)?'date':/^order qty/.test(h)?'order':/^export/.test(h)?'ship':/^remark/.test(h)?'remark':null}
+const f1xPo=s=>String(s||'').match(/\d{6,}/g)||[];
+async function f1xParse(wb,file,prev){
+  const rows=[],used=[],years=new Set();let fixD=0;
+  for(const sht of f1xSheets(wb)){
+    const sh=await readSheet(wb,sht,14),mi=F1_MON.indexOf(sht.name.trim().toUpperCase())+1;let hr=0,col={},year=null;
+    for(let r=1;r<=10&&!hr;r++){const c={};(sh.rows.get(r)||new Map()).forEach((x,ci)=>{const y=String(x.v==null?'':x.v).match(/year[^\d]*(20\d\d)/i);if(y)year=+y[1];const k=f1xKey(x.v);if(k&&!(k in c))c[k]=ci});if(c.po!=null&&c.style!=null&&c.date!=null&&c.ship!=null){hr=r;col=c}}
+    if(!hr)continue;let bu=null,dt=null,last=null,n=0;
+    for(const r of [...sh.rows.keys()].filter(r=>r>hr).sort((a,b)=>a-b)){const row=sh.rows.get(r),g=k=>col[k]!=null?((row.get(col[k])||{}).v):undefined;
+      const b=shTxt(g('buyer'));if(b&&/^(grand\s*)?total$/i.test(b))break;if(b)bu=b;
+      let d=shDate(g('date'));if(d){if(+d.slice(5,7)!==mi){const f=(year||d.slice(0,4))+'-'+pad2(mi)+d.slice(7);if(last&&f>=last&&shDate(f)&&ymd(new Date(f+'T00:00:00'))===f){d=f;dt=null;fixD++}}dt=d;last=d}
+      const style=shTxt(g('style')),qty=shNum(g('ship'));if(!style||!qty||!dt)continue;
+      const p=g('po'),po=typeof p==='number'?String(Math.round(p)):shTxt(p);const u=String(bu||'ETC').toUpperCase().replace(/\s+/g,' ');
+      rows.push({brand:/WAL.?MART/.test(u)?'WALMART':u,style:style.replace(/\s+/g,' '),po:po||'PO 없음',qty,orig:dt,exf:dt,exfPlanned:false,shipQty:qty,fac:'1',remark:shTxt(g('remark')),shipped:true});years.add(dt.slice(0,4));n++}
+    if(n)used.push(sht.name.trim())}
+  const res={brand:'ALL',rows,title:'USV1 EXPORT REPORT',fdate:rows.reduce((a,r)=>r.exf>a?r.exf:a,'')||null,sheets:used,grey:rows.length,f1:true,f1x:true,fixD,plan:0,closed:0,hints:['USV1']};if(!rows.length)return res;
+  // 이번 파일에서 새로 출고된 수량 = 파일의 PO 합계 - 직전 데이터에 이미 출고완료로 있던 수량
+  const pool=new Map(),add=(r,sg)=>{const k=f1xPo(r.po)[0];if(k)pool.set(k,(pool.get(k)||0)+sg*(r.shipQty||r.qty||0))};
+  const id=r=>[r.po,r.style,r.exf,r.shipQty].join('|'),seen=new Map();
+  prev.filter(r=>r.shipped).forEach(r=>{if(r.exf&&years.has(r.exf.slice(0,4)))add(r,-1);seen.set(id(r),r.orig)});rows.forEach(r=>add(r,1));
+  const due=new Map(),keep=[];
+  prev.filter(r=>!r.shipped).sort((a,b)=>(a.exf||'9').localeCompare(b.exf||'9')).forEach(r=>{const ks=[...new Set(f1xPo(r.po))];let av=ks.reduce((a,k)=>a+Math.max(0,pool.get(k)||0),0);
+    if(!(av>0)){keep.push(r);return}
+    ks.forEach(k=>{if(r.orig&&!due.has(k))due.set(k,r.orig)});const full=av>=r.qty*.95;let use=Math.min(av,r.qty);const left=r.qty-use;
+    ks.forEach(k=>{const t=Math.min(use,Math.max(0,pool.get(k)||0));pool.set(k,(pool.get(k)||0)-t);use-=t});
+    if(full)res.closed++;else keep.push({...r,qty:left})});
+  rows.forEach(r=>{const o=seen.has(id(r))?seen.get(id(r)):due.get(f1xPo(r.po)[0]);if(o&&Math.abs(new Date(o)-new Date(r.exf))<=60*864e5)r.orig=o});
+  // 파일에 없는 지난 연도 실적은 유지
+  const old=prev.filter(r=>r.shipped&&r.exf&&r.exf.slice(0,4)<[...years].sort()[0]);
+  res.plan=keep.length;res.rows=old.concat(rows,keep);res.grey=old.length+rows.length;return res;
+}
+
 function isSotBook(wb){return wb.sheets.some(s=>/factory/i.test(s.name))}
 async function shParseFile(file){
   const wb=await readWorkbook(await file.arrayBuffer());
   if(f1Sheet(wb)){const f1=await f1Parse(wb,file);if(f1.rows.length)return f1}
+  if(f1xSheets(wb).length){const prev=FAC.code==='F1'?(await DB.latestPerKey('shipment')).flatMap(r=>r.payload.rows||[]):[];const fx=await f1xParse(wb,file,prev);if(fx.rows.length)return fx}
   {const sot=await sotParse(wb,file);if(sot.rows.length)return sot}
   if(wb.sheets.some(x=>/^\s*20\d\d\s+\S/.test(x.name))){const f3=await f3Parse(wb,file);if(f3.rows.length)return f3}
   if(wb.sheets.some(x=>F4_SHEET.test(x.name))){const f4=await f4Parse(wb,file);if(f4.rows.length)return f4}
@@ -2416,7 +2497,7 @@ async function shUpload(files){
   if(parsed.length){
     const items=parsed.map(({f,res})=>{const fc={};res.rows.forEach(r=>{if(r.fac)fc['F'+r.fac]=(fc['F'+r.fac]||0)+1});
       const bc={};if(res.sot||res.f1||res.f3||res.f4)res.rows.forEach(r=>bc[r.brand]=(bc[r.brand]||0)+1);
-      const head=res.sot||res.f1||res.f3||res.f4?`${res.sot?'SOT 양식':res.f1?'F1 Folding/Packing 양식':res.f4?'F4 Final Inspection 양식':'F3 Packing 양식'} · 시트 ${res.sheets.join(', ')} · 바이어 ${Object.entries(bc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v).join(', ')}${res.cancel?` · cancel ${res.cancel}건 제외`:''}${res.noPo?` · PO 없음 ${res.noPo}건`:''}${res.f4&&res.dup?` · 중복 ${res.dup}건 제외`:''}${res.fixY?` · Original X-FTY 연도 보정 ${res.fixY}건`:''}`:res.brand;
+      const head=res.sot||res.f1||res.f3||res.f4?`${res.sot?'SOT 양식':res.f1x?'F1 출고 실적(Export report) 양식':res.f1?'F1 Folding/Packing 양식':res.f4?'F4 Final Inspection 양식':'F3 Packing 양식'} · 시트 ${res.sheets.join(', ')} · 바이어 ${Object.entries(bc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v).join(', ')}${res.cancel?` · cancel ${res.cancel}건 제외`:''}${res.noPo?` · PO 없음 ${res.noPo}건`:''}${res.f1x?` · 기존 출고 계획 ${res.plan}건 유지(이번 출고로 완료 ${res.closed}건)`:''}${res.fixD?` · 시트 월과 다른 날짜 보정 ${res.fixD}건`:''}${res.f4&&res.dup?` · 중복 ${res.dup}건 제외`:''}${res.fixY?` · Original X-FTY 연도 보정 ${res.fixY}건`:''}`:res.brand;
       return{file:f.name,det:detectFac([res.title,f.name,...(res.hints||[])]),summary:`${head} · ${res.rows.length}건 (선적완료 ${res.grey}) · FAC. 열: ${Object.entries(fc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v).join(', ')||'-'}`}});
     if(await askUpload('출고 스케줄',items)){
       for(const{f,res}of parsed){
@@ -2587,7 +2668,7 @@ function shTsv(){const F=SH.rows.filter(shMatch).sort((a,b)=>(a.exf||'9').locale
     if(e.target.id==='shWq'){clearTimeout(SH._t);const v=e.target.value;SH._t=setTimeout(()=>{SH.wQ=v;renderShip();const i=$('shWq');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},300)}});
   ['dragenter','dragover'].forEach(ev=>root.addEventListener(ev,e=>{e.preventDefault();root.classList.add('drag')}));
   ['dragleave','drop'].forEach(ev=>root.addEventListener(ev,e=>{e.preventDefault();root.classList.remove('drag')}));
-  root.addEventListener('drop',e=>{const fs=[...e.dataTransfer.files].filter(f=>/\.xls[xm]$/i.test(f.name));if(fs.length)shUpload(fs)});
+  root.addEventListener('drop',e=>{const fs=[...e.dataTransfer.files].filter(f=>/\.xls[xm]?$/i.test(f.name));if(fs.length)shUpload(fs)});
 })();
 
 /* ============ 라인운영 캐파 (TIME LINE OUTPUT) ============ */
